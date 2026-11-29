@@ -62,9 +62,12 @@ jobs:
 
   build-android:
     name: Build Android
-    needs: gates
-    # A manual run skips the gate; an automatic one only builds once it passed
-    if: always() && (github.event_name == 'workflow_dispatch' || needs.gates.result == 'success')
+    # A fork PR can name its branch 'main' too, so also require a push in this repo (workflow_run runs with write access)
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: write
