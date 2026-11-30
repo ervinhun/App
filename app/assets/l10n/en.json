@@ -38,15 +38,27 @@
     "switchToSignIn": "Have an account? Sign in",
     "switchToRegister": "New here? Create an account",
     "or": "or",
-    "continueWithGoogle": "Continue with Google"
+    "continueWithGoogle": "Continue with Google",
+    "continueWithApple": "Continue with Apple"
   },
   "profile": {
     "title": "You",
-    "signedInAs": "Signed in as {name}"
+    "signedInAs": "Signed in as {name}",
+    "createContainerOn": "createContainer is on"
   },
   "fridges": {
     "title": "Your fridges",
-    "comingSoon": "Fridge management is coming soon."
+    "comingSoon": "Fridge management is coming soon.",
+    "sendTest": "Send test notification",
+    "testSent": "Sent: {body}",
+    "test1Enabled": "Feature test1 is enabled",
+    "test1Dialog": "This is enabled"
+  },
+  "notificationsOff": {
+    "title": "Notifications are off",
+    "body": "You won't be told about food that is about to expire until you turn notifications on for FridgeFriend.",
+    "notNow": "Not now",
+    "openSettings": "Open settings"
   },
   "dashboard": {
     "greeting": "{date} · Hello, {name}!",
