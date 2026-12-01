@@ -42,7 +42,6 @@ dependencies:
   connectivity_plus: ^7.3.2
   firebase_core: ^5.0.0
   firebase_crashlytics: ^6.0.0
-  firebase_analytics: ^13.0.0
   firebase_messaging: ^17.0.0
   mobile_scanner: ^7.4.2
   image_picker: ^1.2.4

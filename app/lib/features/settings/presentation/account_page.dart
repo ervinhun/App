@@ -105,6 +105,29 @@ class AccountPage extends ConsumerWidget {
       await ref.read(authControllerProvider.notifier).signOut();
     }
 
+    Future<void> deleteAccount() async {
+      final v = await showFieldsDialog(
+        context,
+        title: l10n.deleteAccount,
+        message: l10n.deleteAccountWarning,
+        confirmLabel: l10n.deleteAccount,
+        fields: [
+          DialogField(l10n.deleteAccountTypeWord),
+          if (withPassword) DialogField(l10n.currentPassword, obscure: true),
+        ],
+      );
+      if (v == null || !context.mounted) return;
+      if (!await runAction(
+        context,
+        () => api.deleteAccount(v[0], withPassword ? v[1] : null),
+      )) {
+        return;
+      }
+      // The backend already ended every session, so only this device is left to clear.
+      // The router sends signed-out users to login, closing the sheet with it.
+      await ref.read(authControllerProvider.notifier).endSession();
+    }
+
     return SettingsScaffold(
       title: l10n.userSettings,
       children: [
@@ -141,6 +164,12 @@ class AccountPage extends ConsumerWidget {
               title: l10n.signOut,
               destructive: true,
               onTap: signOut,
+            ),
+            SettingsTile(
+              icon: LucideIcons.trash2,
+              title: l10n.deleteAccount,
+              destructive: true,
+              onTap: deleteAccount,
             ),
           ],
         ),

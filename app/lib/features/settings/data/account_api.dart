@@ -58,6 +58,19 @@ class AccountApi {
         ),
       );
 
+  /// Erases the account. [confirmation] is the word the user typed;
+  /// [currentPassword] is only needed for password accounts.
+  Future<void> deleteAccount(String confirmation, String? currentPassword) =>
+      apiCall(
+        _dio.delete<void>(
+          '/api/Auth/Account',
+          data: {
+            'confirmation': confirmation,
+            'currentPassword': ?currentPassword,
+          },
+        ),
+      );
+
   Future<List<DeviceSession>> sessions() async {
     final res = await apiCall(_dio.get<List<dynamic>>('/api/Auth/Sessions'));
     return [

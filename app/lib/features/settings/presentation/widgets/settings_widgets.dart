@@ -226,10 +226,15 @@ Future<List<String>?> showFieldsDialog(
   required String title,
   required List<DialogField> fields,
   required String confirmLabel,
+  String? message,
 }) => showDialog<List<String>>(
   context: context,
-  builder: (_) =>
-      _FieldsDialog(title: title, fields: fields, confirmLabel: confirmLabel),
+  builder: (_) => _FieldsDialog(
+    title: title,
+    fields: fields,
+    confirmLabel: confirmLabel,
+    message: message,
+  ),
 );
 
 class _FieldsDialog extends StatefulWidget {
@@ -237,11 +242,13 @@ class _FieldsDialog extends StatefulWidget {
     required this.title,
     required this.fields,
     required this.confirmLabel,
+    this.message,
   });
 
   final String title;
   final List<DialogField> fields;
   final String confirmLabel;
+  final String? message;
 
   @override
   State<_FieldsDialog> createState() => _FieldsDialogState();
@@ -268,12 +275,16 @@ class _FieldsDialogState extends State<_FieldsDialog> {
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (widget.message != null) ...[
+          Text(widget.message!),
+          const SizedBox(height: 12),
+        ],
         for (final (i, f) in widget.fields.indexed)
           TextField(
             controller: _controllers[i],
             obscureText: f.obscure,
             keyboardType: f.keyboard,
-            autofocus: i == 0,
+            autofocus: i == 0 && widget.message == null,
             decoration: InputDecoration(labelText: f.label),
             onChanged: (_) => setState(() {}),
           ),

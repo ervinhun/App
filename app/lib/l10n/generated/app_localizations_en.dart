@@ -52,6 +52,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get termsOfService => 'Terms of service';
 
   @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountWarning =>
+      'This permanently deletes your account and the fridges only you are in. You leave all other fridges. This cannot be undone.\n\nType DELETE to confirm.';
+
+  @override
+  String get deleteAccountTypeWord => 'Type DELETE';
+
+  @override
   String get systemDefault => 'System default';
 
   @override

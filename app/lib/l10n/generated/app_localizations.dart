@@ -184,6 +184,24 @@ abstract class AppLocalizations {
   /// **'Terms of service'**
   String get termsOfService;
 
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your account and the fridges only you are in. You leave all other fridges. This cannot be undone.\n\nType DELETE to confirm.'**
+  String get deleteAccountWarning;
+
+  /// No description provided for @deleteAccountTypeWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Type DELETE'**
+  String get deleteAccountTypeWord;
+
   /// No description provided for @systemDefault.
   ///
   /// In en, this message translates to:

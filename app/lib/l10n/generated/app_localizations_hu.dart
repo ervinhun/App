@@ -52,6 +52,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get termsOfService => 'Felhasználási feltételek';
 
   @override
+  String get deleteAccount => 'Fiók törlése';
+
+  @override
+  String get deleteAccountWarning =>
+      'Ez véglegesen törli a fiókodat és azokat a hűtőket, amelyekben csak te vagy tag. Minden más hűtőből kilépsz. Ez nem vonható vissza.\n\nA megerősítéshez írd be: DELETE.';
+
+  @override
+  String get deleteAccountTypeWord => 'Írd be: DELETE';
+
+  @override
   String get systemDefault => 'Rendszer alapértelmezett';
 
   @override

@@ -52,6 +52,16 @@ class AppLocalizationsDa extends AppLocalizations {
   String get termsOfService => 'Servicevilkår';
 
   @override
+  String get deleteAccount => 'Slet konto';
+
+  @override
+  String get deleteAccountWarning =>
+      'Dette sletter permanent din konto og de køleskabe, som kun du er med i. Du forlader alle andre køleskabe. Det kan ikke fortrydes.\n\nSkriv DELETE for at bekræfte.';
+
+  @override
+  String get deleteAccountTypeWord => 'Skriv DELETE';
+
+  @override
   String get systemDefault => 'Systemstandard';
 
   @override
