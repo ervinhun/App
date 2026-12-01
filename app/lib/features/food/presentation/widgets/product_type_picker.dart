@@ -10,7 +10,7 @@ import 'package:app/features/food/data/product_catalog_api.dart';
 import 'package:app/features/food/domain/food_icons.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
-import 'package:app/l10n/app_localizations.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// Asks which product type something is, from the backend's catalogue: first
 /// the category, then a type in it. Only lists types that are kept in
@@ -127,9 +127,9 @@ class _ProductTypePickerState extends ConsumerState<_ProductTypePicker> {
             ],
             Text(
               category == null
-                  ? context.l10n.tr('typePicker.title')
+                  ? context.l10n.typePickerTitle
                   : (category.isEmpty
-                        ? context.l10n.tr('typePicker.otherCategory')
+                        ? context.l10n.typePickerOtherCategory
                         : category),
               style: AppText.nunito(
                 22,
@@ -139,19 +139,16 @@ class _ProductTypePickerState extends ConsumerState<_ProductTypePicker> {
             ),
             const SizedBox(height: 2),
             Text(
-              context.l10n.tr('typePicker.keepsIn.${widget.storage.name}'),
+              context.l10n.typePickerKeepsIn(widget.storage.name),
               style: AppText.nunito(12, FontWeight.w400, AppColors.textPrimary),
             ),
             const SizedBox(height: 12),
             _SearchField(
               controller: _search,
               hint: switch (category) {
-                null => context.l10n.tr('typePicker.searchAll'),
-                '' => context.l10n.tr('typePicker.searchOther'),
-                _ => context.l10n.tr(
-                  'typePicker.searchCategory',
-                  args: {'category': category},
-                ),
+                null => context.l10n.typePickerSearchAll,
+                '' => context.l10n.typePickerSearchOther,
+                _ => context.l10n.typePickerSearchCategory(category),
               },
               onChanged: (value) => setState(() => _query = value),
             ),
@@ -227,7 +224,7 @@ class _BackToCategories extends StatelessWidget {
               color: AppColors.brandPrimary,
             ),
             Text(
-              context.l10n.tr('typePicker.allCategories'),
+              context.l10n.typePickerAllCategories,
               style: AppText.nunito(
                 12,
                 FontWeight.w800,
@@ -274,7 +271,7 @@ class _CategoryList extends StatelessWidget {
                   Expanded(
                     child: Text(
                       category.isEmpty
-                          ? context.l10n.tr('typePicker.otherCategory')
+                          ? context.l10n.typePickerOtherCategory
                           : category,
                       style: AppText.nunito(
                         13,
@@ -284,7 +281,7 @@ class _CategoryList extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    context.l10n.plural('typePicker.typeCount', count),
+                    context.l10n.typePickerTypeCount(count),
                     style: AppText.nunito(
                       11,
                       FontWeight.w400,
@@ -380,7 +377,7 @@ class _TypeList extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.only(top: 24),
         child: Text(
-          context.l10n.tr('typePicker.noMatches'),
+          context.l10n.typePickerNoMatches,
           textAlign: TextAlign.center,
           style: AppText.nunito(14, FontWeight.w600, AppColors.textSecondary),
         ),
@@ -396,7 +393,7 @@ class _TypeList extends StatelessWidget {
             padding: EdgeInsets.only(top: rows.isEmpty ? 0 : 16, bottom: 4),
             child: Text(
               category.isEmpty
-                  ? context.l10n.tr('typePicker.otherCategory')
+                  ? context.l10n.typePickerOtherCategory
                   : category,
               style: AppText.nunito(11, FontWeight.w800, AppColors.textPrimary),
             ),
@@ -441,7 +438,7 @@ class _TypeRow extends StatelessWidget {
             ),
           ),
           Text(
-            context.l10n.tr('typePicker.daysShort', args: {'days': days}),
+            context.l10n.typePickerDaysShort(days),
             style: AppText.nunito(11, FontWeight.w400, AppColors.textSecondary),
           ),
         ],
@@ -466,10 +463,7 @@ class _LoadError extends StatelessWidget {
         textAlign: TextAlign.center,
         style: AppText.nunito(14, FontWeight.w600, AppColors.textPrimary),
       ),
-      TextButton(
-        onPressed: onRetry,
-        child: Text(context.l10n.tr('common.tryAgain')),
-      ),
+      TextButton(onPressed: onRetry, child: Text(context.l10n.commonTryAgain)),
     ],
   );
 }

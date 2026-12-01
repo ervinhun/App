@@ -5,7 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:app/core/storage/hint_storage.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
-import 'package:app/l10n/app_localizations.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// Whether to teach the swipe gestures: true until the user first swipes a
 /// card or closes the tip.
@@ -48,21 +48,21 @@ class SwipeHintBanner extends StatelessWidget {
             TextSpan(
               children: [
                 TextSpan(
-                  text: '${context.l10n.tr('dashboard.swipeHint.title')} ',
+                  text: '${context.l10n.dashboardSwipeHintTitle} ',
                   style: AppText.nunito(
                     12,
                     FontWeight.w800,
                     AppColors.textPrimary,
                   ),
                 ),
-                TextSpan(text: context.l10n.tr('dashboard.swipeHint.body')),
+                TextSpan(text: context.l10n.dashboardSwipeHintBody),
               ],
             ),
             style: AppText.nunito(12, FontWeight.w600, AppColors.brandPrimary),
           ),
         ),
         IconButton(
-          tooltip: context.l10n.tr('dashboard.swipeHint.close'),
+          tooltip: context.l10n.dashboardSwipeHintClose,
           onPressed: onClose,
           visualDensity: VisualDensity.compact,
           icon: const Icon(

@@ -6,7 +6,7 @@ import 'package:app/core/api/api_client.dart';
 import 'package:app/features/notifications/presentation/notifications_controller.dart';
 import 'package:app/features/notifications/presentation/notifications_off_dialog.dart';
 
-import 'package:app/l10n/app_localizations.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// The "Management" tab: a placeholder for fridge management, with a button
 /// that sends a test notification.
@@ -29,7 +29,7 @@ class FridgesScreen extends ConsumerWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(l10n.tr('fridges.testSent', args: {'body': body})),
+            content: Text(l10n.fridgesTestSent(body)),
             persist: false,
             duration: const Duration(seconds: 5),
           ),
@@ -43,28 +43,27 @@ class FridgesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: Text(context.l10n.tr('fridges.title'))),
+    appBar: AppBar(title: Text(context.l10n.fridgesTitle)),
     body: Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(context.l10n.tr('fridges.comingSoon')),
+          Text(context.l10n.fridgesComingSoon),
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: () => _sendTest(context, ref),
             icon: const Icon(LucideIcons.bellRing),
-            label: Text(context.l10n.tr('fridges.sendTest')),
+            label: Text(context.l10n.fridgesSendTest),
           ),
           if (ref.watch(featureEnabledProvider('test1')).value ?? false)
             FilledButton.icon(
               onPressed: () => showDialog<void>(
                 context: context,
-                builder: (context) => AlertDialog(
-                  content: Text(context.l10n.tr('fridges.test1Dialog')),
-                ),
+                builder: (context) =>
+                    AlertDialog(content: Text(context.l10n.fridgesTest1Dialog)),
               ),
               icon: const Icon(LucideIcons.circleCheck),
-              label: Text(context.l10n.tr('fridges.test1Enabled')),
+              label: Text(context.l10n.fridgesTest1Enabled),
             ),
         ],
       ),

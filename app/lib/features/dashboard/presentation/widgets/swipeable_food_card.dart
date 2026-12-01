@@ -7,7 +7,7 @@ import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/dashboard/presentation/widgets/food_card.dart';
 import 'package:app/features/food/domain/food_item.dart';
-import 'package:app/l10n/app_localizations.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// A [FoodCard] that can be swiped right to mark it opened, or left to
 /// remove it.
@@ -178,10 +178,9 @@ class _SwipeableFoodCardState extends State<SwipeableFoodCard>
           child: Semantics(
             customSemanticsActions: {
               if (canOpen)
-                CustomSemanticsAction(
-                  label: context.l10n.tr('food.markOpened'),
-                ): widget.onOpened,
-              CustomSemanticsAction(label: context.l10n.tr('food.remove')):
+                CustomSemanticsAction(label: context.l10n.foodMarkOpened):
+                    widget.onOpened,
+              CustomSemanticsAction(label: context.l10n.foodRemove):
                   widget.onRemoved,
             },
             child: AnimatedBuilder(
@@ -216,13 +215,13 @@ class _SwipeBackground extends StatelessWidget {
   const _SwipeBackground.open({required this.armed, this.showLabel = false})
     : color = AppColors.brandAccent,
       icon = LucideIcons.lockOpen,
-      labelKey = 'food.markOpened',
+      label = _markOpenedLabel,
       alignment = Alignment.centerLeft;
 
   const _SwipeBackground.remove({required this.armed, this.showLabel = false})
     : color = AppColors.statusSoon,
       icon = LucideIcons.trash,
-      labelKey = 'food.remove',
+      label = _removeLabel,
       alignment = Alignment.centerRight;
 
   final bool armed;
@@ -232,8 +231,11 @@ class _SwipeBackground extends StatelessWidget {
   final bool showLabel;
   final Color color;
   final IconData icon;
-  final String labelKey;
+  final String Function(AppLocalizations) label;
   final Alignment alignment;
+
+  static String _markOpenedLabel(AppLocalizations l10n) => l10n.foodMarkOpened;
+  static String _removeLabel(AppLocalizations l10n) => l10n.foodRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -244,7 +246,7 @@ class _SwipeBackground extends StatelessWidget {
     );
     final text = Flexible(
       child: Text(
-        context.l10n.tr(labelKey),
+        label(context.l10n),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: AppText.nunito(13, FontWeight.w800, AppColors.surface),

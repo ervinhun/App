@@ -1,141 +1,674 @@
-import 'dart:convert';
+import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' as intl;
 
-/// Translated UI strings, loaded from `assets/l10n/<languageCode>.json`.
-///
-/// English (`en.json`) is the source of truth: every key must exist there, and
-/// any key missing from another language falls back to its English value.
-///
-/// Keys are dot-separated paths into the (nested) JSON, e.g. `home.title`.
-/// Values may contain `{name}` placeholders filled in via [tr]'s `args`.
-/// Text that depends on a number is an object of plural forms, read with
-/// [plural]: `{"one": "{count} day", "other": "{count} days"}`.
-///
-/// To add a language: create `assets/l10n/<code>.json` and add its [Locale]
-/// to [supportedLocales].
-class AppLocalizations {
-  AppLocalizations(this.locale, this._strings, [this._fallback = const {}]);
+import 'app_localizations_en.dart';
 
-  static const defaultLocale = Locale('en');
+// ignore_for_file: type=lint
 
-  static const supportedLocales = [defaultLocale];
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
 
   static const LocalizationsDelegate<AppLocalizations> delegate =
       _AppLocalizationsDelegate();
 
-  /// Our strings plus Flutter's own (date pickers, back buttons, ...), for
-  /// `MaterialApp.localizationsDelegates`.
-  static const localizationsDelegates = <LocalizationsDelegate<Object>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-  ];
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
-  final Locale locale;
-  final Map<String, String> _strings;
-  final Map<String, String> _fallback;
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
 
-  static AppLocalizations of(BuildContext context) {
-    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
-    assert(l10n != null, 'No AppLocalizations found in context');
-    return l10n!;
-  }
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FridgeFriend'**
+  String get appTitle;
 
-  static final _cache = <String, Map<String, String>>{};
+  /// No description provided for @commonTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get commonTryAgain;
 
-  /// Reads every supported language's file. Call it before `runApp` so [load]
-  /// can hand out strings synchronously; otherwise the first frames render
-  /// before any text is available.
-  static Future<void> preload() async {
-    for (final locale in supportedLocales) {
-      _cache[locale.languageCode] ??= await _loadStrings(locale.languageCode);
-    }
-  }
+  /// No description provided for @commonUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get commonUndo;
 
-  static Future<AppLocalizations> load(Locale locale) {
-    final strings = _cache[locale.languageCode];
-    final fallback = _cache[defaultLocale.languageCode];
-    if (strings == null || fallback == null) {
-      return preload().then((_) => load(locale));
-    }
-    // So DateFormat and NumberFormat follow the app's language.
-    Intl.defaultLocale = locale.toLanguageTag();
-    return SynchronousFuture(AppLocalizations(locale, strings, fallback));
-  }
+  /// No description provided for @errorsGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorsGeneric;
 
-  static Future<Map<String, String>> _loadStrings(String languageCode) async {
-    final source = await rootBundle.loadString(
-      'assets/l10n/$languageCode.json',
-    );
-    return flatten(jsonDecode(source) as Map<String, dynamic>);
-  }
+  /// No description provided for @errorsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the server. Check your connection and try again.'**
+  String get errorsOffline;
 
-  /// Flattens nested JSON into dot-separated keys:
-  /// `{"home": {"title": "Hi"}}` becomes `{"home.title": "Hi"}`.
-  @visibleForTesting
-  static Map<String, String> flatten(
-    Map<String, dynamic> json, [
-    String prefix = '',
-  ]) {
-    final result = <String, String>{};
-    json.forEach((key, value) {
-      final path = prefix.isEmpty ? key : '$prefix.$key';
-      if (value is Map<String, dynamic>) {
-        result.addAll(flatten(value, path));
-      } else if (value is String) {
-        result[path] = value;
-      } else {
-        throw FormatException('Translation "$path" must be a string or object');
-      }
-    });
-    return result;
-  }
+  /// No description provided for @errorsStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong ({status}).'**
+  String errorsStatus(int status);
 
-  /// Returns the string for [key], with each `{name}` placeholder replaced by
-  /// `args[name]`. A missing key returns the key itself so it is easy to spot
-  /// in the UI.
-  String tr(String key, {Map<String, Object> args = const {}}) {
-    final template = _strings[key] ?? _fallback[key];
-    if (template == null) {
-      debugPrint('AppLocalizations: missing key "$key" for $locale');
-      return key;
-    }
-    var value = template;
-    for (final MapEntry(key: name, value: arg) in args.entries) {
-      value = value.replaceAll('{$name}', '$arg');
-    }
-    return value;
-  }
+  /// A storage location, by StorageLocation name.
+  ///
+  /// In en, this message translates to:
+  /// **'{location, select, fridge{Fridge} freezer{Freezer} pantry{Pantry} other{}}'**
+  String storage(String location);
 
-  /// Returns the plural form of [key] that suits [count] in this language:
-  /// `key.one`, `key.other` and, where the language has them, `key.zero`,
-  /// `key.two`, `key.few` or `key.many`. `{count}` is filled in with [count].
-  String plural(String key, num count, {Map<String, Object> args = const {}}) {
-    String? form(String name) {
-      final formKey = '$key.$name';
-      final exists =
-          _strings.containsKey(formKey) || _fallback.containsKey(formKey);
-      return exists ? formKey : null;
-    }
+  /// No description provided for @navMyFood.
+  ///
+  /// In en, this message translates to:
+  /// **'My food'**
+  String get navMyFood;
 
-    final formKey = Intl.pluralLogic(
-      count,
-      locale: locale.toLanguageTag(),
-      zero: form('zero'),
-      one: form('one'),
-      two: form('two'),
-      few: form('few'),
-      many: form('many'),
-      other: '$key.other',
-    );
-    return tr(formKey, args: {'count': count, ...args});
-  }
+  /// No description provided for @navManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Management'**
+  String get navManagement;
+
+  /// No description provided for @navYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get navYou;
+
+  /// No description provided for @authSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get authSignOut;
+
+  /// No description provided for @loginName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get loginName;
+
+  /// No description provided for @loginNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get loginNameRequired;
+
+  /// No description provided for @loginEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get loginEmail;
+
+  /// No description provided for @loginEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email'**
+  String get loginEmailInvalid;
+
+  /// No description provided for @loginPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get loginPassword;
+
+  /// No description provided for @loginPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get loginPasswordTooShort;
+
+  /// No description provided for @loginConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get loginConfirmPassword;
+
+  /// No description provided for @loginPasswordsDontMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords don\'t match'**
+  String get loginPasswordsDontMatch;
+
+  /// No description provided for @loginSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get loginSignIn;
+
+  /// No description provided for @loginCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get loginCreateAccount;
+
+  /// No description provided for @loginSwitchToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Have an account? Sign in'**
+  String get loginSwitchToSignIn;
+
+  /// No description provided for @loginSwitchToRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? Create an account'**
+  String get loginSwitchToRegister;
+
+  /// No description provided for @loginOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get loginOr;
+
+  /// No description provided for @loginContinueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get loginContinueWithGoogle;
+
+  /// No description provided for @loginContinueWithApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get loginContinueWithApple;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get profileTitle;
+
+  /// No description provided for @profileSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String profileSignedInAs(String name);
+
+  /// No description provided for @profileCreateContainerOn.
+  ///
+  /// In en, this message translates to:
+  /// **'createContainer is on'**
+  String get profileCreateContainerOn;
+
+  /// No description provided for @fridgesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fridges'**
+  String get fridgesTitle;
+
+  /// No description provided for @fridgesComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Fridge management is coming soon.'**
+  String get fridgesComingSoon;
+
+  /// No description provided for @fridgesSendTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send test notification'**
+  String get fridgesSendTest;
+
+  /// No description provided for @fridgesTestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent: {body}'**
+  String fridgesTestSent(String body);
+
+  /// No description provided for @fridgesTest1Enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature test1 is enabled'**
+  String get fridgesTest1Enabled;
+
+  /// No description provided for @fridgesTest1Dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'This is enabled'**
+  String get fridgesTest1Dialog;
+
+  /// No description provided for @notificationsOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off'**
+  String get notificationsOffTitle;
+
+  /// No description provided for @notificationsOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t be told about food that is about to expire until you turn notifications on for FridgeFriend.'**
+  String get notificationsOffBody;
+
+  /// No description provided for @notificationsOffNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notificationsOffNotNow;
+
+  /// No description provided for @notificationsOffOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get notificationsOffOpenSettings;
+
+  /// No description provided for @dashboardGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · Hello, {name}!'**
+  String dashboardGreeting(DateTime date, String name);
+
+  /// No description provided for @dashboardUserNameFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'there'**
+  String get dashboardUserNameFallback;
+
+  /// No description provided for @dashboardNotificationsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications, unread'**
+  String get dashboardNotificationsUnread;
+
+  /// No description provided for @dashboardSearchFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Search food'**
+  String get dashboardSearchFood;
+
+  /// No description provided for @dashboardGridView.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid view'**
+  String get dashboardGridView;
+
+  /// No description provided for @dashboardListView.
+  ///
+  /// In en, this message translates to:
+  /// **'List view'**
+  String get dashboardListView;
+
+  /// A dashboard filter chip, by FoodFilter name.
+  ///
+  /// In en, this message translates to:
+  /// **'{filter, select, all{All} expiring{Expiring} dairy{Dairy} veg{Veg} meat{Meat} fish{Fish} other{}}'**
+  String dashboardFilter(String filter);
+
+  /// No description provided for @dashboardFirstDibs.
+  ///
+  /// In en, this message translates to:
+  /// **'First dibs'**
+  String get dashboardFirstDibs;
+
+  /// No description provided for @dashboardEmptyStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in here yet.'**
+  String get dashboardEmptyStorage;
+
+  /// No description provided for @dashboardNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No food matches.'**
+  String get dashboardNoMatches;
+
+  /// No description provided for @dashboardScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get dashboardScan;
+
+  /// No description provided for @dashboardAddManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Add manual'**
+  String get dashboardAddManual;
+
+  /// No description provided for @dashboardComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'{feature} is coming soon.'**
+  String dashboardComingSoon(String feature);
+
+  /// No description provided for @dashboardFeatureScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning'**
+  String get dashboardFeatureScanning;
+
+  /// No description provided for @dashboardFeatureSwitchingFridges.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching fridges'**
+  String get dashboardFeatureSwitchingFridges;
+
+  /// No description provided for @dashboardFeatureNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get dashboardFeatureNotifications;
+
+  /// No description provided for @dashboardFeatureMoreFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'More filters'**
+  String get dashboardFeatureMoreFilters;
+
+  /// No description provided for @dashboardOpenedUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} opened · eat by {date}'**
+  String dashboardOpenedUndo(String name, DateTime date);
+
+  /// No description provided for @dashboardAddedUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added'**
+  String dashboardAddedUndo(String name);
+
+  /// No description provided for @dashboardRemovedUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed'**
+  String dashboardRemovedUndo(String name);
+
+  /// No description provided for @dashboardSwipeHintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip:'**
+  String get dashboardSwipeHintTitle;
+
+  /// No description provided for @dashboardSwipeHintBody.
+  ///
+  /// In en, this message translates to:
+  /// **'swipe a card → to mark it opened, or ← to remove it.'**
+  String get dashboardSwipeHintBody;
+
+  /// No description provided for @dashboardSwipeHintClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close tip'**
+  String get dashboardSwipeHintClose;
+
+  /// No description provided for @foodUnopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Unopened'**
+  String get foodUnopened;
+
+  /// No description provided for @foodOpenedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened {date}'**
+  String foodOpenedOn(DateTime date);
+
+  /// No description provided for @foodExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get foodExpired;
+
+  /// No description provided for @foodToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get foodToday;
+
+  /// No description provided for @foodDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} day} other{{count} days}}'**
+  String foodDaysLeft(int count);
+
+  /// No description provided for @foodMarkOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark opened'**
+  String get foodMarkOpened;
+
+  /// No description provided for @foodRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get foodRemove;
+
+  /// No description provided for @addFoodBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to my food'**
+  String get addFoodBack;
+
+  /// No description provided for @addFoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add food by hand.'**
+  String get addFoodTitle;
+
+  /// No description provided for @addFoodSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what it is and we\'ll suggest when it needs eating.'**
+  String get addFoodSubtitle;
+
+  /// No description provided for @addFoodWhereDoesItGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Where does it go?'**
+  String get addFoodWhereDoesItGo;
+
+  /// No description provided for @addFoodWhatIsIt.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it?'**
+  String get addFoodWhatIsIt;
+
+  /// No description provided for @addFoodTypeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what it is.'**
+  String get addFoodTypeRequired;
+
+  /// No description provided for @addFoodChooseType.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a type'**
+  String get addFoodChooseType;
+
+  /// Shown when the chosen food type does not suit the newly picked storage location.
+  ///
+  /// In en, this message translates to:
+  /// **'{storage, select, fridge{{type} isn\'t usually kept in the fridge. Choose what it is again.} freezer{{type} isn\'t usually kept in the freezer. Choose what it is again.} pantry{{type} isn\'t usually kept in the pantry. Choose what it is again.} other{}}'**
+  String addFoodTypeNotKeptIn(String storage, String type);
+
+  /// No description provided for @addFoodName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get addFoodName;
+
+  /// No description provided for @addFoodNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Greek yoghurt'**
+  String get addFoodNameHint;
+
+  /// No description provided for @addFoodNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give it a name.'**
+  String get addFoodNameRequired;
+
+  /// No description provided for @addFoodAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (optional)'**
+  String get addFoodAmount;
+
+  /// No description provided for @addFoodAmountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 500 g'**
+  String get addFoodAmountHint;
+
+  /// No description provided for @addFoodBestBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Best before'**
+  String get addFoodBestBefore;
+
+  /// No description provided for @addFoodDatePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a type first, or pick a date'**
+  String get addFoodDatePlaceholder;
+
+  /// No description provided for @addFoodSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'suggested'**
+  String get addFoodSuggested;
+
+  /// No description provided for @addFoodAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{storage, select, fridge{Add to fridge} freezer{Add to freezer} pantry{Add to pantry} other{}}'**
+  String addFoodAddTo(String storage);
+
+  /// No description provided for @typePickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it?'**
+  String get typePickerTitle;
+
+  /// No description provided for @typePickerKeepsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{storage, select, fridge{Food that keeps in the fridge} freezer{Food that keeps in the freezer} pantry{Food that keeps in the pantry} other{}}'**
+  String typePickerKeepsIn(String storage);
+
+  /// No description provided for @typePickerSearchAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Search all types'**
+  String get typePickerSearchAll;
+
+  /// No description provided for @typePickerSearchOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Search other'**
+  String get typePickerSearchOther;
+
+  /// No description provided for @typePickerSearchCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Search {category}'**
+  String typePickerSearchCategory(String category);
+
+  /// No description provided for @typePickerAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get typePickerAllCategories;
+
+  /// No description provided for @typePickerOtherCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get typePickerOtherCategory;
+
+  /// No description provided for @typePickerTypeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} type} other{{count} types}}'**
+  String typePickerTypeCount(int count);
+
+  /// No description provided for @typePickerNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No types match.'**
+  String get typePickerNoMatches;
+
+  /// No description provided for @typePickerDaysShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} d'**
+  String typePickerDaysShort(int days);
 }
 
 class _AppLocalizationsDelegate
@@ -143,17 +676,29 @@ class _AppLocalizationsDelegate
   const _AppLocalizationsDelegate();
 
   @override
-  bool isSupported(Locale locale) => AppLocalizations.supportedLocales.any(
-    (supported) => supported.languageCode == locale.languageCode,
-  );
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
 
   @override
-  Future<AppLocalizations> load(Locale locale) => AppLocalizations.load(locale);
+  bool isSupported(Locale locale) =>
+      <String>['en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
-extension AppLocalizationsContext on BuildContext {
-  AppLocalizations get l10n => AppLocalizations.of(this);
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

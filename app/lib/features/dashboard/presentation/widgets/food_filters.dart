@@ -4,7 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/domain/food_item.dart';
-import 'package:app/l10n/app_localizations.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// The chips under the search field, labelled by `dashboard.filter.<name>`.
 enum FoodFilter {
@@ -57,7 +57,7 @@ class FoodSearchField extends StatelessWidget {
           cursorColor: AppColors.brandAccent,
           style: AppText.nunito(13, FontWeight.w500, AppColors.textPrimary),
           decoration: InputDecoration(
-            hintText: context.l10n.tr('dashboard.searchFood'),
+            hintText: context.l10n.dashboardSearchFood,
             hintStyle: AppText.nunito(
               13,
               FontWeight.w500,
@@ -118,7 +118,7 @@ class FoodFilterBar extends StatelessWidget {
             spacing: 8,
             children: [
               _RoundButton(
-                tooltip: context.l10n.tr('dashboard.feature.moreFilters'),
+                tooltip: context.l10n.dashboardFeatureMoreFilters,
                 onTap: onMoreFilters,
                 child: const Icon(
                   LucideIcons.slidersHorizontal,
@@ -129,7 +129,7 @@ class FoodFilterBar extends StatelessWidget {
               for (final filter in FoodFilter.values)
                 _Chip(
                   label: [
-                    context.l10n.tr('dashboard.filter.${filter.name}'),
+                    context.l10n.dashboardFilter(filter.name),
                     if (counts[filter] case final count?) '$count',
                   ].join(' '),
                   selected: filter == selected,
@@ -223,11 +223,15 @@ class _ViewToggle extends StatelessWidget {
       spacing: 4,
       children: [
         for (final (option, icon, tooltip) in [
-          (FoodView.grid, LucideIcons.layoutGrid, 'dashboard.gridView'),
-          (FoodView.list, LucideIcons.list, 'dashboard.listView'),
+          (
+            FoodView.grid,
+            LucideIcons.layoutGrid,
+            context.l10n.dashboardGridView,
+          ),
+          (FoodView.list, LucideIcons.list, context.l10n.dashboardListView),
         ])
           Tooltip(
-            message: context.l10n.tr(tooltip),
+            message: tooltip,
             child: Semantics(
               selected: option == view,
               child: Material(
@@ -285,7 +289,7 @@ class StorageTabs extends StatelessWidget {
         Expanded(
           child: _StorageTab(
             icon: icon,
-            label: context.l10n.tr('storage.${location.name}'),
+            label: context.l10n.storage(location.name),
             count: counts[location] ?? 0,
             active: location == selected,
             onTap: () => onSelected(location),

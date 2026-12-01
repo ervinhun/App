@@ -92,9 +92,12 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Generates lib/l10n/app_localizations.dart from lib/l10n/app_en.arb
+  # (see l10n.yaml) on `flutter pub get`, `flutter run` and `flutter gen-l10n`.
+  generate: true
+
   assets:
     - assets/images/
-    - assets/l10n/
 
   # Variable fonts from Google Fonts (OFL, licences next to the files). Weights
   # are applied through AppText, which also sets the matching `wght` axis.

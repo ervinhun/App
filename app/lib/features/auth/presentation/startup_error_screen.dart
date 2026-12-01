@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/api/api_client.dart';
 import 'package:app/features/auth/presentation/auth_controller.dart';
-import 'package:app/l10n/app_localizations.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// Shown when the stored tokens couldn't be checked on startup, such as when
 /// offline. The user may still be signed in, so this doesn't ask them to sign in.
@@ -27,7 +27,7 @@ class StartupErrorScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    context.l10n.tr('app.title'),
+                    context.l10n.appTitle,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
@@ -43,12 +43,12 @@ class StartupErrorScreen extends ConsumerWidget {
                   const SizedBox(height: 24),
                   FilledButton(
                     onPressed: () => ref.invalidate(authControllerProvider),
-                    child: Text(context.l10n.tr('common.tryAgain')),
+                    child: Text(context.l10n.commonTryAgain),
                   ),
                   TextButton(
                     onPressed: () =>
                         ref.read(authControllerProvider.notifier).signOut(),
-                    child: Text(context.l10n.tr('auth.signOut')),
+                    child: Text(context.l10n.authSignOut),
                   ),
                 ],
               ),

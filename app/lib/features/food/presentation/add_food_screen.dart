@@ -11,7 +11,7 @@ import 'package:app/features/food/data/food_items_controller.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
 import 'package:app/features/food/presentation/widgets/product_type_picker.dart';
-import 'package:app/l10n/app_localizations.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// "Add manual": type in something that wasn't scanned.
 ///
@@ -98,10 +98,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
       if (_name.text == type.name) _name.clear();
       if (!_datePicked) _bestBefore = null;
       _type = null;
-      _typeNote = context.l10n.tr(
-        'addFood.typeNotKeptIn.${storage.name}',
-        args: {'type': type.name},
-      );
+      _typeNote = context.l10n.addFoodTypeNotKeptIn(storage.name, type.name);
     });
   }
 
@@ -112,7 +109,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
       initialDate: _bestBefore ?? today,
       firstDate: _daysFromToday(-30),
       lastDate: _daysFromToday(365 * 5),
-      helpText: context.l10n.tr('addFood.bestBefore'),
+      helpText: context.l10n.addFoodBestBefore,
     );
     if (date == null) return;
     setState(() {
@@ -161,7 +158,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                 _BackLink(onTap: () => context.pop()),
                 const SizedBox(height: 7),
                 Text(
-                  l10n.tr('addFood.title'),
+                  l10n.addFoodTitle,
                   style: AppText.nunito(
                     32,
                     FontWeight.w900,
@@ -171,7 +168,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                 ),
                 const SizedBox(height: 7),
                 Text(
-                  l10n.tr('addFood.subtitle'),
+                  l10n.addFoodSubtitle,
                   style: AppText.nunito(
                     13,
                     FontWeight.w400,
@@ -183,41 +180,39 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                 _FormCard(
                   children: [
                     _Field(
-                      label: l10n.tr('addFood.whereDoesItGo'),
+                      label: l10n.addFoodWhereDoesItGo,
                       child: _StorageChoices(
                         selected: _storage,
                         onSelected: _changeStorage,
                       ),
                     ),
                     _Field(
-                      label: l10n.tr('addFood.whatIsIt'),
-                      error: _showTypeError
-                          ? l10n.tr('addFood.typeRequired')
-                          : null,
+                      label: l10n.addFoodWhatIsIt,
+                      error: _showTypeError ? l10n.addFoodTypeRequired : null,
                       note: _typeNote,
                       child: _TypeField(type: _type, onTap: _pickType),
                     ),
                     _Field(
-                      label: l10n.tr('addFood.name'),
+                      label: l10n.addFoodName,
                       child: _TextInput(
                         controller: _name,
-                        hint: l10n.tr('addFood.nameHint'),
+                        hint: l10n.addFoodNameHint,
                         textCapitalization: TextCapitalization.sentences,
                         validator: (value) =>
                             value == null || value.trim().isEmpty
-                            ? l10n.tr('addFood.nameRequired')
+                            ? l10n.addFoodNameRequired
                             : null,
                       ),
                     ),
                     _Field(
-                      label: l10n.tr('addFood.amount'),
+                      label: l10n.addFoodAmount,
                       child: _TextInput(
                         controller: _amount,
-                        hint: l10n.tr('addFood.amountHint'),
+                        hint: l10n.addFoodAmountHint,
                       ),
                     ),
                     _Field(
-                      label: l10n.tr('addFood.bestBefore'),
+                      label: l10n.addFoodBestBefore,
                       child: _DateField(
                         date: bestBefore,
                         suggested: bestBefore != null && !_datePicked,
@@ -225,7 +220,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                       ),
                     ),
                     _PrimaryButton(
-                      label: l10n.tr('addFood.addTo.${_storage.name}'),
+                      label: l10n.addFoodAddTo(_storage.name),
                       onPressed: _save,
                     ),
                   ],
@@ -262,7 +257,7 @@ class _BackLink extends StatelessWidget {
               color: AppColors.brandPrimary,
             ),
             Text(
-              context.l10n.tr('addFood.back'),
+              context.l10n.addFoodBack,
               style: AppText.nunito(
                 12,
                 FontWeight.w800,
@@ -388,7 +383,7 @@ class _TypeField extends StatelessWidget {
                 ),
                 Expanded(
                   child: Text(
-                    context.l10n.tr('addFood.chooseType'),
+                    context.l10n.addFoodChooseType,
                     style: AppText.nunito(
                       13,
                       FontWeight.w400,
@@ -516,7 +511,7 @@ class _StorageChoices extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(
-                    context.l10n.tr('storage.${storage.name}'),
+                    context.l10n.storage(storage.name),
                     textAlign: TextAlign.center,
                     style: AppText.nunito(
                       14,
@@ -572,7 +567,7 @@ class _DateField extends StatelessWidget {
               Expanded(
                 child: date == null
                     ? Text(
-                        context.l10n.tr('addFood.datePlaceholder'),
+                        context.l10n.addFoodDatePlaceholder,
                         style: AppText.nunito(
                           13,
                           FontWeight.w400,
@@ -580,7 +575,10 @@ class _DateField extends StatelessWidget {
                         ),
                       )
                     : Text(
-                        DateFormat('EEE, d MMM y').format(date),
+                        DateFormat(
+                          'EEE, d MMM y',
+                          context.l10n.localeName,
+                        ).format(date),
                         style: AppText.nunito(
                           15,
                           FontWeight.w900,
@@ -590,7 +588,7 @@ class _DateField extends StatelessWidget {
               ),
               if (suggested)
                 Text(
-                  context.l10n.tr('addFood.suggested'),
+                  context.l10n.addFoodSuggested,
                   style: AppText.nunito(
                     11,
                     FontWeight.w400,

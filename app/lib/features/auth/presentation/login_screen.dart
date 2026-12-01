@@ -5,7 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:app/core/api/api_client.dart';
 import 'package:app/features/auth/data/apple_auth.dart';
 import 'package:app/features/auth/presentation/auth_controller.dart';
-import 'package:app/l10n/app_localizations.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// Email/password sign-in and registration, plus "Continue with Google".
 class LoginScreen extends ConsumerStatefulWidget {
@@ -89,7 +89,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      l10n.tr('app.title'),
+                      l10n.appTitle,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.headlineMedium,
                     ),
@@ -97,33 +97,29 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     if (_registering) ...[
                       TextFormField(
                         controller: _displayName,
-                        decoration: InputDecoration(
-                          labelText: l10n.tr('login.name'),
-                        ),
+                        decoration: InputDecoration(labelText: l10n.loginName),
                         textInputAction: TextInputAction.next,
                         validator: (v) => (v == null || v.trim().isEmpty)
-                            ? l10n.tr('login.nameRequired')
+                            ? l10n.loginNameRequired
                             : null,
                       ),
                       const SizedBox(height: 12),
                     ],
                     TextFormField(
                       controller: _email,
-                      decoration: InputDecoration(
-                        labelText: l10n.tr('login.email'),
-                      ),
+                      decoration: InputDecoration(labelText: l10n.loginEmail),
                       keyboardType: TextInputType.emailAddress,
                       autofillHints: const [AutofillHints.email],
                       textInputAction: TextInputAction.next,
                       validator: (v) => (v == null || !v.contains('@'))
-                          ? l10n.tr('login.emailInvalid')
+                          ? l10n.loginEmailInvalid
                           : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _password,
                       decoration: InputDecoration(
-                        labelText: l10n.tr('login.password'),
+                        labelText: l10n.loginPassword,
                       ),
                       obscureText: true,
                       autofillHints: const [AutofillHints.password],
@@ -132,7 +128,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           : TextInputAction.done,
                       onFieldSubmitted: _registering ? null : (_) => _submit(),
                       validator: (v) => (v == null || v.length < 8)
-                          ? l10n.tr('login.passwordTooShort')
+                          ? l10n.loginPasswordTooShort
                           : null,
                     ),
                     if (_registering) ...[
@@ -140,12 +136,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       TextFormField(
                         controller: _confirmPassword,
                         decoration: InputDecoration(
-                          labelText: l10n.tr('login.confirmPassword'),
+                          labelText: l10n.loginConfirmPassword,
                         ),
                         obscureText: true,
                         onFieldSubmitted: (_) => _submit(),
                         validator: (v) => v != _password.text
-                            ? l10n.tr('login.passwordsDontMatch')
+                            ? l10n.loginPasswordsDontMatch
                             : null,
                       ),
                     ],
@@ -160,9 +156,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     FilledButton(
                       onPressed: _busy ? null : _submit,
                       child: Text(
-                        l10n.tr(
-                          _registering ? 'login.createAccount' : 'login.signIn',
-                        ),
+                        _registering
+                            ? l10n.loginCreateAccount
+                            : l10n.loginSignIn,
                       ),
                     ),
                     TextButton(
@@ -173,11 +169,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               _error = null;
                             }),
                       child: Text(
-                        l10n.tr(
-                          _registering
-                              ? 'login.switchToSignIn'
-                              : 'login.switchToRegister',
-                        ),
+                        _registering
+                            ? l10n.loginSwitchToSignIn
+                            : l10n.loginSwitchToRegister,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -186,7 +180,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         const Expanded(child: Divider()),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(l10n.tr('login.or')),
+                          child: Text(l10n.loginOr),
                         ),
                         const Expanded(child: Divider()),
                       ],
@@ -198,14 +192,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         'assets/images/google_logo.svg',
                         width: 18,
                       ),
-                      label: Text(l10n.tr('login.continueWithGoogle')),
+                      label: Text(l10n.loginContinueWithGoogle),
                     ),
                     if (AppleAuth.available) ...[
                       const SizedBox(height: 12),
                       OutlinedButton.icon(
                         onPressed: _busy ? null : _apple,
                         icon: const Icon(Icons.apple),
-                        label: Text(l10n.tr('login.continueWithApple')),
+                        label: Text(l10n.loginContinueWithApple),
                       ),
                     ],
                   ],

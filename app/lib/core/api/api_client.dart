@@ -6,7 +6,7 @@ import 'package:app/core/api/auth_interceptor.dart';
 import 'package:app/core/api/generated/export.dart';
 import 'package:app/core/auth/token_storage.dart';
 import 'package:app/features/auth/presentation/auth_controller.dart';
-import 'package:app/l10n/app_localizations.dart';
+import 'package:app/l10n/l10n.dart';
 
 Dio _backendDio() => Dio(
   BaseOptions(
@@ -90,12 +90,12 @@ class ApiException implements Exception {
   /// What to tell the user about [error]. Only an [ApiException] has a message
   /// that is safe to show.
   static String messageFor(Object? error, AppLocalizations l10n) {
-    if (error is! ApiException) return l10n.tr('errors.generic');
+    if (error is! ApiException) return l10n.errorsGeneric;
     if (error.message case final message?) return message;
     if (error.statusCode case final status?) {
-      return l10n.tr('errors.status', args: {'status': status});
+      return l10n.errorsStatus(status);
     }
-    return l10n.tr('errors.offline');
+    return l10n.errorsOffline;
   }
 
   @override
