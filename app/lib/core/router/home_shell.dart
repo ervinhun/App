@@ -4,6 +4,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
+import 'package:app/features/settings/presentation/settings_home.dart';
+import 'package:app/l10n/generated/app_localizations.dart';
 
 /// The signed-in app: one tab per branch of [shell], with the main navigation
 /// bar underneath.
@@ -12,11 +14,11 @@ class HomeShell extends StatelessWidget {
 
   final StatefulNavigationShell shell;
 
-  // In branch order: see the StatefulShellRoute in app_router.dart.
+  // In branch order: see the StatefulShellRoute in app_router.dart. Settings
+  // comes after them and is not a tab: it opens over the current one.
   static const _destinations = [
     (icon: LucideIcons.refrigerator, label: 'My food'),
     (icon: LucideIcons.shoppingBasket, label: 'Management'),
-    (icon: LucideIcons.userRound, label: 'You'),
   ];
 
   @override
@@ -42,6 +44,12 @@ class HomeShell extends StatelessWidget {
                     initialLocation: i == shell.currentIndex,
                   ),
                 ),
+              _Destination(
+                icon: LucideIcons.settings,
+                label: AppLocalizations.of(context).settings,
+                active: false,
+                onTap: () => showSettings(context),
+              ),
             ],
           ),
         ),

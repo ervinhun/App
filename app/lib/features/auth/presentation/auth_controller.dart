@@ -38,6 +38,7 @@ class AuthController extends AsyncNotifier<UserDto?> {
 
   Future<void> signInWithPassword(String email, String password) async =>
       _start(
+        'password',
         await apiCall(
           _signIn.login(
             body: LoginRequest(
@@ -54,6 +55,7 @@ class AuthController extends AsyncNotifier<UserDto?> {
     required String password,
     required String displayName,
   }) async => _start(
+    'password',
     await apiCall(
       _signIn.register(
         body: RegisterRequest(
@@ -71,6 +73,7 @@ class AuthController extends AsyncNotifier<UserDto?> {
     final credential = await ref.read(googleAuthProvider).signIn();
     if (credential == null) return false;
     await _start(
+      'google',
       await apiCall(
         _signIn.externalLogin(
           body: ExternalLoginRequest(
@@ -90,6 +93,7 @@ class AuthController extends AsyncNotifier<UserDto?> {
     final credential = await ref.read(appleAuthProvider).signIn();
     if (credential == null) return false;
     await _start(
+      'apple',
       await apiCall(
         _signIn.externalLogin(
           body: ExternalLoginRequest(
@@ -128,7 +132,11 @@ class AuthController extends AsyncNotifier<UserDto?> {
     await google.signOut();
   }
 
-  Future<void> _start(AuthResponse session) async {
+  /// Shows a changed display name or e-mail without signing in again.
+  void updateUser(UserDto user) => state = AsyncData(user);
+
+  Future<void> _start(String method, AuthResponse session) async {
+    await _tokens.writeSignInMethod(method);
     await _tokens.write(
       accessToken: session.accessToken,
       refreshToken: session.refreshToken,

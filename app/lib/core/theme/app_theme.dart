@@ -8,8 +8,27 @@ abstract final class AppTheme {
       seedColor: AppColors.brandPrimary,
       primary: AppColors.brandPrimary,
       surface: AppColors.surface,
+      onSurface: AppColors.textPrimary,
+      onSurfaceVariant: AppColors.textSecondary,
+      error: AppColors.statusSoon,
     ),
     scaffoldBackgroundColor: AppColors.canvas,
+    fontFamily: 'Nunito',
+  );
+
+  /// Only the settings screens follow it so far: the rest of the app still
+  /// reads [AppColors] directly.
+  static ThemeData get dark => ThemeData(
+    colorScheme: ColorScheme.fromSeed(
+      brightness: Brightness.dark,
+      seedColor: AppColors.brandPrimary,
+      primary: AppColors.darkBrandPrimary,
+      surface: AppColors.darkSurface,
+      onSurface: AppColors.darkTextPrimary,
+      onSurfaceVariant: AppColors.darkTextSecondary,
+      error: AppColors.statusSoon,
+    ),
+    scaffoldBackgroundColor: AppColors.darkCanvas,
     fontFamily: 'Nunito',
   );
 }

@@ -44,7 +44,11 @@ class NotificationSync {
       }
     }
     reminders ??= fallback;
-    final scheduled = await service.schedule(reminders, notified: notified);
+    // Switched off: schedule nothing, but keep the data for when it is on again.
+    final scheduled = await service.schedule(
+      await storage.readEnabled() ? reminders : const [],
+      notified: notified,
+    );
     final ids = {
       for (final r in reminders)
         for (final i in r.items) i.id,

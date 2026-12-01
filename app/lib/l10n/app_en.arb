@@ -1,0 +1,125 @@
+{
+  "@@locale": "en",
+  "settings": "Settings",
+  "close": "Close",
+  "subscribe": "Subscribe",
+  "restoreSubscription": "Restore subscription",
+  "comingSoon": "Coming soon.",
+  "accountSection": "Account",
+  "generalSection": "General",
+  "userSettings": "User settings",
+  "devices": "Devices",
+  "fridges": "Fridges",
+  "language": "Language",
+  "theme": "Theme",
+  "privacyPolicy": "Privacy policy",
+  "systemDefault": "System default",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "changeDisplayName": "Change display name",
+  "changeEmail": "Change e-mail",
+  "changePassword": "Change password",
+  "signOut": "Sign out",
+  "signOutConfirm": "Sign out of FridgeFriend on this device?",
+  "displayName": "Display name",
+  "email": "E-mail",
+  "currentPassword": "Current password",
+  "newPassword": "New password",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "remove": "Remove",
+  "leave": "Leave",
+  "create": "Create",
+  "join": "Join",
+  "thisDevice": "This device",
+  "lastActive": "Last active {date}",
+  "@lastActive": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "logOutDevice": "Log out",
+  "logOutDeviceConfirm": "Log out {device}?",
+  "@logOutDeviceConfirm": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "noDevices": "No signed-in devices.",
+  "createFridge": "Create a fridge",
+  "joinFridge": "Join with invite code",
+  "fridgeName": "Fridge name",
+  "inviteCode": "Invite code",
+  "copyCode": "Copy code",
+  "codeCopied": "Code copied",
+  "regenerateCode": "Generate a new code",
+  "members": "Members",
+  "owner": "Owner",
+  "canPut": "Can add food",
+  "canUse": "Can use food",
+  "removeMemberConfirm": "Remove {name} from this fridge?",
+  "@removeMemberConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveFridge": "Leave fridge",
+  "leaveFridgeConfirm": "Leave {fridge}?",
+  "@leaveFridgeConfirm": {
+    "placeholders": {
+      "fridge": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteFridge": "Delete fridge",
+  "deleteFridgeConfirm": "Delete {fridge} and everything in it?",
+  "@deleteFridgeConfirm": {
+    "placeholders": {
+      "fridge": {
+        "type": "String"
+      }
+    }
+  },
+  "renameFridge": "Rename fridge",
+  "noFridges": "You have no fridges yet.",
+  "memberCount": "{count, plural, =1{1 member} other{{count} members}}",
+  "@memberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "retry": "Try again",
+  "notifications": "Notifications",
+  "firstWarning": "First warning",
+  "dangerNotice": "Danger notice",
+  "daysBefore": "{count, plural, =1{1 day before} other{{count} days before}}",
+  "@daysBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendTestNotification": "Send test notification",
+  "accessUntil": "Access until {date}",
+  "@accessUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "limitAccess": "Limit access until…",
+  "removeAccessLimit": "Remove time limit",
+  "notificationsAllowSystem": "Notifications are off in the system settings."
+}

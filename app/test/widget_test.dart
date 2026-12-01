@@ -6,6 +6,8 @@ import 'package:app/main.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'package:app/features/notifications/data/background_refresh.dart';
 import 'package:app/features/notifications/data/notification_api.dart';
@@ -45,6 +47,8 @@ void main() {
   }
 
   setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
     tokens = FakeTokenStorage();
     api = FakeAuthClient();
   });
@@ -77,11 +81,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('First dibs'), findsOneWidget);
 
-    await tester.tap(find.text('You'));
+    await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
-    expect(find.text('Signed in as Anna'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Sign out'));
+    await tester.tap(find.text('User settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out').last);
     await tester.pumpAndSettle();
     expect(find.text('Continue with Google'), findsOneWidget);
   }, variant: android);
