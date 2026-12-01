@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -18,6 +20,14 @@ import 'package:app/l10n/generated/app_localizations.dart';
 
 /// Where "Privacy policy" opens.
 final _privacyPolicyUrl = Uri.parse('https://fridgefriend.app/privacy');
+
+/// Where "Terms of service" opens: the store's standard terms, as the app has none of its own.
+/// shortcut: Google has no standard app EULA, so Android gets Play's terms; replace with our own page when we write one.
+final _termsOfServiceUrl = Uri.parse(
+  Platform.isIOS
+      ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'
+      : 'https://play.google.com/about/play-terms/',
+);
 
 /// iPhone: a native sheet whose sub pages slide inside it. Android: a page.
 void showSettings(BuildContext context) {
@@ -153,6 +163,14 @@ class SettingsHome extends ConsumerWidget {
               title: l10n.privacyPolicy,
               onTap: () => launchUrl(
                 _privacyPolicyUrl,
+                mode: LaunchMode.inAppBrowserView,
+              ),
+            ),
+            SettingsTile(
+              icon: LucideIcons.fileText,
+              title: l10n.termsOfService,
+              onTap: () => launchUrl(
+                _termsOfServiceUrl,
                 mode: LaunchMode.inAppBrowserView,
               ),
             ),

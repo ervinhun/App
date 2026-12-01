@@ -49,6 +49,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get privacyPolicy => 'Adatvédelmi irányelvek';
 
   @override
+  String get termsOfService => 'Felhasználási feltételek';
+
+  @override
   String get systemDefault => 'Rendszer alapértelmezett';
 
   @override
@@ -129,7 +132,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get createFridge => 'Hűtő létrehozása';
 
   @override
-  String get joinFridge => 'Csatlakozás meghívókóddal';
+  String get joinFridge => 'Csatlakozás meghívóval';
 
   @override
   String get fridgeName => 'Hűtő neve';

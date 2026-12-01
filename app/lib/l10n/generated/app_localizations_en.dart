@@ -49,6 +49,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicy => 'Privacy policy';
 
   @override
+  String get termsOfService => 'Terms of service';
+
+  @override
   String get systemDefault => 'System default';
 
   @override
