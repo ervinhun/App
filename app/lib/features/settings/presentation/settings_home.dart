@@ -19,7 +19,7 @@ import 'package:app/features/settings/presentation/widgets/settings_widgets.dart
 import 'package:app/l10n/generated/app_localizations.dart';
 
 /// Where "Privacy policy" opens.
-final _privacyPolicyUrl = Uri.parse('https://fridgefriend.app/privacy');
+final _privacyPolicyUrl = Uri.parse('https://ervinhun.github.io/FridgeFriend-documents/PRIVACY_POLICY.html');
 
 /// Where "Terms of service" opens: the store's standard terms, as the app has none of its own.
 /// shortcut: Google has no standard app EULA, so Android gets Play's terms; replace with our own page when we write one.
