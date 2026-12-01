@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// The signed-in app: one tab per branch of [shell], with the main navigation
 /// bar underneath.
@@ -13,11 +14,12 @@ class HomeShell extends StatelessWidget {
   final StatefulNavigationShell shell;
 
   // In branch order: see the StatefulShellRoute in app_router.dart.
-  static const _destinations = [
-    (icon: LucideIcons.refrigerator, label: 'My food'),
-    (icon: LucideIcons.shoppingBasket, label: 'Management'),
-    (icon: LucideIcons.userRound, label: 'You'),
-  ];
+  static final _destinations =
+      <({IconData icon, String Function(AppLocalizations) label})>[
+        (icon: LucideIcons.refrigerator, label: (l10n) => l10n.navMyFood),
+        (icon: LucideIcons.shoppingBasket, label: (l10n) => l10n.navManagement),
+        (icon: LucideIcons.userRound, label: (l10n) => l10n.navYou),
+      ];
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -34,7 +36,7 @@ class HomeShell extends StatelessWidget {
               for (final (i, d) in _destinations.indexed)
                 _Destination(
                   icon: d.icon,
-                  label: d.label,
+                  label: d.label(context.l10n),
                   active: i == shell.currentIndex,
                   // Tapping the current tab again goes back to its start.
                   onTap: () => shell.goBranch(

@@ -6,6 +6,8 @@ import 'package:app/core/api/api_client.dart';
 import 'package:app/features/notifications/presentation/notifications_controller.dart';
 import 'package:app/features/notifications/presentation/notifications_off_dialog.dart';
 
+import 'package:app/l10n/l10n.dart';
+
 /// The "Management" tab: a placeholder for fridge management, with a button
 /// that sends a test notification.
 class FridgesScreen extends ConsumerWidget {
@@ -13,6 +15,7 @@ class FridgesScreen extends ConsumerWidget {
 
   Future<void> _sendTest(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final notifications = ref.read(notificationsControllerProvider);
     try {
       if (!await notifications.ensureAllowed()) {
@@ -26,41 +29,41 @@ class FridgesScreen extends ConsumerWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('Sent: $body'),
+            content: Text(l10n.fridgesTestSent(body)),
             persist: false,
             duration: const Duration(seconds: 5),
           ),
         );
     } catch (e) {
       messenger.showSnackBar(
-        SnackBar(content: Text(ApiException.messageFor(e))),
+        SnackBar(content: Text(ApiException.messageFor(e, l10n))),
       );
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    appBar: AppBar(title: const Text('Your fridges')),
+    appBar: AppBar(title: Text(context.l10n.fridgesTitle)),
     body: Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('Fridge management is coming soon.'),
+          Text(context.l10n.fridgesComingSoon),
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: () => _sendTest(context, ref),
             icon: const Icon(LucideIcons.bellRing),
-            label: const Text('Send test notification'),
+            label: Text(context.l10n.fridgesSendTest),
           ),
           if (ref.watch(featureEnabledProvider('test1')).value ?? false)
             FilledButton.icon(
               onPressed: () => showDialog<void>(
                 context: context,
-                builder: (_) =>
-                    const AlertDialog(content: Text('This is enabled')),
+                builder: (context) =>
+                    AlertDialog(content: Text(context.l10n.fridgesTest1Dialog)),
               ),
               icon: const Icon(LucideIcons.circleCheck),
-              label: const Text('Feature test1 is enabled'),
+              label: Text(context.l10n.fridgesTest1Enabled),
             ),
         ],
       ),

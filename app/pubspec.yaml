@@ -92,6 +92,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Generates lib/l10n/app_localizations.dart from lib/l10n/app_en.arb
+  # (see l10n.yaml) on `flutter pub get`, `flutter run` and `flutter gen-l10n`.
+  generate: true
+
   assets:
     - assets/images/
 

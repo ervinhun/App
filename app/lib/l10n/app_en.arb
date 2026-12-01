@@ -1,0 +1,243 @@
+{
+  "@@locale": "en",
+  "appTitle": "FridgeFriend",
+  "commonTryAgain": "Try again",
+  "commonUndo": "Undo",
+  "errorsGeneric": "Something went wrong. Please try again.",
+  "errorsOffline": "Can't reach the server. Check your connection and try again.",
+  "errorsStatus": "Something went wrong ({status}).",
+  "@errorsStatus": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "storage": "{location, select, fridge{Fridge} freezer{Freezer} pantry{Pantry} other{}}",
+  "@storage": {
+    "description": "A storage location, by StorageLocation name.",
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "navMyFood": "My food",
+  "navManagement": "Management",
+  "navYou": "You",
+  "authSignOut": "Sign out",
+  "loginName": "Name",
+  "loginNameRequired": "Enter your name",
+  "loginEmail": "Email",
+  "loginEmailInvalid": "Enter a valid email",
+  "loginPassword": "Password",
+  "loginPasswordTooShort": "At least 8 characters",
+  "loginConfirmPassword": "Confirm password",
+  "loginPasswordsDontMatch": "Passwords don't match",
+  "loginSignIn": "Sign in",
+  "loginCreateAccount": "Create account",
+  "loginSwitchToSignIn": "Have an account? Sign in",
+  "loginSwitchToRegister": "New here? Create an account",
+  "loginOr": "or",
+  "loginContinueWithGoogle": "Continue with Google",
+  "loginContinueWithApple": "Continue with Apple",
+  "profileTitle": "You",
+  "profileSignedInAs": "Signed in as {name}",
+  "@profileSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileCreateContainerOn": "createContainer is on",
+  "fridgesTitle": "Your fridges",
+  "fridgesComingSoon": "Fridge management is coming soon.",
+  "fridgesSendTest": "Send test notification",
+  "fridgesTestSent": "Sent: {body}",
+  "@fridgesTestSent": {
+    "placeholders": {
+      "body": {
+        "type": "String"
+      }
+    }
+  },
+  "fridgesTest1Enabled": "Feature test1 is enabled",
+  "fridgesTest1Dialog": "This is enabled",
+  "notificationsOffTitle": "Notifications are off",
+  "notificationsOffBody": "You won't be told about food that is about to expire until you turn notifications on for FridgeFriend.",
+  "notificationsOffNotNow": "Not now",
+  "notificationsOffOpenSettings": "Open settings",
+  "dashboardGreeting": "{date} · Hello, {name}!",
+  "@dashboardGreeting": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "EEE, d MMM",
+        "isCustomDateFormat": "true"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardUserNameFallback": "there",
+  "dashboardNotificationsUnread": "Notifications, unread",
+  "dashboardSearchFood": "Search food",
+  "dashboardGridView": "Grid view",
+  "dashboardListView": "List view",
+  "dashboardFilter": "{filter, select, all{All} expiring{Expiring} dairy{Dairy} veg{Veg} meat{Meat} fish{Fish} other{}}",
+  "@dashboardFilter": {
+    "description": "A dashboard filter chip, by FoodFilter name.",
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardFirstDibs": "First dibs",
+  "dashboardEmptyStorage": "Nothing in here yet.",
+  "dashboardNoMatches": "No food matches.",
+  "dashboardScan": "Scan",
+  "dashboardAddManual": "Add manual",
+  "dashboardComingSoon": "{feature} is coming soon.",
+  "@dashboardComingSoon": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardFeatureScanning": "Scanning",
+  "dashboardFeatureSwitchingFridges": "Switching fridges",
+  "dashboardFeatureNotifications": "Notifications",
+  "dashboardFeatureMoreFilters": "More filters",
+  "dashboardOpenedUndo": "{name} opened · eat by {date}",
+  "@dashboardOpenedUndo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "DateTime",
+        "format": "d MMM",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "dashboardAddedUndo": "{name} added",
+  "@dashboardAddedUndo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardRemovedUndo": "{name} removed",
+  "@dashboardRemovedUndo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardSwipeHintTitle": "Tip:",
+  "dashboardSwipeHintBody": "swipe a card → to mark it opened, or ← to remove it.",
+  "dashboardSwipeHintClose": "Close tip",
+  "foodUnopened": "Unopened",
+  "foodOpenedOn": "Opened {date}",
+  "@foodOpenedOn": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "d MMM",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "foodExpired": "Expired",
+  "foodToday": "Today",
+  "foodDaysLeft": "{count, plural, one{{count} day} other{{count} days}}",
+  "@foodDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foodMarkOpened": "Mark opened",
+  "foodRemove": "Remove",
+  "addFoodBack": "Back to my food",
+  "addFoodTitle": "Add food by hand.",
+  "addFoodSubtitle": "Pick what it is and we'll suggest when it needs eating.",
+  "addFoodWhereDoesItGo": "Where does it go?",
+  "addFoodWhatIsIt": "What is it?",
+  "addFoodTypeRequired": "Choose what it is.",
+  "addFoodChooseType": "Choose a type",
+  "addFoodTypeNotKeptIn": "{storage, select, fridge{{type} isn't usually kept in the fridge. Choose what it is again.} freezer{{type} isn't usually kept in the freezer. Choose what it is again.} pantry{{type} isn't usually kept in the pantry. Choose what it is again.} other{}}",
+  "@addFoodTypeNotKeptIn": {
+    "description": "Shown when the chosen food type does not suit the newly picked storage location.",
+    "placeholders": {
+      "storage": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "addFoodName": "Name",
+  "addFoodNameHint": "e.g. Greek yoghurt",
+  "addFoodNameRequired": "Give it a name.",
+  "addFoodAmount": "Amount (optional)",
+  "addFoodAmountHint": "e.g. 500 g",
+  "addFoodBestBefore": "Best before",
+  "addFoodDatePlaceholder": "Choose a type first, or pick a date",
+  "addFoodSuggested": "suggested",
+  "addFoodAddTo": "{storage, select, fridge{Add to fridge} freezer{Add to freezer} pantry{Add to pantry} other{}}",
+  "@addFoodAddTo": {
+    "placeholders": {
+      "storage": {
+        "type": "String"
+      }
+    }
+  },
+  "typePickerTitle": "What is it?",
+  "typePickerKeepsIn": "{storage, select, fridge{Food that keeps in the fridge} freezer{Food that keeps in the freezer} pantry{Food that keeps in the pantry} other{}}",
+  "@typePickerKeepsIn": {
+    "placeholders": {
+      "storage": {
+        "type": "String"
+      }
+    }
+  },
+  "typePickerSearchAll": "Search all types",
+  "typePickerSearchOther": "Search other",
+  "typePickerSearchCategory": "Search {category}",
+  "@typePickerSearchCategory": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "typePickerAllCategories": "All categories",
+  "typePickerOtherCategory": "Other",
+  "typePickerTypeCount": "{count, plural, one{{count} type} other{{count} types}}",
+  "@typePickerTypeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "typePickerNoMatches": "No types match.",
+  "typePickerDaysShort": "{days} d",
+  "@typePickerDaysShort": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
+}
