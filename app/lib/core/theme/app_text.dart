@@ -1,5 +1,7 @@
 import 'package:flutter/painting.dart';
 
+import 'package:app/core/theme/app_colors.dart';
+
 /// Text styles for the design's fonts.
 ///
 /// The bundled fonts are variable fonts, so each style sets the `wght` axis as
@@ -32,6 +34,10 @@ abstract final class AppText {
     letterSpacing: -0.55,
     color: color,
   );
+
+  /// A field's name and value, e.g. "Eat by  4 Dec" in the food details.
+  static final fieldName = nunito(14, FontWeight.w800, AppColors.textSecondary);
+  static final fieldValue = nunito(14, FontWeight.w600, AppColors.textPrimary);
 
   /// Figma's `Label/Large`: filter chips.
   static TextStyle labelLarge(Color color) => TextStyle(
