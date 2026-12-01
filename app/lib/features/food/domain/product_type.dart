@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:app/features/food/domain/food_icons.dart';
+import 'package:app/features/food/domain/food_images.dart';
 import 'package:app/features/food/domain/food_item.dart';
 
 /// A kind of food from the backend's catalogue, e.g. "Milk" in "Dairy & Eggs".
@@ -69,6 +70,8 @@ class ProductType {
   bool keepsIn(StorageLocation storage) => expiryDaysIn(storage) != null;
 
   IconData get icon => FoodIcons.forType(category: category, type: name);
+
+  String get imagePath => FoodImages.path(category: category, type: name);
 
   FoodCategory get group => FoodCategory.fromProduct(category, name);
 }

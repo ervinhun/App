@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/domain/food_item.dart';
+import 'package:app/features/food/presentation/widgets/food_image.dart';
 
 final _shortDate = DateFormat('d MMM');
 
@@ -108,7 +109,7 @@ class FoodCard extends StatelessWidget {
   };
 }
 
-/// The food's icon, chosen from its product category and type.
+/// The food's photo, or its icon when its type has no photo.
 class _FoodIcon extends StatelessWidget {
   const _FoodIcon(this.item);
 
@@ -118,15 +119,20 @@ class _FoodIcon extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 60,
     height: 60,
+    clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       color: AppColors.surface.withValues(alpha: 0.7),
       borderRadius: BorderRadius.circular(12),
     ),
-    child: Icon(
-      item.icon,
-      size: 30,
-      color: AppColors.brandPrimary,
+    child: FoodImage(
+      item.imagePath,
       semanticLabel: item.productType,
+      fallback: Icon(
+        item.icon,
+        size: 30,
+        color: AppColors.brandPrimary,
+        semanticLabel: item.productType,
+      ),
     ),
   );
 }

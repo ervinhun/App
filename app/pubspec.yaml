@@ -95,6 +95,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/food/
 
   # Variable fonts from Google Fonts (OFL, licences next to the files). Weights
   # are applied through AppText, which also sets the matching `wght` axis.

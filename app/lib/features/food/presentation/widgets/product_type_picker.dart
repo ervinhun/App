@@ -10,6 +10,7 @@ import 'package:app/features/food/data/product_catalog_api.dart';
 import 'package:app/features/food/domain/food_icons.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
+import 'package:app/features/food/presentation/widgets/food_image.dart';
 
 /// Asks which product type something is, from the backend's catalogue: first
 /// the category, then a type in it. Only lists types that are kept in
@@ -52,15 +53,25 @@ class _Emblem extends StatelessWidget {
   );
 }
 
-/// A product type's icon on its food group's colour.
+/// A product type's photo, or its icon on its food group's colour when the
+/// type has no photo.
 class ProductTypeEmblem extends StatelessWidget {
   const ProductTypeEmblem(this.type, {super.key});
 
   final ProductType type;
 
   @override
-  Widget build(BuildContext context) =>
-      _Emblem(icon: type.icon, group: type.group);
+  Widget build(BuildContext context) => Container(
+    width: 30,
+    height: 34,
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+    child: FoodImage(
+      type.imagePath,
+      semanticLabel: type.name,
+      fallback: _Emblem(icon: type.icon, group: type.group),
+    ),
+  );
 }
 
 class _ProductTypePicker extends ConsumerStatefulWidget {
