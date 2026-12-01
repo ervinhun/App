@@ -65,21 +65,8 @@ Future<void> showFoodDetails(
               Text.rich(
                 TextSpan(
                   text: '$label  ',
-                  style: AppText.nunito(
-                    14,
-                    FontWeight.w800,
-                    AppColors.textSecondary,
-                  ),
-                  children: [
-                    TextSpan(
-                      text: value,
-                      style: AppText.nunito(
-                        14,
-                        FontWeight.w600,
-                        AppColors.textPrimary,
-                      ),
-                    ),
-                  ],
+                  style: AppText.fieldName,
+                  children: [TextSpan(text: value, style: AppText.fieldValue)],
                 ),
               ),
             const SizedBox(height: 10),

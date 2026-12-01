@@ -145,7 +145,8 @@ class FoodItem {
 
   bool isExpired(DateTime today) => daysLeft(today) < 0;
 
-  FoodItem movedTo(StorageLocation to) => FoodItem(
+  /// This item in [to], keeping there until [keepsUntil] if that is known.
+  FoodItem movedTo(StorageLocation to, {DateTime? keepsUntil}) => FoodItem(
     id: id,
     name: name,
     amount: amount,
@@ -153,7 +154,8 @@ class FoodItem {
     productCategory: productCategory,
     productType: productType,
     storage: to,
-    bestBefore: bestBefore,
+    bestBefore: keepsUntil ?? bestBefore,
+    addedOn: addedOn,
     openedOn: openedOn,
     openedExpiresOn: openedExpiresOn,
   );

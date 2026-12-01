@@ -24,11 +24,19 @@ class FridgesApi {
           '/api/fridges',
           data: {'name': name},
         )).data!;
-        for (final s in storages) {
-          await _dio.post<void>(
-            '/api/fridges/${fridge['id']}/containers',
-            data: {'name': s.label, 'type': s.name},
-          );
+        try {
+          for (final s in storages) {
+            await _dio.post<void>(
+              '/api/fridges/${fridge['id']}/containers',
+              data: {'name': s.label, 'type': s.name},
+            );
+          }
+        } catch (_) {
+          // Removes the half-made fridge, so trying again can't make a second.
+          await _dio
+              .delete<void>('/api/fridges/${fridge['id']}')
+              .then<void>((_) {}, onError: (_) {});
+          rethrow;
         }
         return _withContainers(fridge);
       });

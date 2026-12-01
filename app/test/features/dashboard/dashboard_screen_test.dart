@@ -3,8 +3,10 @@ import 'package:app/core/storage/hint_storage.dart';
 import 'package:app/core/api/api_client.dart';
 import 'package:app/features/auth/data/google_auth.dart';
 import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
+import 'package:app/features/food/data/product_catalog_api.dart';
 import 'package:app/features/food/data/sample_food.dart';
 import 'package:app/features/food/domain/food_item.dart';
+import 'package:app/features/food/domain/product_type.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -89,6 +91,18 @@ void main() {
           ...fridgeOverrides(fridges, lastSpace),
           hintStorageProvider.overrideWithValue(
             hints ?? FakeHintStorage(swipeDone: true),
+          ),
+          productTypesProvider.overrideWith(
+            (ref) async => const [
+              ProductType(
+                id: 'eggs',
+                name: 'Eggs (in shell)',
+                category: 'Dairy & Eggs',
+                defaultExpiryDays: 21,
+                fridgeExpiryDays: 21,
+                freezerExpiryDays: 300,
+              ),
+            ],
           ),
         ],
         child: const MaterialApp(home: DashboardScreen()),
@@ -581,6 +595,20 @@ void main() {
     await tester.tap(find.text('Whole milk'));
     await tester.pumpAndSettle();
     expect(find.text('Mark opened'), findsNothing);
+  });
+
+  testWidgets('moved food keeps as long as it does there', (tester) async {
+    await pumpDashboard(tester);
+    await tester.tap(find.text('Free-range eggs'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Move to Freezer'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Freezer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Free-range eggs'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('in 300 d', findRichText: true), findsOneWidget);
   });
 
   testWidgets('search also finds the kind of food', (tester) async {

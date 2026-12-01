@@ -166,7 +166,10 @@ Future<void> _showInvite(BuildContext context) {
               await ref
                   .read(fridgeSpacesProvider.notifier)
                   .newInviteCode(space.id);
-              setState(() => copied = false);
+              setState(() {
+                copied = false;
+                error = null;
+              });
             } catch (e) {
               setState(() => error = ApiException.messageFor(e));
             }
@@ -272,7 +275,8 @@ Future<FridgeSpace?> _showForm(
   required Future<FridgeSpace> Function(WidgetRef, String) submit,
   Widget? extra,
 }) {
-  final text = TextEditingController();
+  // Kept from onChanged: a controller would need disposing after the sheet.
+  var text = '';
   var saving = false;
   String? error;
   return showModalBottomSheet<FridgeSpace>(
@@ -283,12 +287,15 @@ Future<FridgeSpace?> _showForm(
       builder: (context, ref, _) => StatefulBuilder(
         builder: (context, setState) {
           Future<void> send() async {
-            if (text.text.trim().isEmpty) {
+            if (text.trim().isEmpty) {
               return setState(() => error = 'Please fill this in.');
             }
-            setState(() => saving = true);
+            setState(() {
+              saving = true;
+              error = null;
+            });
             try {
-              final space = await submit(ref, text.text.trim());
+              final space = await submit(ref, text.trim());
               if (context.mounted) Navigator.pop(context, space);
             } catch (e) {
               setState(() {
@@ -319,7 +326,7 @@ Future<FridgeSpace?> _showForm(
                   ),
                 ),
                 TextField(
-                  controller: text,
+                  onChanged: (value) => text = value,
                   autofocus: true,
                   onSubmitted: (_) => send(),
                   decoration: InputDecoration(

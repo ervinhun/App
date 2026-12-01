@@ -17,7 +17,9 @@ import 'package:app/features/dashboard/presentation/widgets/food_filters.dart';
 import 'package:app/features/dashboard/presentation/widgets/swipe_hint_banner.dart';
 import 'package:app/features/dashboard/presentation/widgets/swipeable_food_card.dart';
 import 'package:app/features/food/data/food_items_controller.dart';
+import 'package:app/features/food/data/product_catalog_api.dart';
 import 'package:app/features/food/domain/food_item.dart';
+import 'package:app/features/food/domain/product_type.dart';
 import 'package:app/features/fridges/data/fridge_spaces_controller.dart';
 import 'package:app/features/fridges/domain/fridge_space.dart';
 import 'package:app/features/fridges/presentation/fridge_space_sheets.dart';
@@ -139,8 +141,28 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         if (s != item.storage) s,
     ],
     onOpened: item.isOpened ? null : () => _markOpened(item, today),
-    onMoved: (to) {
-      _food.replace(item.movedTo(to));
+    onMoved: (to) async {
+      // How long its kind of food keeps there, from today; unknown keeps the date.
+      final types = await ref
+          .read(productTypesProvider.future)
+          .catchError((_) => <ProductType>[]);
+      final days = types
+          .where(
+            (t) =>
+                t.name == item.productType &&
+                t.category == item.productCategory,
+          )
+          .firstOrNull
+          ?.expiryDaysIn(to);
+      if (!mounted) return;
+      _food.replace(
+        item.movedTo(
+          to,
+          keepsUntil: days == null
+              ? null
+              : DateTime(today.year, today.month, today.day + days),
+        ),
+      );
       _showUndo('${item.name} moved to ${to.label}', () => _food.replace(item));
     },
     onRemoved: () => _remove(item),
@@ -311,7 +333,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           ),
                         ),
                       ),
-                      if (group == expired && space.canPut)
+                      if (title == 'Expired' && space.canPut)
                         TextButton(
                           onPressed: () => _removeAll(expired),
                           child: const Text('Remove all'),
