@@ -51,6 +51,7 @@ class RemindersStorage {
   static const _remindersKey = 'notification_fridge_reminders';
   static const _notifiedKey = 'notification_notified_stages';
   static const _pendingKey = 'notification_pending_dispatches';
+  static const _enabledKey = 'notifications_enabled';
 
   SharedPreferencesAsync? _prefs;
   SharedPreferencesAsync get _store => _prefs ??= SharedPreferencesAsync();
@@ -67,6 +68,19 @@ class RemindersStorage {
 
   Future<void> savePending(List<PendingDispatch> pending) =>
       _write(_pendingKey, [for (final p in pending) p.toJson()]);
+
+  /// The user's on/off switch for reminders. On unless they turned it off.
+  Future<bool> readEnabled() async {
+    try {
+      return await _store.getBool(_enabledKey) ?? true;
+    } catch (e) {
+      debugPrint('Could not read $_enabledKey: $e');
+      return true;
+    }
+  }
+
+  Future<void> saveEnabled(bool enabled) =>
+      _store.setBool(_enabledKey, enabled);
 
   /// The item stages already reported, as [notifiedKey]s.
   Future<Set<String>> readNotified() async {

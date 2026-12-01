@@ -36,6 +36,10 @@ final authClientProvider = Provider<AuthClient>(
   (ref) => AuthClient(ref.watch(dioProvider)),
 );
 
+final fridgesClientProvider = Provider<FridgesClient>(
+  (ref) => FridgesClient(ref.watch(dioProvider)),
+);
+
 /// [AuthClient] for signing in, which sends no access token: a 401 there means
 /// wrong credentials, not an expired session. The generated client can't mark
 /// a request with [skipAuth], so it gets a Dio without [AuthInterceptor].

@@ -68,6 +68,20 @@ class NotificationsController {
         }
       });
 
+  /// Re-reads the backend and reschedules, e.g. after the settings changed.
+  Future<void> refresh() => _update(checkBackend: true);
+
+  Future<bool> isEnabled() => _ref.read(remindersStorageProvider).readEnabled();
+
+  /// The on/off switch. Turning on asks for permission first; returns false
+  /// (and stays off) if the system doesn't allow notifications.
+  Future<bool> setEnabled(bool enabled) async {
+    if (enabled && !await ensureAllowed()) return false;
+    await _ref.read(remindersStorageProvider).saveEnabled(enabled);
+    await _update(checkBackend: false);
+    return true;
+  }
+
   /// Whether notifications are allowed, showing the system prompt if the user
   /// hasn't been asked yet.
   Future<bool> ensureAllowed() async {
