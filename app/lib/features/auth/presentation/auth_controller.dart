@@ -134,7 +134,13 @@ class AuthController extends AsyncNotifier<UserDto?> {
   /// next sign-in does with it.
   Future<void> endSession() async {
     final google = ref.read(googleAuthProvider);
-    await ref.read(foodStoreProvider).markSignedOut();
+    try {
+      await ref.read(foodStoreProvider).markSignedOut();
+    } catch (e, st) {
+      // Signing out still happens. The food on the phone, and what a guest
+      // adds to it, then just stays the last account's.
+      debugPrint('Could not mark the food as signed out: $e\n$st');
+    }
     await _tokens.clear();
     state = const AsyncData(null);
     // Cancels a startup check still running, whose late result would undo this.

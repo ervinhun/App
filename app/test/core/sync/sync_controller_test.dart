@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:app/core/api/api_client.dart';
 import 'package:app/core/api/generated/export.dart';
+import 'package:app/core/db/app_database.dart';
 import 'package:app/core/sync/connectivity.dart';
 import 'package:app/core/sync/sync_controller.dart';
 import 'package:app/features/auth/presentation/auth_controller.dart';
 import 'package:app/features/food/data/food_items_controller.dart';
+import 'package:app/features/food/data/food_store.dart';
 import 'package:app/features/food/data/guest_food_question.dart';
 import 'package:app/features/food/data/items_remote.dart';
 import 'package:app/features/food/data/sample_food.dart';
@@ -43,6 +45,9 @@ class FakeItemsRemote implements ItemsRemote {
   /// When set, fetching waits for this before it's answered.
   Completer<void>? fetchGate;
 
+  /// What fetching throws, if anything.
+  Object? fetchError;
+
   @override
   Future<void> open() async {
     if (offline) throw ApiException("Can't reach the server.");
@@ -67,9 +72,23 @@ class FakeItemsRemote implements ItemsRemote {
   @override
   Future<List<FoodItem>> fetchAll() async {
     if (offline) throw ApiException("Can't reach the server.");
+    if (fetchError case final error?) throw error;
     final fetched = [...items.values];
     await fetchGate?.future;
     return fetched;
+  }
+}
+
+/// Fails to claim the food while [failClaim] is set.
+class _FlakyStore extends FoodStore {
+  _FlakyStore(super.db);
+
+  bool failClaim = false;
+
+  @override
+  Future<bool> claimFor(String userId, {bool addGuestFood = true}) async {
+    if (failClaim) throw StateError('The database is locked.');
+    return super.claimFor(userId, addGuestFood: addGuestFood);
   }
 }
 
@@ -90,11 +109,15 @@ void main() {
   late FakeItemsRemote remote;
   late StreamController<bool> network;
   late ProviderContainer c;
+  late _FlakyStore store;
 
   ProviderContainer start({UserDto? user = anna}) {
     c = ProviderContainer.test(
       overrides: [
         inMemoryDatabase(),
+        foodStoreProvider.overrideWith(
+          (ref) => store = _FlakyStore(ref.watch(appDatabaseProvider)),
+        ),
         initialFoodProvider.overrideWithValue(const []),
         itemsRemoteProvider.overrideWithValue(remote),
         authControllerProvider.overrideWith(() => _FakeAuth(user)),
@@ -263,6 +286,41 @@ void main() {
     });
   }
 
+  for (final code in [400, 403]) {
+    test('a $code when fetching the food is reported, not hidden', () async {
+      remote.fetchError = ApiException('Refused', statusCode: code);
+      start();
+      await settle();
+      foodNotifier().add(food('a'));
+      await settle();
+
+      expect(remote.calls, ['save a']);
+      expect(status().failed, isTrue);
+      expect(status().reachable, isTrue);
+
+      remote.fetchError = null;
+      await c.read(syncControllerProvider.notifier).syncNow();
+      expect(status().failed, isFalse);
+    });
+  }
+
+  test('an unexpected error keeps the food and is tried again', () async {
+    remote.fetchError = const FormatException('Unknown storage');
+    start();
+    await settle();
+    foodNotifier().add(food('a'));
+    await settle();
+
+    expect(names(), {'Milk'});
+    expect(status().failed, isTrue);
+    expect(status().syncing, isFalse);
+
+    remote.fetchError = null;
+    await c.read(syncControllerProvider.notifier).syncNow();
+    expect(status().failed, isFalse);
+    expect(status().pending, 0);
+  });
+
   test('food whose fridge is gone waits for the next one', () async {
     start();
     await settle();
@@ -419,6 +477,26 @@ void main() {
       expect(c.read(guestFoodQuestionProvider), isNull);
       expect(remote.calls, ['save a']);
       expect(names(), {'Added as a guest', 'On the account'});
+    });
+
+    test("isn't sent if claiming it fails, until that's done", () async {
+      store.failClaim = true;
+      question().answer(add: true);
+      await settle();
+
+      expect(status().failed, isTrue);
+      expect(remote.calls, isEmpty);
+
+      store.failClaim = false;
+      // Asks again, since the answer wasn't acted on.
+      unawaited(c.read(syncControllerProvider.notifier).syncNow());
+      await settle();
+      expect(c.read(guestFoodQuestionProvider), 1);
+      question().answer(add: true);
+      await settle();
+
+      expect(remote.calls, ['save a']);
+      expect(status().failed, isFalse);
     });
 
     test("isn't added if the user keeps it on the phone", () async {

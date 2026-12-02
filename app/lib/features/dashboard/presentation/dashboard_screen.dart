@@ -124,6 +124,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
         );
       }
+      if (next.failed && !(previous?.failed ?? false)) {
+        _showSnackBar(
+          const Text(
+            "Couldn't refresh your food. What's on this phone is kept, and "
+            "it's tried again later.",
+          ),
+        );
+      }
     });
 
     // Until the food on the phone has been read, rather than an empty list.

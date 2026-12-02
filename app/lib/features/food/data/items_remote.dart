@@ -95,7 +95,12 @@ class BackendItemsRemote implements ItemsRemote {
     );
     _storages = {
       for (final c in response.data!.cast<Map<String, dynamic>>())
-        c['id'] as String: StorageLocation.values.byName(c['type'] as String),
+        // A kind of storage this app doesn't know yet doesn't stop the sync.
+        c['id'] as String:
+            StorageLocation.values
+                .where((s) => s.name == c['type'])
+                .firstOrNull ??
+            StorageLocation.fridge,
     };
   }
 

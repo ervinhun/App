@@ -20,6 +20,7 @@ class SyncStatus {
     this.syncing = false,
     this.reachable = true,
     this.rejected = 0,
+    this.failed = false,
   });
 
   /// Changes on this device the backend hasn't got yet.
@@ -34,16 +35,23 @@ class SyncStatus {
   /// tell the user when it does.
   final int rejected;
 
+  /// True when the last sync reached the backend but went wrong anyway, e.g.
+  /// it refused to list the food or answered with something unexpected. The
+  /// food on the phone stays usable; it's tried again later.
+  final bool failed;
+
   SyncStatus copyWith({
     int? pending,
     bool? syncing,
     bool? reachable,
     int? rejected,
+    bool? failed,
   }) => SyncStatus(
     pending: pending ?? this.pending,
     syncing: syncing ?? this.syncing,
     reachable: reachable ?? this.reachable,
     rejected: rejected ?? this.rejected,
+    failed: failed ?? this.failed,
   );
 }
 
@@ -64,6 +72,10 @@ class SyncController extends Notifier<SyncStatus> {
 
   /// Signing in is deciding whose the food is: nothing is sent meanwhile.
   bool _claiming = false;
+
+  /// Who signed in while claiming the food failed: their sync claims it
+  /// first, since another account's changes may still be queued.
+  String? _unclaimed;
 
   FoodStore get _store => ref.read(foodStoreProvider);
 
@@ -100,9 +112,19 @@ class SyncController extends Notifier<SyncStatus> {
         if (answer == null || !ref.mounted) return;
         add = answer;
       }
-      if (await _store.claimFor(userId, addGuestFood: add) && ref.mounted) {
+      final changed = await _store.claimFor(userId, addGuestFood: add);
+      _unclaimed = null;
+      if (changed && ref.mounted) {
         await ref.read(foodItemsProvider.notifier).reload();
       }
+    } catch (e, st) {
+      debugPrint('Could not give the food on the phone to $userId: $e\n$st');
+      _unclaimed = userId;
+      if (ref.mounted) {
+        state = state.copyWith(failed: true);
+        _retryLater();
+      }
+      return;
     } finally {
       _claiming = false;
     }
@@ -118,29 +140,36 @@ class SyncController extends Notifier<SyncStatus> {
     final remote = ref.read(itemsRemoteProvider);
     final userId = ref.read(authControllerProvider).value?.id;
     if (remote == null || userId == null) return _updatePending();
+    if (_unclaimed == userId) return _signedIn(userId);
 
     _running = true;
     _retryTimer?.cancel();
     state = state.copyWith(syncing: true);
     try {
+      var pulled = true;
       do {
         _runAgain = false;
         await _open(remote);
         await _push(remote, userId);
-        await _pull(remote, userId);
+        pulled = await _pull(remote, userId);
       } while (_runAgain && ref.mounted);
       _retryDelay = _firstRetry;
-      if (ref.mounted) state = state.copyWith(reachable: true);
+      if (ref.mounted) state = state.copyWith(reachable: true, failed: !pulled);
     } on _UserChanged {
       // Whoever signed in gets a sync of their own.
       _runAgain = true;
     } on _TryLater catch (e) {
       if (ref.mounted) {
         state = state.copyWith(reachable: !e.offline);
-        _retryTimer = Timer(_retryDelay, () => unawaited(syncNow()));
-        _retryDelay = Duration(
-          seconds: min(_retryDelay.inSeconds * 2, _maxRetry.inSeconds),
-        );
+        _retryLater();
+      }
+    } catch (e, st) {
+      // Anything else, e.g. an answer this app can't read: the food on the
+      // phone stays as it is, and it's tried again later.
+      debugPrint('Sync failed: $e\n$st');
+      if (ref.mounted) {
+        state = state.copyWith(reachable: true, failed: true);
+        _retryLater();
       }
     } finally {
       _running = false;
@@ -155,6 +184,14 @@ class SyncController extends Notifier<SyncStatus> {
         }
       }
     }
+  }
+
+  void _retryLater() {
+    _retryTimer?.cancel();
+    _retryTimer = Timer(_retryDelay, () => unawaited(syncNow()));
+    _retryDelay = Duration(
+      seconds: min(_retryDelay.inSeconds * 2, _maxRetry.inSeconds),
+    );
   }
 
   Future<void> _open(ItemsRemote remote) async {
@@ -211,14 +248,18 @@ class SyncController extends Notifier<SyncStatus> {
     }
   }
 
-  Future<void> _pull(ItemsRemote remote, String userId) async {
+  /// Whether the backend's list was fetched: false when it refused for good,
+  /// e.g. a 400 or 403.
+  Future<bool> _pull(ItemsRemote remote, String userId) async {
     try {
       final items = await remote.fetchAll();
       _checkUser(userId);
       await _store.applyServerItems(items);
+      return true;
     } on ApiException catch (e) {
       if (_isTemporary(e)) throw _TryLater(offline: e.statusCode == null);
       debugPrint('Could not fetch the food: $e');
+      return false;
     }
   }
 
