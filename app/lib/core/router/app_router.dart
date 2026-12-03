@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPage;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -69,14 +70,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.startupError,
         builder: (_, _) => const StartupErrorScreen(),
       ),
-      // Outside the shell: full screen, over the navigation bar.
+      // Outside the shell: full screen, over the navigation bar. It slides
+      // in from the right and a swipe from the left edge goes back, on
+      // Android too.
       GoRoute(
         path: Routes.addFood,
-        builder: (_, state) => AddFoodScreen(
-          storage:
-              StorageLocation.values
-                  .asNameMap()[state.uri.queryParameters['storage']] ??
-              StorageLocation.fridge,
+        pageBuilder: (_, state) => CupertinoPage(
+          key: state.pageKey,
+          child: AddFoodScreen(
+            storage:
+                StorageLocation.values
+                    .asNameMap()[state.uri.queryParameters['storage']] ??
+                StorageLocation.fridge,
+          ),
         ),
       ),
       StatefulShellRoute.indexedStack(
