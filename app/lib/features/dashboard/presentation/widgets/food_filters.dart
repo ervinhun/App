@@ -54,7 +54,11 @@ class FoodSearchField extends StatelessWidget {
       ),
       child: SizedBox(
         height: 44,
+        // Fills the height, so the field and its shadow are one size.
         child: TextField(
+          expands: true,
+          maxLines: null,
+          textAlignVertical: TextAlignVertical.center,
           onChanged: onChanged,
           textInputAction: TextInputAction.search,
           cursorColor: AppColors.brandAccent,

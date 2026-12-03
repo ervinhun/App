@@ -200,6 +200,17 @@ void main() {
     expect(find.text('All 1'), findsOneWidget);
   });
 
+  testWidgets('the search field fills its height', (tester) async {
+    await pumpDashboard(tester);
+
+    // The filled, bordered box InputDecorator draws, not the space it is
+    // given: a dense field draws a thin box inside a tall one.
+    final box = find.byWidgetPredicate(
+      (widget) => widget.runtimeType.toString() == '_BorderContainer',
+    );
+    expect(tester.getSize(box).height, 44);
+  });
+
   testWidgets('switches to the grid view', (tester) async {
     await pumpDashboard(tester);
     final listWidth = tester.getSize(find.text('Whole milk')).width;
