@@ -34,7 +34,7 @@ class DashboardScreen extends ConsumerStatefulWidget {
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   String _query = '';
   late FoodFilter _filter = widget.initialFilter ?? FoodFilter.all;
-  FoodSort _sort = FoodSort.expiry;
+  FoodOrder _order = defaultFoodOrder;
   StorageLocation _storage = StorageLocation.fridge;
   FoodView _view = FoodView.list;
 
@@ -115,13 +115,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Future<void> _pickFilter(Map<FoodFilter, int> counts) async {
     final choice = await showFoodFilterSheet(
       context,
-      sort: _sort,
+      order: _order,
       filter: _filter,
       counts: counts,
     );
-    if (choice case (final sort, final filter) when mounted) {
+    if (choice case (final order, final filter) when mounted) {
       setState(() {
-        _sort = sort;
+        _order = order;
         _filter = filter;
       });
     }
@@ -172,9 +172,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         if (_filter.matches(item, today) &&
             item.name.toLowerCase().contains(query))
           item,
-    ]..sort(_sort.compare);
-    // Split by urgency only when sorted by it; otherwise one list.
-    final byExpiry = _sort == FoodSort.expiry;
+    ]..sort(_order.compare);
+    // Split by urgency only when sorted soonest first; otherwise one list.
+    final byExpiry = _order == defaultFoodOrder;
     final soon = [
       for (final item in visible)
         if (byExpiry && item.urgency(today) == ExpiryUrgency.soon) item,
@@ -248,7 +248,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ),
                     FiltersButton(
                       active:
-                          _filter != FoodFilter.all || _sort != FoodSort.expiry,
+                          _filter != FoodFilter.all ||
+                          _order != defaultFoodOrder,
                       onTap: () => _pickFilter(filterCounts),
                     ),
                   ],

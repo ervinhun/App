@@ -5,21 +5,34 @@ import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/domain/food_item.dart';
 
-/// How the list can be ordered.
+/// What the list can be ordered by, each either way round.
 enum FoodSort {
-  expiry('Expiry date', 'Soonest first', LucideIcons.calendarClock),
-  added('Recently added', 'Newest first', LucideIcons.calendarPlus),
-  name('Name', 'A to Z', LucideIcons.arrowDownAZ);
+  expiry(
+    'Expiry date',
+    'Soonest first',
+    'Latest first',
+    LucideIcons.calendarClock,
+  ),
+  added(
+    'Recently added',
+    'Newest first',
+    'Oldest first',
+    LucideIcons.calendarPlus,
+  ),
+  name('Name', 'A to Z', 'Z to A', LucideIcons.arrowDownAZ);
 
-  const FoodSort(this.label, this.detail, this.icon);
+  const FoodSort(this.label, this.detail, this.reversedDetail, this.icon);
 
   final String label;
+
+  /// Which way round it is, e.g. "Soonest first", and [reversed] the other.
   final String detail;
+  final String reversedDetail;
   final IconData icon;
 
   int compare(FoodItem a, FoodItem b) => switch (this) {
     expiry => a.expiresOn.compareTo(b.expiresOn),
-    // Food added before the app recorded it goes last.
+    // Food added before the app recorded it goes last, either way round.
     added => switch ((a.addedOn, b.addedOn)) {
       (final a?, final b?) => b.compareTo(a),
       (null, null) => 0,
@@ -28,6 +41,22 @@ enum FoodSort {
     },
     name => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
   };
+}
+
+/// How the list is ordered: by what, and whether the other way round.
+typedef FoodOrder = ({FoodSort by, bool reversed});
+
+const defaultFoodOrder = (by: FoodSort.expiry, reversed: false);
+
+extension FoodOrderCompare on FoodOrder {
+  String get detail => reversed ? by.reversedDetail : by.detail;
+
+  int compare(FoodItem a, FoodItem b) {
+    if (by == FoodSort.added && (a.addedOn == null) != (b.addedOn == null)) {
+      return by.compare(a, b);
+    }
+    return reversed ? by.compare(b, a) : by.compare(a, b);
+  }
 }
 
 /// What the filters sheet can narrow the list to.
@@ -121,15 +150,15 @@ class FoodSearchField extends StatelessWidget {
   }
 }
 
-/// Lets the user pick how to sort the list and a [FoodFilter], with [counts]
+/// Lets the user pick how to order the list and a [FoodFilter], with [counts]
 /// of what each filter shows. Returns the choice once they tap Show, or null
 /// if they close the sheet without it.
-Future<(FoodSort, FoodFilter)?> showFoodFilterSheet(
+Future<(FoodOrder, FoodFilter)?> showFoodFilterSheet(
   BuildContext context, {
-  required FoodSort sort,
+  required FoodOrder order,
   required FoodFilter filter,
   required Map<FoodFilter, int> counts,
-}) => showModalBottomSheet<(FoodSort, FoodFilter)>(
+}) => showModalBottomSheet<(FoodOrder, FoodFilter)>(
   context: context,
   // Over the whole app: the tab's own navigator is under the floating bar.
   useRootNavigator: true,
@@ -139,17 +168,17 @@ Future<(FoodSort, FoodFilter)?> showFoodFilterSheet(
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
   ),
-  builder: (_) => _FilterSheet(sort: sort, filter: filter, counts: counts),
+  builder: (_) => _FilterSheet(order: order, filter: filter, counts: counts),
 );
 
 class _FilterSheet extends StatefulWidget {
   const _FilterSheet({
-    required this.sort,
+    required this.order,
     required this.filter,
     required this.counts,
   });
 
-  final FoodSort sort;
+  final FoodOrder order;
   final FoodFilter filter;
   final Map<FoodFilter, int> counts;
 
@@ -158,10 +187,18 @@ class _FilterSheet extends StatefulWidget {
 }
 
 class _FilterSheetState extends State<_FilterSheet> {
-  late FoodSort _sort = widget.sort;
+  late FoodOrder _order = widget.order;
   late FoodFilter _filter = widget.filter;
 
-  bool get _isDefault => _sort == FoodSort.expiry && _filter == FoodFilter.all;
+  bool get _isDefault =>
+      _order == defaultFoodOrder && _filter == FoodFilter.all;
+
+  /// A new sort starts the usual way round; the current one flips.
+  void _tapSort(FoodSort sort) => setState(
+    () => _order = sort == _order.by
+        ? (by: sort, reversed: !_order.reversed)
+        : (by: sort, reversed: false),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +226,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                   onPressed: _isDefault
                       ? null
                       : () => setState(() {
-                          _sort = FoodSort.expiry;
+                          _order = defaultFoodOrder;
                           _filter = FoodFilter.all;
                         }),
                   icon: const Icon(LucideIcons.rotateCcw, size: 16),
@@ -232,10 +269,10 @@ class _FilterSheetState extends State<_FilterSheet> {
                         ),
                       _SortOption(
                         sort: sort,
-                        selected: sort == _sort,
+                        order: sort == _order.by ? _order : null,
                         first: i == 0,
                         last: i == FoodSort.values.length - 1,
-                        onTap: () => setState(() => _sort = sort),
+                        onTap: () => _tapSort(sort),
                       ),
                     ],
                   ],
@@ -263,7 +300,7 @@ class _FilterSheetState extends State<_FilterSheet> {
             ),
             const SizedBox(height: 22),
             FilledButton(
-              onPressed: () => Navigator.pop(context, (_sort, _filter)),
+              onPressed: () => Navigator.pop(context, (_order, _filter)),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.brandPrimary,
                 minimumSize: const Size.fromHeight(52),
@@ -304,18 +341,22 @@ class _SectionLabel extends StatelessWidget {
   );
 }
 
-/// One row of the Sort by card: icon, label, and a check when chosen.
+/// One row of the Sort by card: icon, label and which way round. The chosen
+/// one shows a reverse mark, as tapping it again flips it.
 class _SortOption extends StatelessWidget {
   const _SortOption({
     required this.sort,
-    required this.selected,
+    required this.order,
     required this.first,
     required this.last,
     required this.onTap,
   });
 
   final FoodSort sort;
-  final bool selected;
+
+  /// Set when this is the chosen sort.
+  final FoodOrder? order;
+  bool get selected => order != null;
   final bool first;
   final bool last;
   final VoidCallback onTap;
@@ -324,6 +365,7 @@ class _SortOption extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     selected: selected,
+    hint: selected ? 'Tap again to reverse' : null,
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.vertical(
@@ -361,7 +403,7 @@ class _SortOption extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    sort.detail,
+                    order?.detail ?? sort.detail,
                     style: AppText.nunito(
                       11,
                       FontWeight.w500,
@@ -374,10 +416,22 @@ class _SortOption extends StatelessWidget {
             AnimatedOpacity(
               opacity: selected ? 1 : 0,
               duration: const Duration(milliseconds: 150),
-              child: const Icon(
-                LucideIcons.check,
-                size: 18,
-                color: AppColors.brandAccent,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: const ShapeDecoration(
+                  color: AppColors.surfaceBlue,
+                  shape: StadiumBorder(),
+                ),
+                child: AnimatedRotation(
+                  // Half a turn each time it flips.
+                  turns: (order?.reversed ?? false) ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 200),
+                  child: const Icon(
+                    LucideIcons.arrowUpDown,
+                    size: 15,
+                    color: AppColors.brandAccent,
+                  ),
+                ),
               ),
             ),
           ],

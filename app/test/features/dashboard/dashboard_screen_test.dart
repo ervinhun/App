@@ -250,6 +250,34 @@ void main() {
     expect(filtersButton(tester), filtering(false));
   });
 
+  testWidgets('tapping the chosen sort again reverses it', (tester) async {
+    await pumpDashboard(tester);
+
+    await openFilters(tester);
+    expect(find.text('Soonest first'), findsOneWidget);
+    await tester.tap(find.text('Expiry date'));
+    await tester.pump();
+    expect(find.text('Latest first'), findsOneWidget);
+    await choose(tester, []);
+
+    final tops = topsOf(tester, [
+      'Free-range eggs',
+      'Whole milk',
+      'Chicken breasts',
+    ]);
+    expect(tops, orderedEquals([...tops]..sort()));
+    expect(filtersButton(tester), filtering(true));
+
+    await openFilters(tester);
+    await choose(tester, ['Name', 'Name']);
+    final zToA = topsOf(tester, [
+      'Whole milk',
+      'Free-range eggs',
+      'Chicken breasts',
+    ]);
+    expect(zToA, orderedEquals([...zToA]..sort()));
+  });
+
   testWidgets('closing the sheet without Show changes nothing', (tester) async {
     await pumpDashboard(tester);
 
@@ -263,7 +291,7 @@ void main() {
     expect(filtersButton(tester), filtering(false));
   });
 
-  test('recently added puts the newest first, unknown dates last', () {
+  test('recently added either way round keeps unknown dates last', () {
     FoodItem added(String id, DateTime? on) => FoodItem(
       id: id,
       name: id,
@@ -275,13 +303,20 @@ void main() {
       bestBefore: day(5),
       addedOn: on,
     );
-    final sorted = [
+    final items = [
       added('unknown', null),
       added('old', day(-9)),
       added('new', day(-1)),
-    ]..sort(FoodSort.added.compare);
+    ];
+    List<String> sorted(bool reversed) => [
+      for (final item in [
+        ...items,
+      ]..sort((by: FoodSort.added, reversed: reversed).compare))
+        item.id,
+    ];
 
-    expect(sorted.map((i) => i.id), ['new', 'old', 'unknown']);
+    expect(sorted(false), ['new', 'old', 'unknown']);
+    expect(sorted(true), ['old', 'new', 'unknown']);
   });
 
   testWidgets('the search field fills its height', (tester) async {
