@@ -5,6 +5,7 @@ import 'package:app/core/api/api_client.dart';
 import 'package:app/core/widgets/loading_screen.dart';
 import 'package:app/features/auth/data/google_auth.dart';
 import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
+import 'package:app/features/dashboard/presentation/widgets/food_filters.dart';
 import 'package:app/features/food/data/sample_food.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:material_ui/material_ui.dart';
@@ -98,6 +99,49 @@ void main() {
     if (settle) await tester.pumpAndSettle();
   }
 
+  Future<void> openFilters(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Sort and filter'));
+    await tester.pumpAndSettle();
+  }
+
+  /// Picks [options] in the open sheet, e.g. 'Dairy' or 'Name', then Show.
+  Future<void> choose(WidgetTester tester, List<String> options) async {
+    for (final option in options) {
+      await tester.tap(find.text(option));
+      await tester.pump();
+    }
+    await tester.tap(find.textContaining(RegExp(r'^Show \d')));
+    await tester.pumpAndSettle();
+  }
+
+  /// The count on a filter tile in the open sheet.
+  String countOn(WidgetTester tester, String filter) {
+    final tile = find.ancestor(
+      of: find.text(filter),
+      matching: find.byType(InkWell),
+    );
+    return tester
+        .widgetList<Text>(
+          find.descendant(of: tile, matching: find.byType(Text)),
+        )
+        .map((text) => text.data)
+        .firstWhere((data) => int.tryParse(data ?? '') != null)!;
+  }
+
+  SemanticsNode filtersButton(WidgetTester tester) => tester.getSemantics(
+    find.descendant(
+      of: find.byTooltip('Sort and filter'),
+      matching: find.byType(InkWell),
+    ),
+  );
+
+  /// Whether the button says the list is sorted or filtered differently.
+  Matcher filtering(bool on) => isSemantics(isButton: true, isSelected: on);
+
+  List<double> topsOf(WidgetTester tester, List<String> names) => [
+    for (final name in names) tester.getTopLeft(find.text(name)).dy,
+  ];
+
   // The expiry sticker on opened food, e.g. "8 Nov → 4 Nov".
   final stickers = find.textContaining('→');
   final tip = find.textContaining('swipe a card', findRichText: true);
@@ -135,7 +179,6 @@ void main() {
   testWidgets('lists the fridge, soonest to expire first', (tester) async {
     await pumpDashboard(tester);
 
-    expect(find.textContaining('HELLO, ANNA!'), findsOneWidget);
     expect(find.text('Frozen peas'), findsNothing);
     final names = ['Chicken breasts', 'Whole milk', 'Free-range eggs'];
     final tops = [for (final n in names) tester.getTopLeft(find.text(n)).dy];
@@ -143,26 +186,34 @@ void main() {
 
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('11 days'), findsOneWidget);
-    expect(find.text('All 3'), findsOneWidget);
-    expect(find.text('Expiring 2'), findsOneWidget);
+
+    await openFilters(tester);
+    expect(countOn(tester, 'All'), '3');
+    expect(countOn(tester, 'Expiring'), '2');
+    expect(countOn(tester, 'Dairy'), '1');
+    expect(find.text('Show 3 foods'), findsOneWidget);
   });
 
-  testWidgets('filters by chip, search and storage', (tester) async {
+  testWidgets('filters from the sheet, by search and by storage', (
+    tester,
+  ) async {
     await pumpDashboard(tester);
+    expect(filtersButton(tester), filtering(false));
 
-    await tester.tap(find.text('Expiring 2'));
-    await tester.pumpAndSettle();
+    await openFilters(tester);
+    await choose(tester, ['Expiring']);
     expect(find.text('Free-range eggs'), findsNothing);
     expect(find.text('Whole milk'), findsOneWidget);
+    expect(filtersButton(tester), filtering(true));
 
-    await tester.ensureVisible(find.text('Dairy'));
-    await tester.tap(find.text('Dairy'));
-    await tester.pumpAndSettle();
+    await openFilters(tester);
+    await choose(tester, ['Dairy']);
     expect(find.text('Chicken breasts'), findsNothing);
     expect(find.text('Whole milk'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('All 3'));
-    await tester.tap(find.text('All 3'));
+    await openFilters(tester);
+    await choose(tester, ['All']);
+    expect(filtersButton(tester), filtering(false));
     await tester.enterText(find.byType(TextField), 'EGG');
     await tester.pumpAndSettle();
     expect(find.text('Free-range eggs'), findsOneWidget);
@@ -173,7 +224,110 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Frozen peas'), findsOneWidget);
     expect(find.text('Whole milk'), findsNothing);
-    expect(find.text('All 1'), findsOneWidget);
+    await openFilters(tester);
+    expect(countOn(tester, 'All'), '1');
+  });
+
+  testWidgets('sorts by name, and Reset goes back to expiry', (tester) async {
+    await pumpDashboard(tester);
+    const byName = ['Chicken breasts', 'Free-range eggs', 'Whole milk'];
+
+    await openFilters(tester);
+    await choose(tester, ['Name']);
+    final tops = topsOf(tester, byName);
+    expect(tops, orderedEquals([...tops]..sort()));
+    expect(filtersButton(tester), filtering(true));
+
+    await openFilters(tester);
+    await choose(tester, ['Dairy', 'Reset']);
+    expect(find.text('Free-range eggs'), findsOneWidget, reason: 'All again');
+    final byExpiry = topsOf(tester, [
+      'Chicken breasts',
+      'Whole milk',
+      'Free-range eggs',
+    ]);
+    expect(byExpiry, orderedEquals([...byExpiry]..sort()));
+    expect(filtersButton(tester), filtering(false));
+  });
+
+  testWidgets('tapping the chosen sort again reverses it', (tester) async {
+    await pumpDashboard(tester);
+
+    await openFilters(tester);
+    expect(find.text('Soonest first'), findsOneWidget);
+    await tester.tap(find.text('Expiry date'));
+    await tester.pump();
+    expect(find.text('Latest first'), findsOneWidget);
+    await choose(tester, []);
+
+    final tops = topsOf(tester, [
+      'Free-range eggs',
+      'Whole milk',
+      'Chicken breasts',
+    ]);
+    expect(tops, orderedEquals([...tops]..sort()));
+    expect(filtersButton(tester), filtering(true));
+
+    await openFilters(tester);
+    await choose(tester, ['Name', 'Name']);
+    final zToA = topsOf(tester, [
+      'Whole milk',
+      'Free-range eggs',
+      'Chicken breasts',
+    ]);
+    expect(zToA, orderedEquals([...zToA]..sort()));
+  });
+
+  testWidgets('closing the sheet without Show changes nothing', (tester) async {
+    await pumpDashboard(tester);
+
+    await openFilters(tester);
+    await tester.tap(find.text('Dairy'));
+    await tester.pump();
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chicken breasts'), findsOneWidget);
+    expect(filtersButton(tester), filtering(false));
+  });
+
+  test('recently added either way round keeps unknown dates last', () {
+    FoodItem added(String id, DateTime? on) => FoodItem(
+      id: id,
+      name: id,
+      amount: '',
+      category: FoodCategory.other,
+      productCategory: '',
+      productType: '',
+      storage: StorageLocation.fridge,
+      bestBefore: day(5),
+      addedOn: on,
+    );
+    final items = [
+      added('unknown', null),
+      added('old', day(-9)),
+      added('new', day(-1)),
+    ];
+    List<String> sorted(bool reversed) => [
+      for (final item in [
+        ...items,
+      ]..sort((by: FoodSort.added, reversed: reversed).compare))
+        item.id,
+    ];
+
+    expect(sorted(false), ['new', 'old', 'unknown']);
+    expect(sorted(true), ['old', 'new', 'unknown']);
+  });
+
+  testWidgets('the search field fills its height', (tester) async {
+    await pumpDashboard(tester);
+
+    // The filled, bordered box InputDecorator draws, not the space it is
+    // given: a dense field draws a thin box inside a tall one.
+    final box = find.byWidgetPredicate(
+      (widget) => widget.runtimeType.toString() == '_BorderContainer',
+    );
+    expect(tester.getSize(box).height, 44);
   });
 
   testWidgets('switches to the grid view', (tester) async {
@@ -189,42 +343,13 @@ void main() {
     expect(tester.getSize(find.text('Whole milk')).width, listWidth);
   });
 
-  testWidgets('long expiry values stay clear of the coloured edge', (
-    tester,
-  ) async {
+  testWidgets('long expiry values stay inside the card', (tester) async {
     await pumpDashboard(tester);
     await tester.tap(find.text('Freezer'));
     await tester.pumpAndSettle();
 
-    // 430 wide screen - 22 page padding - 4 coloured edge - 12 card padding.
-    expect(tester.getRect(find.text('120 days')).right, lessThanOrEqualTo(392));
-  });
-
-  testWidgets('Scan and Add manual stay on screen, messages above them', (
-    tester,
-  ) async {
-    await pumpDashboard(tester);
-    tester.view.physicalSize = const Size(430, 500);
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Scan'));
-    await tester.pumpAndSettle();
-    final buttons = tester.getRect(find.text('Scan'));
-    expect(
-      tester.getRect(find.byType(SnackBar)).bottom,
-      lessThanOrEqualTo(buttons.top),
-    );
-
-    final listTop = tester.getTopLeft(find.text('First dibs')).dy;
-    await tester.drag(find.byType(ListView), const Offset(0, -800));
-    await tester.pumpAndSettle();
-    expect(
-      tester.getTopLeft(find.text('First dibs')).dy,
-      lessThan(listTop),
-      reason: 'the list scrolled',
-    );
-    expect(tester.getRect(find.text('Scan')), buttons);
-    expect(tester.getRect(find.text('Add manual')).bottom, lessThan(500));
+    // 430 wide screen - 22 page padding - 12 card padding.
+    expect(tester.getRect(find.text('120 days')).right, lessThanOrEqualTo(396));
   });
 
   group('swiping', () {
@@ -266,13 +391,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Whole milk'), findsNothing);
-      expect(find.text('All 2'), findsOneWidget);
       expect(find.text('Whole milk removed'), findsOneWidget);
 
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
       expect(find.text('Whole milk'), findsOneWidget);
-      expect(find.text('All 3'), findsOneWidget);
     });
 
     testWidgets('the label shows only once letting go would act', (

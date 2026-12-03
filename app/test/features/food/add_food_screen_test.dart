@@ -1,5 +1,6 @@
 import 'package:app/core/api/api_client.dart';
 import 'package:app/core/auth/token_storage.dart';
+import 'package:app/core/router/add_food_requests.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/storage/hint_storage.dart';
 import 'package:app/features/auth/data/google_auth.dart';
@@ -99,19 +100,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// What the Add button in the navigation bar does: see HomeShell.
   Future<void> openAddFood(WidgetTester tester) async {
-    await tester.tap(find.text('Add manual'));
+    ProviderScope.containerOf(tester.element(find.byType(DashboardScreen)))
+        .read(addFoodRequestsProvider.notifier)
+        .request();
     await tester.pumpAndSettle();
   }
-
-  testWidgets('Scan is a placeholder for now', (tester) async {
-    await pumpApp(tester);
-
-    expect(find.text('Add food'), findsNothing);
-    await tester.tap(find.text('Scan'));
-    await tester.pump();
-    expect(find.text('Scanning is coming soon.'), findsOneWidget);
-  });
 
   testWidgets('starts on the storage tab the user was looking at', (
     tester,
@@ -170,10 +165,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // Back on the Dashboard, on the Pantry tab.
-    expect(find.text('First dibs'), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
     expect(find.text('Oat milk'), findsOneWidget);
     expect(find.text('1 litre · Unopened'), findsOneWidget);
-    expect(find.text('All 1'), findsOneWidget);
     expect(find.text('Oat milk added'), findsOneWidget);
 
     await tester.tap(find.text('Undo'));
@@ -201,9 +195,11 @@ void main() {
       expect(find.text('Milk'), findsOneWidget);
       expect(find.text('Fresh fish'), findsNothing);
 
-      await tester.tap(find.text('All categories'));
+      // A swipe to the right goes back to the categories.
+      await tester.fling(find.text('Milk'), const Offset(300, 0), 1000);
       await tester.pumpAndSettle();
       expect(find.text('Milk'), findsNothing);
+      expect(find.text('Fish & Seafood'), findsOneWidget);
 
       await tester.tap(find.text('Fish & Seafood'));
       await tester.pumpAndSettle();
@@ -224,7 +220,6 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       // Still open, on the categories.
-      expect(find.text('All categories'), findsNothing);
       expect(find.text('Fish & Seafood'), findsOneWidget);
       expect(find.text('Milk'), findsNothing);
     });
@@ -241,7 +236,11 @@ void main() {
 
       await tester.tap(find.text('Dairy & Eggs'));
       await tester.pumpAndSettle();
-      expect(find.text('All categories'), findsOneWidget);
+      expect(
+        find.text('Fish & Seafood'),
+        findsNothing,
+        reason: 'in a category',
+      );
       expect(find.text('Milk'), findsWidgets);
     });
   });
@@ -290,7 +289,7 @@ void main() {
     expect(find.text('Milk'), findsOneWidget);
     expect(find.text('Eggs (in shell)'), findsNothing);
 
-    await tester.tap(find.text('All categories'));
+    await tester.fling(find.text('Milk'), const Offset(300, 0), 1000);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'shell');
     await tester.pumpAndSettle();

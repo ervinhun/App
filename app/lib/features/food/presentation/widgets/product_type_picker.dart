@@ -5,11 +5,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:app/core/api/api_client.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
+import 'package:app/core/widgets/app_sheet.dart';
 import 'package:app/features/dashboard/presentation/widgets/food_card.dart';
 import 'package:app/features/food/data/product_catalog_api.dart';
 import 'package:app/features/food/domain/food_icons.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
+import 'package:app/features/food/presentation/widgets/food_image.dart';
 
 /// Asks which product type something is, from the backend's catalogue: first
 /// the category, then a type in it. Only lists types that are kept in
@@ -19,18 +21,11 @@ Future<ProductType?> showProductTypePicker(
   BuildContext context, {
   required StorageLocation storage,
   String? category,
-}) => showModalBottomSheet<ProductType>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  backgroundColor: AppColors.canvas,
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-  ),
-  builder: (_) => FractionallySizedBox(
-    heightFactor: 0.85,
-    child: _ProductTypePicker(storage: storage, initialCategory: category),
-  ),
+}) => showAppSheet<ProductType>(
+  context,
+  heightFactor: 0.85,
+  builder: (_) =>
+      _ProductTypePicker(storage: storage, initialCategory: category),
 );
 
 /// An icon on a food group's colour, as on the Expiry Defaults screen.
@@ -52,15 +47,25 @@ class _Emblem extends StatelessWidget {
   );
 }
 
-/// A product type's icon on its food group's colour.
+/// A product type's photo, or its icon on its food group's colour when the
+/// type has no photo.
 class ProductTypeEmblem extends StatelessWidget {
   const ProductTypeEmblem(this.type, {super.key});
 
   final ProductType type;
 
   @override
-  Widget build(BuildContext context) =>
-      _Emblem(icon: type.icon, group: type.group);
+  Widget build(BuildContext context) => Container(
+    width: 30,
+    height: 34,
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+    child: FoodImage(
+      type.imagePath,
+      semanticLabel: type.name,
+      fallback: _Emblem(icon: type.icon, group: type.group),
+    ),
+  );
 }
 
 class _ProductTypePicker extends ConsumerStatefulWidget {
@@ -98,67 +103,51 @@ class _ProductTypePickerState extends ConsumerState<_ProductTypePicker> {
   Widget build(BuildContext context) {
     final types = ref.watch(productTypesProvider);
     final category = _category;
-    // Back steps out of a category before it closes the sheet.
+    // Back, or a swipe to the right, steps out of a category before back
+    // closes the sheet.
     return PopScope(
       canPop: category == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _openCategory(null);
       },
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.textSecondary,
-                  borderRadius: BorderRadius.circular(2),
-                ),
+      child: GestureDetector(
+        onHorizontalDragEnd: (details) {
+          if (category != null && details.primaryVelocity! > 300) {
+            _openCategory(null);
+          }
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: sheetPadding),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SheetHeader(
+                title: category == null
+                    ? 'What is it?'
+                    : (category.isEmpty ? 'Other' : category),
+                subtitle: 'Food that keeps in the ${widget.storage.name}',
               ),
-            ),
-            const SizedBox(height: 16),
-            if (category != null) ...[
-              _BackToCategories(onTap: () => _openCategory(null)),
-              const SizedBox(height: 4),
+              const SizedBox(height: 16),
+              _SearchField(
+                controller: _search,
+                hint: category == null
+                    ? 'Search all types'
+                    : 'Search ${category.isEmpty ? 'other' : category}',
+                onChanged: (value) => setState(() => _query = value),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: switch (types) {
+                  AsyncData(:final value) => _buildList(value),
+                  AsyncError(:final error) => _LoadError(
+                    message: ApiException.messageFor(error),
+                    onRetry: () => ref.invalidate(productTypesProvider),
+                  ),
+                  _ => const Center(child: CircularProgressIndicator()),
+                },
+              ),
             ],
-            Text(
-              category == null
-                  ? 'What is it?'
-                  : (category.isEmpty ? 'Other' : category),
-              style: AppText.nunito(
-                22,
-                FontWeight.w900,
-                AppColors.textPrimary,
-              ).copyWith(letterSpacing: -0.4),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              'Food that keeps in the ${widget.storage.name}',
-              style: AppText.nunito(12, FontWeight.w400, AppColors.textPrimary),
-            ),
-            const SizedBox(height: 12),
-            _SearchField(
-              controller: _search,
-              hint: category == null
-                  ? 'Search all types'
-                  : 'Search ${category.isEmpty ? 'other' : category}',
-              onChanged: (value) => setState(() => _query = value),
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: switch (types) {
-                AsyncData(:final value) => _buildList(value),
-                AsyncError(:final error) => _LoadError(
-                  message: ApiException.messageFor(error),
-                  onRetry: () => ref.invalidate(productTypesProvider),
-                ),
-                _ => const Center(child: CircularProgressIndicator()),
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -194,43 +183,6 @@ class _ProductTypePickerState extends ConsumerState<_ProductTypePicker> {
       onSelected: select,
     );
   }
-}
-
-class _BackToCategories extends StatelessWidget {
-  const _BackToCategories({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 5,
-          children: [
-            const Icon(
-              LucideIcons.arrowLeft,
-              size: 14,
-              color: AppColors.brandPrimary,
-            ),
-            Text(
-              'All categories',
-              style: AppText.nunito(
-                12,
-                FontWeight.w800,
-                AppColors.brandPrimary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 /// Each category once, with how many types it has.

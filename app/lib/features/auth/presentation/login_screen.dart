@@ -438,7 +438,7 @@ class _TextButton extends StatelessWidget {
   );
 }
 
-/// As "Back to my food" on the Add food screen.
+/// A small arrow-and-label link back to the previous step.
 class _BackLink extends StatelessWidget {
   const _BackLink({required this.label, required this.onTap});
 

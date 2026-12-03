@@ -1,6 +1,7 @@
 import 'package:app/core/api/api_client.dart';
 import 'package:app/core/auth/token_storage.dart';
 import 'package:app/features/auth/data/google_auth.dart';
+import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:app/main.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -97,7 +98,7 @@ void main() {
         confirmation: 'correct-horse',
       );
 
-      expect(find.text('First dibs'), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
     });
 
     testWidgets('stops when the passwords differ', (tester) async {
@@ -108,7 +109,7 @@ void main() {
       );
 
       expect(find.text("Passwords don't match"), findsOneWidget);
-      expect(find.text('First dibs'), findsNothing);
+      expect(find.byType(DashboardScreen), findsNothing);
     });
   });
 
