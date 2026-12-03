@@ -103,6 +103,8 @@ Future<FoodFilter?> showFoodFilterSheet(
   required Map<FoodFilter, int> counts,
 }) => showModalBottomSheet<FoodFilter>(
   context: context,
+  // Over the whole app: the tab's own navigator is under the floating bar.
+  useRootNavigator: true,
   backgroundColor: AppColors.canvas,
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
