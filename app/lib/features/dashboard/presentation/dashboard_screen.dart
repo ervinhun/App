@@ -34,6 +34,7 @@ class DashboardScreen extends ConsumerStatefulWidget {
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   String _query = '';
   late FoodFilter _filter = widget.initialFilter ?? FoodFilter.all;
+  FoodSort _sort = FoodSort.expiry;
   StorageLocation _storage = StorageLocation.fridge;
   FoodView _view = FoodView.list;
 
@@ -112,12 +113,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   Future<void> _pickFilter(Map<FoodFilter, int> counts) async {
-    final filter = await showFoodFilterSheet(
+    final choice = await showFoodFilterSheet(
       context,
-      selected: _filter,
+      sort: _sort,
+      filter: _filter,
       counts: counts,
     );
-    if (filter != null && mounted) setState(() => _filter = filter);
+    if (choice case (final sort, final filter) when mounted) {
+      setState(() {
+        _sort = sort;
+        _filter = filter;
+      });
+    }
   }
 
   void _remove(FoodItem item) {
@@ -165,14 +172,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         if (_filter.matches(item, today) &&
             item.name.toLowerCase().contains(query))
           item,
-    ]..sort((a, b) => a.expiresOn.compareTo(b.expiresOn));
+    ]..sort(_sort.compare);
+    // Split by urgency only when sorted by it; otherwise one list.
+    final byExpiry = _sort == FoodSort.expiry;
     final soon = [
       for (final item in visible)
-        if (item.urgency(today) == ExpiryUrgency.soon) item,
+        if (byExpiry && item.urgency(today) == ExpiryUrgency.soon) item,
     ];
     final later = [
       for (final item in visible)
-        if (item.urgency(today) != ExpiryUrgency.soon) item,
+        if (!byExpiry || item.urgency(today) != ExpiryUrgency.soon) item,
     ];
 
     // Nudge the top card once, while the user hasn't swiped yet.
@@ -183,10 +192,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     }
 
     final filterCounts = {
-      FoodFilter.all: inStorage.length,
-      FoodFilter.expiring: inStorage
-          .where((i) => FoodFilter.expiring.matches(i, today))
-          .length,
+      for (final filter in FoodFilter.values)
+        filter: inStorage.where((i) => filter.matches(i, today)).length,
     };
 
     return ScaffoldMessenger(
@@ -240,7 +247,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       onChanged: (view) => setState(() => _view = view),
                     ),
                     FiltersButton(
-                      active: _filter != FoodFilter.all,
+                      active:
+                          _filter != FoodFilter.all || _sort != FoodSort.expiry,
                       onTap: () => _pickFilter(filterCounts),
                     ),
                   ],

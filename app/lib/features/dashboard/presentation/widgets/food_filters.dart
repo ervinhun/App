@@ -5,18 +5,44 @@ import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/domain/food_item.dart';
 
-/// What the filters sheet can narrow the list to.
-enum FoodFilter {
-  all('All'),
-  expiring('Expiring'),
-  dairy('Dairy'),
-  veg('Veg'),
-  meat('Meat'),
-  fish('Fish');
+/// How the list can be ordered.
+enum FoodSort {
+  expiry('Expiry date', 'Soonest first', LucideIcons.calendarClock),
+  added('Recently added', 'Newest first', LucideIcons.calendarPlus),
+  name('Name', 'A to Z', LucideIcons.arrowDownAZ);
 
-  const FoodFilter(this.label);
+  const FoodSort(this.label, this.detail, this.icon);
 
   final String label;
+  final String detail;
+  final IconData icon;
+
+  int compare(FoodItem a, FoodItem b) => switch (this) {
+    expiry => a.expiresOn.compareTo(b.expiresOn),
+    // Food added before the app recorded it goes last.
+    added => switch ((a.addedOn, b.addedOn)) {
+      (final a?, final b?) => b.compareTo(a),
+      (null, null) => 0,
+      (null, _) => 1,
+      (_, null) => -1,
+    },
+    name => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+  };
+}
+
+/// What the filters sheet can narrow the list to.
+enum FoodFilter {
+  all('All', LucideIcons.layers),
+  expiring('Expiring', LucideIcons.alarmClock),
+  dairy('Dairy', LucideIcons.milk),
+  veg('Veg', LucideIcons.carrot),
+  meat('Meat', LucideIcons.beef),
+  fish('Fish', LucideIcons.fish);
+
+  const FoodFilter(this.label, this.icon);
+
+  final String label;
+  final IconData icon;
 
   bool matches(FoodItem item, DateTime today) => switch (this) {
     all => true,
@@ -95,90 +121,346 @@ class FoodSearchField extends StatelessWidget {
   }
 }
 
-/// Lets the user pick a [FoodFilter], showing [counts] next to the filters
-/// that have one. Returns the filter picked, or null if dismissed.
-Future<FoodFilter?> showFoodFilterSheet(
+/// Lets the user pick how to sort the list and a [FoodFilter], with [counts]
+/// of what each filter shows. Returns the choice once they tap Show, or null
+/// if they close the sheet without it.
+Future<(FoodSort, FoodFilter)?> showFoodFilterSheet(
   BuildContext context, {
-  required FoodFilter selected,
+  required FoodSort sort,
+  required FoodFilter filter,
   required Map<FoodFilter, int> counts,
-}) => showModalBottomSheet<FoodFilter>(
+}) => showModalBottomSheet<(FoodSort, FoodFilter)>(
   context: context,
   // Over the whole app: the tab's own navigator is under the floating bar.
   useRootNavigator: true,
+  isScrollControlled: true,
+  showDragHandle: true,
   backgroundColor: AppColors.canvas,
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
   ),
-  builder: (context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 14,
-        children: [
-          Text(
-            'Show',
-            style: AppText.nunito(18, FontWeight.w800, AppColors.textPrimary),
-          ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final filter in FoodFilter.values)
-                _Chip(
-                  label: [
-                    filter.label,
-                    if (counts[filter] case final count?) '$count',
-                  ].join(' '),
-                  selected: filter == selected,
-                  onTap: () => Navigator.pop(context, filter),
-                ),
-            ],
-          ),
-        ],
-      ),
-    ),
-  ),
+  builder: (_) => _FilterSheet(sort: sort, filter: filter, counts: counts),
 );
 
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.label,
+class _FilterSheet extends StatefulWidget {
+  const _FilterSheet({
+    required this.sort,
+    required this.filter,
+    required this.counts,
+  });
+
+  final FoodSort sort;
+  final FoodFilter filter;
+  final Map<FoodFilter, int> counts;
+
+  @override
+  State<_FilterSheet> createState() => _FilterSheetState();
+}
+
+class _FilterSheetState extends State<_FilterSheet> {
+  late FoodSort _sort = widget.sort;
+  late FoodFilter _filter = widget.filter;
+
+  bool get _isDefault => _sort == FoodSort.expiry && _filter == FoodFilter.all;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = widget.counts[_filter] ?? 0;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(22, 0, 22, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Sort & filter',
+                    style: AppText.nunito(
+                      20,
+                      FontWeight.w800,
+                      AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: _isDefault
+                      ? null
+                      : () => setState(() {
+                          _sort = FoodSort.expiry;
+                          _filter = FoodFilter.all;
+                        }),
+                  icon: const Icon(LucideIcons.rotateCcw, size: 16),
+                  label: const Text('Reset'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.brandAccent,
+                    textStyle: AppText.nunito(
+                      13,
+                      FontWeight.w800,
+                      AppColors.brandAccent,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            const _SectionLabel('Sort by'),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: const [
+                  BoxShadow(
+                    color: AppColors.shadowInk8,
+                    offset: Offset(0, 2),
+                    blurRadius: 8,
+                  ),
+                ],
+              ),
+              child: Material(
+                type: MaterialType.transparency,
+                child: Column(
+                  children: [
+                    for (final (i, sort) in FoodSort.values.indexed) ...[
+                      if (i > 0)
+                        const Divider(
+                          height: 1,
+                          indent: 52,
+                          color: AppColors.surfaceBlue,
+                        ),
+                      _SortOption(
+                        sort: sort,
+                        selected: sort == _sort,
+                        first: i == 0,
+                        last: i == FoodSort.values.length - 1,
+                        onTap: () => setState(() => _sort = sort),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 22),
+            const _SectionLabel('Show'),
+            GridView.count(
+              crossAxisCount: 3,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              childAspectRatio: 1.25,
+              children: [
+                for (final filter in FoodFilter.values)
+                  _FilterTile(
+                    filter: filter,
+                    count: widget.counts[filter] ?? 0,
+                    selected: filter == _filter,
+                    onTap: () => setState(() => _filter = filter),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 22),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, (_sort, _filter)),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.brandPrimary,
+                minimumSize: const Size.fromHeight(52),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                textStyle: AppText.nunito(
+                  15,
+                  FontWeight.w800,
+                  AppColors.surface,
+                ),
+              ),
+              child: Text('Show $count ${count == 1 ? 'food' : 'foods'}'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: 4, bottom: 8),
+    child: Text(
+      text.toUpperCase(),
+      style: AppText.nunito(
+        11,
+        FontWeight.w800,
+        AppColors.textSecondary,
+      ).copyWith(letterSpacing: 0.8),
+    ),
+  );
+}
+
+/// One row of the Sort by card: icon, label, and a check when chosen.
+class _SortOption extends StatelessWidget {
+  const _SortOption({
+    required this.sort,
     required this.selected,
+    required this.first,
+    required this.last,
     required this.onTap,
   });
 
-  final String label;
+  final FoodSort sort;
   final bool selected;
+  final bool first;
+  final bool last;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
-    selected: selected,
     button: true,
-    child: Material(
-      color: selected ? AppColors.brandAccent : AppColors.surfaceBlue,
-      shape: const StadiumBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text(
-            label,
-            style: AppText.labelLarge(
-              selected ? AppColors.surface : AppColors.textPrimary,
+    selected: selected,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.vertical(
+        top: first ? const Radius.circular(16) : Radius.zero,
+        bottom: last ? const Radius.circular(16) : Radius.zero,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          spacing: 12,
+          children: [
+            Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: selected ? AppColors.brandAccent : AppColors.surfaceBlue,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                sort.icon,
+                size: 15,
+                color: selected ? AppColors.surface : AppColors.brandAccent,
+              ),
             ),
-          ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    sort.label,
+                    style: AppText.nunito(
+                      14,
+                      selected ? FontWeight.w800 : FontWeight.w600,
+                      AppColors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    sort.detail,
+                    style: AppText.nunito(
+                      11,
+                      FontWeight.w500,
+                      AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            AnimatedOpacity(
+              opacity: selected ? 1 : 0,
+              duration: const Duration(milliseconds: 150),
+              child: const Icon(
+                LucideIcons.check,
+                size: 18,
+                color: AppColors.brandAccent,
+              ),
+            ),
+          ],
         ),
       ),
     ),
   );
 }
 
-/// The round button that opens [showFoodFilterSheet]; filled while a filter
-/// other than [FoodFilter.all] is on.
+/// One tile of the Show grid: icon, label and how many it shows.
+class _FilterTile extends StatelessWidget {
+  const _FilterTile({
+    required this.filter,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final FoodFilter filter;
+  final int count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = selected ? AppColors.surface : AppColors.textPrimary;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? AppColors.brandAccent : AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: selected
+              ? BorderSide.none
+              : const BorderSide(color: AppColors.surfaceBlue, width: 1.5),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      filter.icon,
+                      size: 18,
+                      color: selected
+                          ? AppColors.surface
+                          : AppColors.brandAccent,
+                    ),
+                    const Spacer(),
+                    Text(
+                      '$count',
+                      style: AppText.nunito(
+                        12,
+                        FontWeight.w700,
+                        selected ? AppColors.surface : AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                Text(
+                  filter.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.nunito(13, FontWeight.w800, foreground),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The round button that opens [showFoodFilterSheet]; filled while the list
+/// is sorted or filtered other than by default.
 class FiltersButton extends StatelessWidget {
   const FiltersButton({super.key, required this.active, required this.onTap});
 
@@ -187,7 +469,7 @@ class FiltersButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: 'Filters',
+    message: 'Sort and filter',
     child: Semantics(
       button: true,
       selected: active,

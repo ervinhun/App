@@ -5,6 +5,7 @@ import 'package:app/core/api/api_client.dart';
 import 'package:app/core/widgets/loading_screen.dart';
 import 'package:app/features/auth/data/google_auth.dart';
 import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
+import 'package:app/features/dashboard/presentation/widgets/food_filters.dart';
 import 'package:app/features/food/data/sample_food.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:material_ui/material_ui.dart';
@@ -99,19 +100,47 @@ void main() {
   }
 
   Future<void> openFilters(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('Filters'));
+    await tester.tap(find.byTooltip('Sort and filter'));
     await tester.pumpAndSettle();
+  }
+
+  /// Picks [options] in the open sheet, e.g. 'Dairy' or 'Name', then Show.
+  Future<void> choose(WidgetTester tester, List<String> options) async {
+    for (final option in options) {
+      await tester.tap(find.text(option));
+      await tester.pump();
+    }
+    await tester.tap(find.textContaining(RegExp(r'^Show \d')));
+    await tester.pumpAndSettle();
+  }
+
+  /// The count on a filter tile in the open sheet.
+  String countOn(WidgetTester tester, String filter) {
+    final tile = find.ancestor(
+      of: find.text(filter),
+      matching: find.byType(InkWell),
+    );
+    return tester
+        .widgetList<Text>(
+          find.descendant(of: tile, matching: find.byType(Text)),
+        )
+        .map((text) => text.data)
+        .firstWhere((data) => int.tryParse(data ?? '') != null)!;
   }
 
   SemanticsNode filtersButton(WidgetTester tester) => tester.getSemantics(
     find.descendant(
-      of: find.byTooltip('Filters'),
+      of: find.byTooltip('Sort and filter'),
       matching: find.byType(InkWell),
     ),
   );
 
-  /// Whether the Filters button says a filter other than All is on.
+  /// Whether the button says the list is sorted or filtered differently.
   Matcher filtering(bool on) => isSemantics(isButton: true, isSelected: on);
+
+  List<double> topsOf(WidgetTester tester, List<String> names) => [
+    for (final name in names) tester.getTopLeft(find.text(name)).dy,
+  ];
 
   // The expiry sticker on opened food, e.g. "8 Nov → 4 Nov".
   final stickers = find.textContaining('→');
@@ -159,8 +188,10 @@ void main() {
     expect(find.text('11 days'), findsOneWidget);
 
     await openFilters(tester);
-    expect(find.text('All 3'), findsOneWidget);
-    expect(find.text('Expiring 2'), findsOneWidget);
+    expect(countOn(tester, 'All'), '3');
+    expect(countOn(tester, 'Expiring'), '2');
+    expect(countOn(tester, 'Dairy'), '1');
+    expect(find.text('Show 3 foods'), findsOneWidget);
   });
 
   testWidgets('filters from the sheet, by search and by storage', (
@@ -170,21 +201,18 @@ void main() {
     expect(filtersButton(tester), filtering(false));
 
     await openFilters(tester);
-    await tester.tap(find.text('Expiring 2'));
-    await tester.pumpAndSettle();
+    await choose(tester, ['Expiring']);
     expect(find.text('Free-range eggs'), findsNothing);
     expect(find.text('Whole milk'), findsOneWidget);
     expect(filtersButton(tester), filtering(true));
 
     await openFilters(tester);
-    await tester.tap(find.text('Dairy'));
-    await tester.pumpAndSettle();
+    await choose(tester, ['Dairy']);
     expect(find.text('Chicken breasts'), findsNothing);
     expect(find.text('Whole milk'), findsOneWidget);
 
     await openFilters(tester);
-    await tester.tap(find.text('All 3'));
-    await tester.pumpAndSettle();
+    await choose(tester, ['All']);
     expect(filtersButton(tester), filtering(false));
     await tester.enterText(find.byType(TextField), 'EGG');
     await tester.pumpAndSettle();
@@ -197,7 +225,63 @@ void main() {
     expect(find.text('Frozen peas'), findsOneWidget);
     expect(find.text('Whole milk'), findsNothing);
     await openFilters(tester);
-    expect(find.text('All 1'), findsOneWidget);
+    expect(countOn(tester, 'All'), '1');
+  });
+
+  testWidgets('sorts by name, and Reset goes back to expiry', (tester) async {
+    await pumpDashboard(tester);
+    const byName = ['Chicken breasts', 'Free-range eggs', 'Whole milk'];
+
+    await openFilters(tester);
+    await choose(tester, ['Name']);
+    final tops = topsOf(tester, byName);
+    expect(tops, orderedEquals([...tops]..sort()));
+    expect(filtersButton(tester), filtering(true));
+
+    await openFilters(tester);
+    await choose(tester, ['Dairy', 'Reset']);
+    expect(find.text('Free-range eggs'), findsOneWidget, reason: 'All again');
+    final byExpiry = topsOf(tester, [
+      'Chicken breasts',
+      'Whole milk',
+      'Free-range eggs',
+    ]);
+    expect(byExpiry, orderedEquals([...byExpiry]..sort()));
+    expect(filtersButton(tester), filtering(false));
+  });
+
+  testWidgets('closing the sheet without Show changes nothing', (tester) async {
+    await pumpDashboard(tester);
+
+    await openFilters(tester);
+    await tester.tap(find.text('Dairy'));
+    await tester.pump();
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chicken breasts'), findsOneWidget);
+    expect(filtersButton(tester), filtering(false));
+  });
+
+  test('recently added puts the newest first, unknown dates last', () {
+    FoodItem added(String id, DateTime? on) => FoodItem(
+      id: id,
+      name: id,
+      amount: '',
+      category: FoodCategory.other,
+      productCategory: '',
+      productType: '',
+      storage: StorageLocation.fridge,
+      bestBefore: day(5),
+      addedOn: on,
+    );
+    final sorted = [
+      added('unknown', null),
+      added('old', day(-9)),
+      added('new', day(-1)),
+    ]..sort(FoodSort.added.compare);
+
+    expect(sorted.map((i) => i.id), ['new', 'old', 'unknown']);
   });
 
   testWidgets('the search field fills its height', (tester) async {
