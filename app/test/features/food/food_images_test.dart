@@ -40,6 +40,15 @@ void main() {
     expect(withPhoto, hasLength(631));
   });
 
+  test('every seeded category has its badge art', () {
+    for (final category in seeded.keys) {
+      final art = FoodImages.categoryArt(category);
+      expect(art, isNotNull, reason: category);
+      expect(File(art!).existsSync(), isTrue, reason: art);
+    }
+    expect(FoodImages.categoryArt('My own category'), isNull);
+  });
+
   test('long names are cut at 80 characters, without a trailing dash', () {
     expect(
       FoodImages.path(

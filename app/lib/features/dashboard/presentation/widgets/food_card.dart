@@ -1,16 +1,18 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
+import 'package:app/features/food/domain/food_images.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/presentation/widgets/food_image.dart';
 
 final _shortDate = DateFormat('d MMM');
 
-/// A food item on the dashboard: a white card with an urgency-coloured edge.
-/// [compact] is the two-column grid layout.
+/// A food item on the dashboard: a white card, its expiry in the urgency
+/// colour. [compact] is the two-column grid layout.
 ///
 /// It has square corners: SwipeableFoodCard rounds it, together with what
 /// shows behind it, so its edge meets that cleanly while it slides.
@@ -20,37 +22,22 @@ class FoodCard extends StatelessWidget {
     required this.item,
     required this.today,
     this.compact = false,
-    this.showStatusEdge = true,
   });
 
   final FoodItem item;
   final DateTime today;
   final bool compact;
 
-  /// Fades the urgency-coloured edge out, keeping its space, e.g. while the
-  /// card is being swiped.
-  final bool showStatusEdge;
-
   @override
   Widget build(BuildContext context) {
     final urgency = item.urgency(today);
     final statusColor = urgencyColor(urgency);
-    const background = AppColors.surface;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
+    return Container(
       constraints: BoxConstraints(
         minHeight: compact || urgency != ExpiryUrgency.soon ? 88 : 100,
       ),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: background,
-        border: Border(
-          right: BorderSide(
-            color: showStatusEdge ? statusColor : background,
-            width: 4,
-          ),
-        ),
-      ),
+      color: AppColors.surface,
       child: compact ? _buildCompact(statusColor) : _buildRow(statusColor),
     );
   }
@@ -109,31 +96,75 @@ class FoodCard extends StatelessWidget {
   };
 }
 
-/// The food's photo, or its icon when its type has no photo.
+/// The food's photo, or its icon when its type has no photo, with its
+/// product category's badge on the bottom right corner.
 class _FoodIcon extends StatelessWidget {
   const _FoodIcon(this.item);
 
   final FoodItem item;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: 60,
-    height: 60,
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      color: AppColors.surface.withValues(alpha: 0.7),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: FoodImage(
-      item.imagePath,
-      semanticLabel: item.productType,
-      fallback: Icon(
-        item.icon,
-        size: 30,
-        color: AppColors.brandPrimary,
-        semanticLabel: item.productType,
+  Widget build(BuildContext context) {
+    final photo = Container(
+      width: 60,
+      height: 60,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.surface.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(12),
       ),
+      child: FoodImage(
+        item.imagePath,
+        semanticLabel: item.productType,
+        fallback: Icon(
+          item.icon,
+          size: 30,
+          color: AppColors.brandPrimary,
+          semanticLabel: item.productType,
+        ),
+      ),
+    );
+    final art = FoodImages.categoryArt(item.productCategory);
+    if (art == null) return photo;
+    // Over the photo's corner, not clipped by it.
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        photo,
+        Positioned(
+          right: -5,
+          bottom: -5,
+          child: _CategoryBadge(art: art, label: item.productCategory),
+        ),
+      ],
+    );
+  }
+}
+
+/// A product category's 2D art in a small white circle.
+class _CategoryBadge extends StatelessWidget {
+  const _CategoryBadge({required this.art, required this.label});
+
+  final String art;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 24,
+    height: 24,
+    padding: const EdgeInsets.all(4),
+    decoration: const BoxDecoration(
+      color: AppColors.surface,
+      shape: BoxShape.circle,
+      boxShadow: [
+        BoxShadow(
+          color: AppColors.shadowInk19,
+          offset: Offset(0, 1),
+          blurRadius: 3,
+        ),
+      ],
     ),
+    child: SvgPicture.asset(art, semanticsLabel: label),
   );
 }
 

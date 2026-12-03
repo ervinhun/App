@@ -16,6 +16,35 @@ abstract final class FoodImages {
     return '$directory/${name.replaceAll(_trailingDashes, '')}.webp';
   }
 
+  /// Flat 2D art for a product category, for the badge on a food's photo: in
+  /// assets/images/categories/, from Microsoft's Fluent Emoji (MIT, licence
+  /// next to them). Null for a category the backend doesn't seed.
+  static String? categoryArt(String category) {
+    final slug = _slug(category);
+    return _categoriesWithArt.contains(slug)
+        ? 'assets/images/categories/$slug.svg'
+        : null;
+  }
+
+  static const _categoriesWithArt = {
+    'baby-food',
+    'bakery',
+    'baking-cooking',
+    'dairy-eggs',
+    'deli-leftovers',
+    'drinks',
+    'fish-seafood',
+    'frozen',
+    'fruit',
+    'grains-beans-pasta',
+    'meat',
+    'pantry',
+    'plant-proteins',
+    'poultry',
+    'sauces-condiments',
+    'vegetables',
+  };
+
   static final _notLetterOrDigit = RegExp('[^a-z0-9]+');
   static final _edgeDashes = RegExp(r'^-+|-+$');
   static final _trailingDashes = RegExp(r'-+$');

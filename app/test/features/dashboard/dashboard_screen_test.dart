@@ -343,15 +343,13 @@ void main() {
     expect(tester.getSize(find.text('Whole milk')).width, listWidth);
   });
 
-  testWidgets('long expiry values stay clear of the coloured edge', (
-    tester,
-  ) async {
+  testWidgets('long expiry values stay inside the card', (tester) async {
     await pumpDashboard(tester);
     await tester.tap(find.text('Freezer'));
     await tester.pumpAndSettle();
 
-    // 430 wide screen - 22 page padding - 4 coloured edge - 12 card padding.
-    expect(tester.getRect(find.text('120 days')).right, lessThanOrEqualTo(392));
+    // 430 wide screen - 22 page padding - 12 card padding.
+    expect(tester.getRect(find.text('120 days')).right, lessThanOrEqualTo(396));
   });
 
   group('swiping', () {
