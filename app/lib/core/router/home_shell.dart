@@ -1,51 +1,164 @@
+import 'dart:ui';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'package:app/core/router/add_food_requests.dart';
+import 'package:app/core/router/native_tab_bar.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/presentation/guest_food_prompt.dart';
 
-/// The signed-in app: one tab per branch of [shell], with the main navigation
-/// bar underneath.
-class HomeShell extends StatelessWidget {
+/// The signed-in app: one tab per branch of [shell], under a floating
+/// navigation bar with an Add button beside it.
+///
+/// On iOS the bar is UIKit's own (see [NativeTabBar]): from iOS 26 that is the
+/// floating Liquid Glass bar, earlier the classic one. Elsewhere Flutter draws
+/// the floating bar from the design. The tabs scroll on underneath it: the
+/// body gets the bar's height as bottom padding.
+class HomeShell extends ConsumerWidget {
   const HomeShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
 
   // In branch order: see the StatefulShellRoute in app_router.dart.
-  static const _destinations = [
-    (icon: LucideIcons.refrigerator, label: 'My food'),
-    (icon: LucideIcons.shoppingBasket, label: 'Management'),
-    (icon: LucideIcons.userRound, label: 'You'),
+  static const destinations = [
+    NativeTab(
+      label: 'My food',
+      symbol: 'refrigerator',
+      icon: LucideIcons.refrigerator,
+    ),
+    NativeTab(
+      label: 'Settings',
+      symbol: 'gearshape',
+      icon: LucideIcons.settings,
+    ),
   ];
 
+  static const addLabel = 'Add food';
+
+  void _select(int index) =>
+      // Tapping the current tab again goes back to its start.
+      shell.goBranch(index, initialLocation: index == shell.currentIndex);
+
+  void _add(WidgetRef ref) {
+    if (shell.currentIndex != 0) shell.goBranch(0);
+    ref.read(addFoodRequestsProvider.notifier).request();
+  }
+
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    backgroundColor: AppColors.canvas,
+    extendBody: true,
     body: GuestFoodPrompt(child: shell),
-    bottomNavigationBar: ColoredBox(
-      color: AppColors.canvas,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(40, 12, 40, 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              for (final (i, d) in _destinations.indexed)
-                _Destination(
-                  icon: d.icon,
-                  label: d.label,
-                  active: i == shell.currentIndex,
-                  // Tapping the current tab again goes back to its start.
-                  onTap: () => shell.goBranch(
-                    i,
-                    initialLocation: i == shell.currentIndex,
+    bottomNavigationBar: Theme.of(context).platform == TargetPlatform.iOS
+        ? NativeTabBar(
+            tabs: destinations,
+            selectedIndex: shell.currentIndex,
+            action: const NativeTab(
+              label: addLabel,
+              symbol: 'plus',
+              icon: LucideIcons.plus,
+            ),
+            onSelected: _select,
+            onAction: () => _add(ref),
+          )
+        : _FloatingBar(
+            selectedIndex: shell.currentIndex,
+            onSelected: _select,
+            onAdd: () => _add(ref),
+          ),
+  );
+}
+
+/// The design's floating bar: the tabs in a frosted pill, and a round Add
+/// button beside it.
+class _FloatingBar extends StatelessWidget {
+  const _FloatingBar({
+    required this.selectedIndex,
+    required this.onSelected,
+    required this.onAdd,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    minimum: const EdgeInsets.only(bottom: 12),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 22),
+      child: Row(
+        spacing: 16,
+        children: [
+          Expanded(
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                borderRadius: BorderRadius.all(Radius.circular(30)),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.shadowInk10,
+                    offset: Offset(0, 4),
+                    blurRadius: 16,
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(30),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  child: Container(
+                    height: 60,
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface.withValues(alpha: 0.7),
+                      border: Border.all(color: AppColors.surface),
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    child: Row(
+                      spacing: 4,
+                      children: [
+                        for (final (i, tab) in HomeShell.destinations.indexed)
+                          Expanded(
+                            child: _Destination(
+                              tab: tab,
+                              active: i == selectedIndex,
+                              onTap: () => onSelected(i),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-            ],
+              ),
+            ),
           ),
-        ),
+          Tooltip(
+            message: HomeShell.addLabel,
+            child: Material(
+              color: AppColors.brandPrimary,
+              shape: const CircleBorder(),
+              elevation: 4,
+              shadowColor: AppColors.shadowInk25,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onAdd,
+                child: const SizedBox.square(
+                  dimension: 60,
+                  child: Icon(
+                    LucideIcons.plus,
+                    size: 22,
+                    color: AppColors.surface,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     ),
   );
@@ -53,42 +166,37 @@ class HomeShell extends StatelessWidget {
 
 class _Destination extends StatelessWidget {
   const _Destination({
-    required this.icon,
-    required this.label,
+    required this.tab,
     required this.active,
     required this.onTap,
   });
 
-  final IconData icon;
-  final String label;
+  final NativeTab tab;
   final bool active;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final color = active ? AppColors.brandPrimary : AppColors.textSecondary;
-    return Semantics(
-      button: true,
-      selected: active,
-      child: InkResponse(
-        onTap: onTap,
-        radius: 32,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 22, color: color),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: AppText.nunito(
-                10,
-                active ? FontWeight.w800 : FontWeight.w500,
-                color,
-              ),
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: active,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(26),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 2,
+        children: [
+          Icon(tab.icon, size: 22, color: AppColors.brandPrimary),
+          Text(
+            tab.label,
+            style: AppText.nunito(
+              10,
+              active ? FontWeight.w800 : FontWeight.w500,
+              AppColors.brandPrimary,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }

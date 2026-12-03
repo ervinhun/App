@@ -12,9 +12,8 @@ import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:app/features/dashboard/presentation/widgets/food_filters.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/presentation/add_food_screen.dart';
-import 'package:app/features/fridges/presentation/fridges_screen.dart';
 import 'package:app/features/notifications/presentation/notifications_bootstrap.dart';
-import 'package:app/features/profile/presentation/profile_screen.dart';
+import 'package:app/features/settings/presentation/settings_screen.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
@@ -24,8 +23,7 @@ abstract final class Routes {
 
   /// The My food tab filtered to what is about to expire.
   static const expiring = '/?filter=expiring';
-  static const management = '/management';
-  static const you = '/you';
+  static const settings = '/settings';
 
   /// Takes `?storage=fridge|freezer|pantry` for where it goes by default.
   static const addFood = '/add-food';
@@ -102,16 +100,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: Routes.management,
-                builder: (_, _) => const FridgesScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.you,
-                builder: (_, _) => const ProfileScreen(),
+                path: Routes.settings,
+                builder: (_, _) => const SettingsScreen(),
               ),
             ],
           ),

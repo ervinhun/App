@@ -9,8 +9,8 @@ import 'package:app/features/food/presentation/widgets/food_image.dart';
 
 final _shortDate = DateFormat('d MMM');
 
-/// A food item on the dashboard, tinted by category with an urgency-coloured
-/// edge. [compact] is the two-column grid layout.
+/// A food item on the dashboard: a white card with an urgency-coloured edge.
+/// [compact] is the two-column grid layout.
 ///
 /// It has square corners: SwipeableFoodCard rounds it, together with what
 /// shows behind it, so its edge meets that cleanly while it slides.
@@ -35,7 +35,7 @@ class FoodCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final urgency = item.urgency(today);
     final statusColor = urgencyColor(urgency);
-    final background = categoryColor(item.category);
+    const background = AppColors.surface;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       constraints: BoxConstraints(

@@ -98,6 +98,21 @@ void main() {
     if (settle) await tester.pumpAndSettle();
   }
 
+  Future<void> openFilters(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+  }
+
+  SemanticsNode filtersButton(WidgetTester tester) => tester.getSemantics(
+    find.descendant(
+      of: find.byTooltip('Filters'),
+      matching: find.byType(InkWell),
+    ),
+  );
+
+  /// Whether the Filters button says a filter other than All is on.
+  Matcher filtering(bool on) => isSemantics(isButton: true, isSelected: on);
+
   // The expiry sticker on opened food, e.g. "8 Nov → 4 Nov".
   final stickers = find.textContaining('→');
   final tip = find.textContaining('swipe a card', findRichText: true);
@@ -135,7 +150,6 @@ void main() {
   testWidgets('lists the fridge, soonest to expire first', (tester) async {
     await pumpDashboard(tester);
 
-    expect(find.textContaining('HELLO, ANNA!'), findsOneWidget);
     expect(find.text('Frozen peas'), findsNothing);
     final names = ['Chicken breasts', 'Whole milk', 'Free-range eggs'];
     final tops = [for (final n in names) tester.getTopLeft(find.text(n)).dy];
@@ -143,26 +157,35 @@ void main() {
 
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('11 days'), findsOneWidget);
+
+    await openFilters(tester);
     expect(find.text('All 3'), findsOneWidget);
     expect(find.text('Expiring 2'), findsOneWidget);
   });
 
-  testWidgets('filters by chip, search and storage', (tester) async {
+  testWidgets('filters from the sheet, by search and by storage', (
+    tester,
+  ) async {
     await pumpDashboard(tester);
+    expect(filtersButton(tester), filtering(false));
 
+    await openFilters(tester);
     await tester.tap(find.text('Expiring 2'));
     await tester.pumpAndSettle();
     expect(find.text('Free-range eggs'), findsNothing);
     expect(find.text('Whole milk'), findsOneWidget);
+    expect(filtersButton(tester), filtering(true));
 
-    await tester.ensureVisible(find.text('Dairy'));
+    await openFilters(tester);
     await tester.tap(find.text('Dairy'));
     await tester.pumpAndSettle();
     expect(find.text('Chicken breasts'), findsNothing);
     expect(find.text('Whole milk'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('All 3'));
+    await openFilters(tester);
     await tester.tap(find.text('All 3'));
+    await tester.pumpAndSettle();
+    expect(filtersButton(tester), filtering(false));
     await tester.enterText(find.byType(TextField), 'EGG');
     await tester.pumpAndSettle();
     expect(find.text('Free-range eggs'), findsOneWidget);
@@ -173,6 +196,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Frozen peas'), findsOneWidget);
     expect(find.text('Whole milk'), findsNothing);
+    await openFilters(tester);
     expect(find.text('All 1'), findsOneWidget);
   });
 
@@ -198,33 +222,6 @@ void main() {
 
     // 430 wide screen - 22 page padding - 4 coloured edge - 12 card padding.
     expect(tester.getRect(find.text('120 days')).right, lessThanOrEqualTo(392));
-  });
-
-  testWidgets('Scan and Add manual stay on screen, messages above them', (
-    tester,
-  ) async {
-    await pumpDashboard(tester);
-    tester.view.physicalSize = const Size(430, 500);
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Scan'));
-    await tester.pumpAndSettle();
-    final buttons = tester.getRect(find.text('Scan'));
-    expect(
-      tester.getRect(find.byType(SnackBar)).bottom,
-      lessThanOrEqualTo(buttons.top),
-    );
-
-    final listTop = tester.getTopLeft(find.text('First dibs')).dy;
-    await tester.drag(find.byType(ListView), const Offset(0, -800));
-    await tester.pumpAndSettle();
-    expect(
-      tester.getTopLeft(find.text('First dibs')).dy,
-      lessThan(listTop),
-      reason: 'the list scrolled',
-    );
-    expect(tester.getRect(find.text('Scan')), buttons);
-    expect(tester.getRect(find.text('Add manual')).bottom, lessThan(500));
   });
 
   group('swiping', () {
@@ -266,13 +263,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Whole milk'), findsNothing);
-      expect(find.text('All 2'), findsOneWidget);
       expect(find.text('Whole milk removed'), findsOneWidget);
 
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
       expect(find.text('Whole milk'), findsOneWidget);
-      expect(find.text('All 3'), findsOneWidget);
     });
 
     testWidgets('the label shows only once letting go would act', (

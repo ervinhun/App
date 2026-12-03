@@ -1,6 +1,7 @@
 import 'package:app/core/api/api_client.dart';
 import 'package:app/core/auth/token_storage.dart';
 import 'package:app/features/auth/data/google_auth.dart';
+import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:app/main.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,7 +70,7 @@ void main() {
     await tester.pump(const Duration(seconds: 7));
     await pumpABit(tester);
 
-    expect(find.text('First dibs'), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
   });
 
   group('Try again', () {
@@ -80,7 +81,7 @@ void main() {
       await tester.tap(find.text('Try again'));
       await pumpABit(tester);
 
-      expect(find.text('First dibs'), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
     });
 
     testWidgets('comes back here if it fails again', (tester) async {

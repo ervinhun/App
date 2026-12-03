@@ -5,7 +5,7 @@ import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/domain/food_item.dart';
 
-/// The chips under the search field.
+/// What the filters sheet can narrow the list to.
 enum FoodFilter {
   all('All'),
   expiring('Expiring'),
@@ -38,12 +38,12 @@ class FoodSearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const border = OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(14)),
+      borderRadius: BorderRadius.all(Radius.circular(10)),
       borderSide: BorderSide(color: AppColors.textSecondary),
     );
     return DecoratedBox(
       decoration: const BoxDecoration(
-        borderRadius: BorderRadius.all(Radius.circular(14)),
+        borderRadius: BorderRadius.all(Radius.circular(10)),
         boxShadow: [
           BoxShadow(
             color: AppColors.shadowInk10,
@@ -53,16 +53,16 @@ class FoodSearchField extends StatelessWidget {
         ],
       ),
       child: SizedBox(
-        height: 46,
+        height: 36,
         child: TextField(
           onChanged: onChanged,
           textInputAction: TextInputAction.search,
           cursorColor: AppColors.brandAccent,
-          style: AppText.nunito(13, FontWeight.w500, AppColors.textPrimary),
+          style: AppText.nunito(11, FontWeight.w500, AppColors.textPrimary),
           decoration: InputDecoration(
             hintText: 'Search food',
             hintStyle: AppText.nunito(
-              13,
+              11,
               FontWeight.w500,
               AppColors.textSecondary,
             ),
@@ -77,6 +77,7 @@ class FoodSearchField extends StatelessWidget {
             prefixIconConstraints: const BoxConstraints(),
             filled: true,
             fillColor: AppColors.surfaceBlue,
+            isDense: true,
             contentPadding: const EdgeInsets.only(right: 14),
             border: border,
             enabledBorder: border,
@@ -90,45 +91,34 @@ class FoodSearchField extends StatelessWidget {
   }
 }
 
-/// Filter chips, which scroll sideways, and the grid/list toggle.
-class FoodFilterBar extends StatelessWidget {
-  const FoodFilterBar({
-    super.key,
-    required this.selected,
-    required this.counts,
-    required this.view,
-    required this.onSelected,
-    required this.onViewChanged,
-    required this.onMoreFilters,
-  });
-
-  final FoodFilter selected;
-
-  /// Shown next to the label, for the filters that have one.
-  final Map<FoodFilter, int> counts;
-  final FoodView view;
-  final ValueChanged<FoodFilter> onSelected;
-  final ValueChanged<FoodView> onViewChanged;
-  final VoidCallback onMoreFilters;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
+/// Lets the user pick a [FoodFilter], showing [counts] next to the filters
+/// that have one. Returns the filter picked, or null if dismissed.
+Future<FoodFilter?> showFoodFilterSheet(
+  BuildContext context, {
+  required FoodFilter selected,
+  required Map<FoodFilter, int> counts,
+}) => showModalBottomSheet<FoodFilter>(
+  context: context,
+  backgroundColor: AppColors.canvas,
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+  ),
+  builder: (context) => SafeArea(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 14,
+        children: [
+          Text(
+            'Show',
+            style: AppText.nunito(18, FontWeight.w800, AppColors.textPrimary),
+          ),
+          Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: [
-              _RoundButton(
-                tooltip: 'More filters',
-                onTap: onMoreFilters,
-                child: const Icon(
-                  LucideIcons.slidersHorizontal,
-                  size: 20,
-                  color: AppColors.textPrimary,
-                ),
-              ),
               for (final filter in FoodFilter.values)
                 _Chip(
                   label: [
@@ -136,17 +126,15 @@ class FoodFilterBar extends StatelessWidget {
                     if (counts[filter] case final count?) '$count',
                   ].join(' '),
                   selected: filter == selected,
-                  onTap: () => onSelected(filter),
+                  onTap: () => Navigator.pop(context, filter),
                 ),
             ],
           ),
-        ),
+        ],
       ),
-      const SizedBox(width: 12),
-      _ViewToggle(view: view, onChanged: onViewChanged),
-    ],
-  );
-}
+    ),
+  ),
+);
 
 class _Chip extends StatelessWidget {
   const _Chip({
@@ -183,34 +171,46 @@ class _Chip extends StatelessWidget {
   );
 }
 
-class _RoundButton extends StatelessWidget {
-  const _RoundButton({
-    required this.tooltip,
-    required this.onTap,
-    required this.child,
-  });
+/// The round button that opens [showFoodFilterSheet]; filled while a filter
+/// other than [FoodFilter.all] is on.
+class FiltersButton extends StatelessWidget {
+  const FiltersButton({super.key, required this.active, required this.onTap});
 
-  final String tooltip;
+  final bool active;
   final VoidCallback onTap;
-  final Widget child;
 
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
-    child: Material(
-      color: AppColors.surfaceBlue,
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox.square(dimension: 36, child: Center(child: child)),
+    message: 'Filters',
+    child: Semantics(
+      button: true,
+      selected: active,
+      child: Material(
+        color: active ? AppColors.brandAccent : AppColors.surfaceBlue,
+        shape: CircleBorder(
+          side: active
+              ? BorderSide.none
+              : const BorderSide(color: AppColors.textSecondary),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: 36,
+            child: Icon(
+              LucideIcons.slidersHorizontal,
+              size: 20,
+              color: active ? AppColors.surface : AppColors.textPrimary,
+            ),
+          ),
+        ),
       ),
     ),
   );
 }
 
-class _ViewToggle extends StatelessWidget {
-  const _ViewToggle({required this.view, required this.onChanged});
+class ViewToggle extends StatelessWidget {
+  const ViewToggle({super.key, required this.view, required this.onChanged});
 
   final FoodView view;
   final ValueChanged<FoodView> onChanged;
@@ -220,9 +220,10 @@ class _ViewToggle extends StatelessWidget {
     padding: const EdgeInsets.all(4),
     decoration: const ShapeDecoration(
       color: AppColors.surfaceBlue,
-      shape: StadiumBorder(),
+      shape: StadiumBorder(side: BorderSide(color: AppColors.textSecondary)),
     ),
     child: Row(
+      mainAxisSize: MainAxisSize.min,
       spacing: 4,
       children: [
         for (final (option, icon, tooltip) in [
@@ -344,38 +345,42 @@ class _StorageTab extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: SizedBox(
-              height: 48,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    icon,
-                    size: 14,
-                    color: active ? AppColors.surface : AppColors.brandAccent,
-                  ),
-                  const SizedBox(width: 5),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.nunito(
-                        12,
-                        active ? FontWeight.w800 : FontWeight.w700,
-                        active ? AppColors.surface : AppColors.brandPrimary,
+              height: 40,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                // Shrinks rather than cutting the label off on narrow phones.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    children: [
+                      Icon(
+                        icon,
+                        size: 14,
+                        color: active
+                            ? AppColors.surface
+                            : AppColors.brandAccent,
                       ),
-                    ),
+                      const SizedBox(width: 5),
+                      Text(
+                        label,
+                        style: AppText.nunito(
+                          10,
+                          active ? FontWeight.w800 : FontWeight.w700,
+                          active ? AppColors.surface : AppColors.brandPrimary,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        '$count',
+                        style: AppText.nunito(
+                          10,
+                          FontWeight.w500,
+                          active ? AppColors.surface : AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 5),
-                  Text(
-                    '$count',
-                    style: AppText.nunito(
-                      12,
-                      FontWeight.w500,
-                      active ? AppColors.surface : AppColors.textSecondary,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
