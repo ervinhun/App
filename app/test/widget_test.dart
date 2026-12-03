@@ -193,6 +193,26 @@ void main() {
     );
   }, variant: android);
 
+  testWidgets('the navigation bar keeps clear of Android\'s buttons', (
+    tester,
+  ) async {
+    // Android's three-button bar: 48 logical pixels at the bottom.
+    const inset = FakeViewPadding(bottom: 48 * 3);
+    tester.view
+      ..devicePixelRatio = 3
+      ..padding = inset
+      ..viewPadding = inset;
+    addTearDown(tester.view.reset);
+    tokens.token = 'jwt';
+    await pumpApp(tester);
+
+    final screenBottom = tester.view.physicalSize.height / 3;
+    expect(
+      tester.getRect(find.byTooltip('Add food')).bottom,
+      screenBottom - 48 - 12,
+    );
+  }, variant: android);
+
   /// A guest adds food, then signs in with Google, and is asked about it.
   Future<void> addAsGuestThenSignIn(WidgetTester tester) async {
     await pumpApp(tester);

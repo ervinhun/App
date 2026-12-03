@@ -89,9 +89,10 @@ class _FloatingBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SafeArea(
     top: false,
-    minimum: const EdgeInsets.only(bottom: 12),
+    // A gap on top of the system's own bar or gesture handle, not instead of
+    // it, so the bar never touches Android's navigation buttons.
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 22),
+      padding: const EdgeInsets.fromLTRB(22, 0, 22, 12),
       child: Row(
         spacing: 16,
         children: [

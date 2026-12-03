@@ -53,16 +53,16 @@ class FoodSearchField extends StatelessWidget {
         ],
       ),
       child: SizedBox(
-        height: 36,
+        height: 44,
         child: TextField(
           onChanged: onChanged,
           textInputAction: TextInputAction.search,
           cursorColor: AppColors.brandAccent,
-          style: AppText.nunito(11, FontWeight.w500, AppColors.textPrimary),
+          style: AppText.nunito(13, FontWeight.w500, AppColors.textPrimary),
           decoration: InputDecoration(
             hintText: 'Search food',
             hintStyle: AppText.nunito(
-              11,
+              13,
               FontWeight.w500,
               AppColors.textSecondary,
             ),
@@ -70,7 +70,7 @@ class FoodSearchField extends StatelessWidget {
               padding: EdgeInsets.only(left: 14, right: 9),
               child: Icon(
                 LucideIcons.search,
-                size: 16,
+                size: 18,
                 color: AppColors.brandAccent,
               ),
             ),
