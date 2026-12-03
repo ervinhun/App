@@ -195,9 +195,11 @@ void main() {
       expect(find.text('Milk'), findsOneWidget);
       expect(find.text('Fresh fish'), findsNothing);
 
-      await tester.tap(find.text('All categories'));
+      // A swipe to the right goes back to the categories.
+      await tester.fling(find.text('Milk'), const Offset(300, 0), 1000);
       await tester.pumpAndSettle();
       expect(find.text('Milk'), findsNothing);
+      expect(find.text('Fish & Seafood'), findsOneWidget);
 
       await tester.tap(find.text('Fish & Seafood'));
       await tester.pumpAndSettle();
@@ -218,7 +220,6 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       // Still open, on the categories.
-      expect(find.text('All categories'), findsNothing);
       expect(find.text('Fish & Seafood'), findsOneWidget);
       expect(find.text('Milk'), findsNothing);
     });
@@ -235,7 +236,11 @@ void main() {
 
       await tester.tap(find.text('Dairy & Eggs'));
       await tester.pumpAndSettle();
-      expect(find.text('All categories'), findsOneWidget);
+      expect(
+        find.text('Fish & Seafood'),
+        findsNothing,
+        reason: 'in a category',
+      );
       expect(find.text('Milk'), findsWidgets);
     });
   });
@@ -284,7 +289,7 @@ void main() {
     expect(find.text('Milk'), findsOneWidget);
     expect(find.text('Eggs (in shell)'), findsNothing);
 
-    await tester.tap(find.text('All categories'));
+    await tester.fling(find.text('Milk'), const Offset(300, 0), 1000);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'shell');
     await tester.pumpAndSettle();

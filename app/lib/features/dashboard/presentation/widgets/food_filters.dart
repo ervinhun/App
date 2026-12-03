@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/widgets/app_sheet.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/domain/food_item.dart';
 
@@ -158,16 +159,8 @@ Future<(FoodOrder, FoodFilter)?> showFoodFilterSheet(
   required FoodOrder order,
   required FoodFilter filter,
   required Map<FoodFilter, int> counts,
-}) => showModalBottomSheet<(FoodOrder, FoodFilter)>(
-  context: context,
-  // Over the whole app: the tab's own navigator is under the floating bar.
-  useRootNavigator: true,
-  isScrollControlled: true,
-  showDragHandle: true,
-  backgroundColor: AppColors.canvas,
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-  ),
+}) => showAppSheet<(FoodOrder, FoodFilter)>(
+  context,
   builder: (_) => _FilterSheet(order: order, filter: filter, counts: counts),
 );
 
@@ -205,42 +198,31 @@ class _FilterSheetState extends State<_FilterSheet> {
     final count = widget.counts[_filter] ?? 0;
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(22, 0, 22, 16),
+        padding: const EdgeInsets.fromLTRB(sheetPadding, 0, sheetPadding, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Sort & filter',
-                    style: AppText.nunito(
-                      20,
-                      FontWeight.w800,
-                      AppColors.textPrimary,
-                    ),
+            SheetHeader(
+              title: 'Sort & filter',
+              trailing: TextButton.icon(
+                onPressed: _isDefault
+                    ? null
+                    : () => setState(() {
+                        _order = defaultFoodOrder;
+                        _filter = FoodFilter.all;
+                      }),
+                icon: const Icon(LucideIcons.rotateCcw, size: 16),
+                label: const Text('Reset'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.brandAccent,
+                  textStyle: AppText.nunito(
+                    13,
+                    FontWeight.w800,
+                    AppColors.brandAccent,
                   ),
                 ),
-                TextButton.icon(
-                  onPressed: _isDefault
-                      ? null
-                      : () => setState(() {
-                          _order = defaultFoodOrder;
-                          _filter = FoodFilter.all;
-                        }),
-                  icon: const Icon(LucideIcons.rotateCcw, size: 16),
-                  label: const Text('Reset'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.brandAccent,
-                    textStyle: AppText.nunito(
-                      13,
-                      FontWeight.w800,
-                      AppColors.brandAccent,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
             const SizedBox(height: 16),
             const _SectionLabel('Sort by'),
