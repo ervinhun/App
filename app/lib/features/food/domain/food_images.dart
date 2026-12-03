@@ -17,8 +17,9 @@ abstract final class FoodImages {
   }
 
   /// Flat 2D art for a product category, for the badge on a food's photo: in
-  /// assets/images/categories/, from Microsoft's Fluent Emoji (MIT, licence
-  /// next to them). Null for a category the backend doesn't seed.
+  /// assets/images/categories/, generated as vector icons in the Figma file
+  /// "FridgeFriend – Food Illustrations". Null for a category the backend
+  /// doesn't seed.
   static String? categoryArt(String category) {
     final slug = _slug(category);
     return _categoriesWithArt.contains(slug)
