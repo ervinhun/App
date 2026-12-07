@@ -60,7 +60,7 @@ class FoodItemsController extends AsyncNotifier<List<FoodItem>> {
     final index = _items.indexWhere((item) => item.id == id);
     final item = _items[index];
     _items = [..._items]..removeAt(index);
-    _persist(_store.delete(id, DateTime.now()));
+    _persist(() => _store.delete(id, DateTime.now()));
     return (item, index);
   }
 
@@ -72,10 +72,13 @@ class FoodItemsController extends AsyncNotifier<List<FoodItem>> {
     _save(copy);
   }
 
-  void _save(FoodItem item) => _persist(_store.save(item, DateTime.now()));
+  void _save(FoodItem item) =>
+      _persist(() => _store.save(item, DateTime.now()));
 
-  void _persist(Future<void> write) => unawaited(
-    write.then(
+  /// Runs [write] in the background. Even a store that fails at once, e.g.
+  /// with no database on the web, fails it there, not the screen's change.
+  void _persist(Future<void> Function() write) => unawaited(
+    Future.sync(write).then(
       (_) {
         if (ref.mounted) ref.read(syncControllerProvider.notifier).changed();
       },
