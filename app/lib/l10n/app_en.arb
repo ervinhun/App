@@ -73,8 +73,7 @@
     "placeholders": {
       "date": {
         "type": "DateTime",
-        "format": "EEE, d MMM",
-        "isCustomDateFormat": "true"
+        "format": "MMMEd"
       },
       "name": {
         "type": "String"
@@ -120,8 +119,7 @@
       },
       "date": {
         "type": "DateTime",
-        "format": "d MMM",
-        "isCustomDateFormat": "true"
+        "format": "MMMd"
       }
     }
   },
@@ -150,8 +148,7 @@
     "placeholders": {
       "date": {
         "type": "DateTime",
-        "format": "d MMM",
-        "isCustomDateFormat": "true"
+        "format": "MMMd"
       }
     }
   },

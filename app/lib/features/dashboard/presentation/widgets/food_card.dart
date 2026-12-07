@@ -8,7 +8,7 @@ import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/l10n/l10n.dart';
 
 DateFormat _shortDate(BuildContext context) =>
-    DateFormat('d MMM', context.l10n.localeName);
+    DateFormat.MMMd(context.l10n.localeName);
 
 /// A food item on the dashboard, tinted by category with an urgency-coloured
 /// edge. [compact] is the two-column grid layout.

@@ -144,10 +144,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dashboardGreeting(DateTime date, String name) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat(
-      'EEE, d MMM',
-      localeName,
-    );
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMEd(localeName);
     final String dateString = dateDateFormat.format(date);
 
     return '$dateString · Hello, $name!';
@@ -216,7 +213,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dashboardOpenedUndo(String name, DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat('d MMM', localeName);
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
     final String dateString = dateDateFormat.format(date);
 
     return '$name opened · eat by $dateString';
@@ -247,7 +244,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String foodOpenedOn(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat('d MMM', localeName);
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
     final String dateString = dateDateFormat.format(date);
 
     return 'Opened $dateString';

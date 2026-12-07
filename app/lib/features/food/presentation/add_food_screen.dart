@@ -575,10 +575,7 @@ class _DateField extends StatelessWidget {
                         ),
                       )
                     : Text(
-                        DateFormat(
-                          'EEE, d MMM y',
-                          context.l10n.localeName,
-                        ).format(date),
+                        DateFormat.yMMMEd(context.l10n.localeName).format(date),
                         style: AppText.nunito(
                           15,
                           FontWeight.w900,

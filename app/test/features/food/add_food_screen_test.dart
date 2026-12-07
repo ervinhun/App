@@ -158,7 +158,7 @@ void main() {
     final now = DateTime.now();
     final suggested = DateTime(now.year, now.month, now.day + 7);
     expect(
-      find.text(DateFormat('EEE, d MMM y').format(suggested)),
+      find.text(DateFormat.yMMMEd('en').format(suggested)),
       findsOneWidget,
     );
     expect(find.text('suggested'), findsOneWidget);
@@ -249,7 +249,7 @@ void main() {
 
   String inDays(int days) {
     final now = DateTime.now();
-    return DateFormat('EEE, d MMM y')
+    return DateFormat.yMMMEd('en')
         .format(DateTime(now.year, now.month, now.day + days));
   }
 
