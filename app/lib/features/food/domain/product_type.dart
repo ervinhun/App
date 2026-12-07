@@ -3,10 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:app/features/food/domain/food_icons.dart';
 import 'package:app/features/food/domain/food_item.dart';
 
-/// A kind of food from the backend's catalogue, e.g. "Milk" in "Dairy & Eggs".
+/// A kind of food from the catalogue, e.g. "Milk" in "Dairy & Eggs".
 class ProductType {
   const ProductType({
-    required this.id,
+    this.id,
     required this.name,
     required this.category,
     required this.defaultExpiryDays,
@@ -15,7 +15,8 @@ class ProductType {
     this.freezerExpiryDays,
   });
 
-  final String id;
+  /// The backend's id; null in the catalogue bundled with the app.
+  final String? id;
   final String name;
 
   /// The category's name, or empty for a type without one.
