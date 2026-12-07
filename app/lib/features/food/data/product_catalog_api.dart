@@ -51,11 +51,14 @@ final productCatalogApiProvider = Provider<ProductCatalogApi>(
 /// with the app until the backend's was fetched, then the backend's, which
 /// replaces it. Loaded on every launch, see `main.dart`.
 final productTypesProvider = StreamProvider<List<ProductType>>((ref) async* {
-  final store = ref.watch(productTypeStoreProvider);
   final api = ref.watch(productCatalogApiProvider);
 
+  // Only once it could be read: without a database, there's none to save to.
+  ProductTypeStore? store;
   try {
-    yield await store.read();
+    final opened = ref.watch(productTypeStoreProvider);
+    yield await opened.read();
+    store = opened;
   } catch (e) {
     // No database here, e.g. on the web, which needs setting up for one: the
     // bundled catalogue still works offline.
@@ -73,7 +76,7 @@ final productTypesProvider = StreamProvider<List<ProductType>>((ref) async* {
   // A backend not seeded yet: the copy here is better than none.
   if (fresh.isEmpty) return;
   try {
-    await store.replaceWith(fresh);
+    await store?.replaceWith(fresh);
   } catch (e) {
     debugPrint('Could not save the product types: $e');
   }

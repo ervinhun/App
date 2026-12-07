@@ -59,11 +59,16 @@ void main() {
   tearDown(() => db.close());
 
   /// Every list the provider shows until it settles.
-  Future<List<List<String?>>> load() async {
+  Future<List<List<String?>>> load({bool noDatabase = false}) async {
     final c = ProviderContainer.test(
       retry: (_, _) => null,
       overrides: [
-        productTypeStoreProvider.overrideWithValue(store),
+        productTypeStoreProvider.overrideWith(
+          (ref) => noDatabase
+              // As drift fails on the web without its setup.
+              ? throw ArgumentError('No database on this platform.')
+              : store,
+        ),
         productCatalogApiProvider.overrideWithValue(api),
       ],
     );
@@ -116,11 +121,9 @@ void main() {
   test(
     "without a database, shows the bundled types, then the backend's",
     () async {
-      await db.close();
-      store = ProductTypeStore(db);
       api = FakeProductCatalogApi([milk]);
 
-      final shown = await load();
+      final shown = await load(noDatabase: true);
 
       expect(shown.first, hasLength(651));
       expect(shown.last, ['milk']);
