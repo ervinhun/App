@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/widgets/app_sheet.dart';
 import 'package:app/core/theme/app_text.dart';
+import 'package:app/features/food/domain/food_images.dart';
 import 'package:app/features/food/domain/food_item.dart';
 
 /// What the list can be ordered by, each either way round.
@@ -20,9 +22,21 @@ enum FoodSort {
     'Oldest first',
     LucideIcons.calendarPlus,
   ),
-  name('Name', 'A to Z', 'Z to A', LucideIcons.arrowDownAZ);
+  name(
+    'Name',
+    'A to Z',
+    'Z to A',
+    LucideIcons.arrowDownAZ,
+    LucideIcons.arrowDownZA,
+  );
 
-  const FoodSort(this.label, this.detail, this.reversedDetail, this.icon);
+  const FoodSort(
+    this.label,
+    this.detail,
+    this.reversedDetail,
+    this.icon, [
+    IconData? reversedIcon,
+  ]) : _reversedIcon = reversedIcon;
 
   final String label;
 
@@ -30,6 +44,11 @@ enum FoodSort {
   final String detail;
   final String reversedDetail;
   final IconData icon;
+  final IconData? _reversedIcon;
+
+  /// The icon for this sort, which may show which way round it is.
+  IconData iconFor({required bool reversed}) =>
+      reversed ? _reversedIcon ?? icon : icon;
 
   int compare(FoodItem a, FoodItem b) => switch (this) {
     expiry => a.expiresOn.compareTo(b.expiresOn),
@@ -60,29 +79,33 @@ extension FoodOrderCompare on FoodOrder {
   }
 }
 
-/// What the filters sheet can narrow the list to.
-enum FoodFilter {
-  all('All', LucideIcons.layers),
-  expiring('Expiring', LucideIcons.alarmClock),
-  dairy('Dairy', LucideIcons.milk),
-  veg('Veg', LucideIcons.carrot),
-  meat('Meat', LucideIcons.beef),
-  fish('Fish', LucideIcons.fish);
-
-  const FoodFilter(this.label, this.icon);
-
-  final String label;
-  final IconData icon;
-
-  bool matches(FoodItem item, DateTime today) => switch (this) {
-    all => true,
-    expiring => item.urgency(today) == ExpiryUrgency.soon,
-    dairy => item.category == FoodCategory.dairy,
-    veg => item.category == FoodCategory.veg,
-    meat => item.category == FoodCategory.meat,
-    fish => item.category == FoodCategory.fish,
-  };
+/// The product categories the filters sheet offers, from how much food is in
+/// each ([counts]): the [max] with the most, most first. [selected] takes the
+/// last place if it isn't among them, so it can still be cleared.
+List<String> topCategories(
+  Map<String, int> counts, {
+  String? selected,
+  int max = 6,
+}) {
+  final top =
+      [
+        for (final MapEntry(:key, :value) in counts.entries)
+          if (value > 0) key,
+      ]..sort(
+        (a, b) => counts[a] != counts[b]
+            ? counts[b]!.compareTo(counts[a]!)
+            : a.compareTo(b),
+      );
+  final shown = top.take(max).toList();
+  if (selected != null && !shown.contains(selected)) {
+    if (shown.length == max) shown.removeLast();
+    shown.add(selected);
+  }
+  return shown;
 }
+
+/// A product category's name as shown: the empty one is "Other".
+String categoryLabel(String category) => category.isEmpty ? 'Other' : category;
 
 enum FoodView { grid, list }
 
@@ -151,29 +174,38 @@ class FoodSearchField extends StatelessWidget {
   }
 }
 
-/// Lets the user pick how to order the list and a [FoodFilter], with [counts]
-/// of what each filter shows. Returns the choice once they tap Show, or null
-/// if they close the sheet without it.
-Future<(FoodOrder, FoodFilter)?> showFoodFilterSheet(
+/// Lets the user pick how to order the list, which applies at once through
+/// [onOrderChanged], and a product category to show, from those with the most
+/// food in [counts]. Returns the category once they tap Show, null for all of
+/// them; nothing if they close the sheet without it.
+Future<({String? category})?> showFoodFilterSheet(
   BuildContext context, {
   required FoodOrder order,
-  required FoodFilter filter,
-  required Map<FoodFilter, int> counts,
-}) => showAppSheet<(FoodOrder, FoodFilter)>(
+  required String? category,
+  required Map<String, int> counts,
+  required ValueChanged<FoodOrder> onOrderChanged,
+}) => showAppSheet<({String? category})>(
   context,
-  builder: (_) => _FilterSheet(order: order, filter: filter, counts: counts),
+  builder: (_) => _FilterSheet(
+    order: order,
+    category: category,
+    counts: counts,
+    onOrderChanged: onOrderChanged,
+  ),
 );
 
 class _FilterSheet extends StatefulWidget {
   const _FilterSheet({
     required this.order,
-    required this.filter,
+    required this.category,
     required this.counts,
+    required this.onOrderChanged,
   });
 
   final FoodOrder order;
-  final FoodFilter filter;
-  final Map<FoodFilter, int> counts;
+  final String? category;
+  final Map<String, int> counts;
+  final ValueChanged<FoodOrder> onOrderChanged;
 
   @override
   State<_FilterSheet> createState() => _FilterSheetState();
@@ -181,21 +213,29 @@ class _FilterSheet extends StatefulWidget {
 
 class _FilterSheetState extends State<_FilterSheet> {
   late FoodOrder _order = widget.order;
-  late FoodFilter _filter = widget.filter;
+  late String? _category = widget.category;
 
-  bool get _isDefault =>
-      _order == defaultFoodOrder && _filter == FoodFilter.all;
+  bool get _isDefault => _order == defaultFoodOrder && _category == null;
+
+  void _setOrder(FoodOrder order) {
+    setState(() => _order = order);
+    widget.onOrderChanged(order);
+  }
 
   /// A new sort starts the usual way round; the current one flips.
-  void _tapSort(FoodSort sort) => setState(
-    () => _order = sort == _order.by
+  void _tapSort(FoodSort sort) => _setOrder(
+    sort == _order.by
         ? (by: sort, reversed: !_order.reversed)
         : (by: sort, reversed: false),
   );
 
   @override
   Widget build(BuildContext context) {
-    final count = widget.counts[_filter] ?? 0;
+    final category = _category;
+    final count = category == null
+        ? widget.counts.values.fold(0, (sum, count) => sum + count)
+        : widget.counts[category] ?? 0;
+    final categories = topCategories(widget.counts, selected: category);
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(sheetPadding, 0, sheetPadding, 16),
@@ -208,10 +248,10 @@ class _FilterSheetState extends State<_FilterSheet> {
               trailing: TextButton.icon(
                 onPressed: _isDefault
                     ? null
-                    : () => setState(() {
-                        _order = defaultFoodOrder;
-                        _filter = FoodFilter.all;
-                      }),
+                    : () {
+                        _setOrder(defaultFoodOrder);
+                        setState(() => _category = null);
+                      },
                 icon: const Icon(LucideIcons.rotateCcw, size: 16),
                 label: const Text('Reset'),
                 style: TextButton.styleFrom(
@@ -261,28 +301,33 @@ class _FilterSheetState extends State<_FilterSheet> {
                 ),
               ),
             ),
-            const SizedBox(height: 22),
-            const _SectionLabel('Show'),
-            GridView.count(
-              crossAxisCount: 3,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              childAspectRatio: 1.25,
-              children: [
-                for (final filter in FoodFilter.values)
-                  _FilterTile(
-                    filter: filter,
-                    count: widget.counts[filter] ?? 0,
-                    selected: filter == _filter,
-                    onTap: () => setState(() => _filter = filter),
-                  ),
-              ],
-            ),
+            if (categories.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              const _SectionLabel('Show'),
+              GridView.count(
+                crossAxisCount: 3,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                childAspectRatio: 1.25,
+                children: [
+                  for (final option in categories)
+                    _CategoryTile(
+                      category: option,
+                      count: widget.counts[option] ?? 0,
+                      selected: option == category,
+                      // Tapping the chosen one again shows everything.
+                      onTap: () => setState(
+                        () => _category = option == category ? null : option,
+                      ),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 22),
             FilledButton(
-              onPressed: () => Navigator.pop(context, (_order, _filter)),
+              onPressed: () => Navigator.pop(context, (category: category)),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.brandPrimary,
                 minimumSize: const Size.fromHeight(52),
@@ -367,7 +412,7 @@ class _SortOption extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
-                sort.icon,
+                sort.iconFor(reversed: order?.reversed ?? false),
                 size: 15,
                 color: selected ? AppColors.surface : AppColors.brandAccent,
               ),
@@ -423,16 +468,17 @@ class _SortOption extends StatelessWidget {
   );
 }
 
-/// One tile of the Show grid: icon, label and how many it shows.
-class _FilterTile extends StatelessWidget {
-  const _FilterTile({
-    required this.filter,
+/// One tile of the Show grid: the category's art, name and how much food is
+/// in it.
+class _CategoryTile extends StatelessWidget {
+  const _CategoryTile({
+    required this.category,
     required this.count,
     required this.selected,
     required this.onTap,
   });
 
-  final FoodFilter filter;
+  final String category;
   final int count;
   final bool selected;
   final VoidCallback onTap;
@@ -461,13 +507,7 @@ class _FilterTile extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(
-                      filter.icon,
-                      size: 18,
-                      color: selected
-                          ? AppColors.surface
-                          : AppColors.brandAccent,
-                    ),
+                    _CategoryArt(category),
                     const Spacer(),
                     Text(
                       '$count',
@@ -481,16 +521,45 @@ class _FilterTile extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  filter.label,
-                  maxLines: 1,
+                  categoryLabel(category),
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.nunito(13, FontWeight.w800, foreground),
+                  style: AppText.nunito(
+                    12,
+                    FontWeight.w800,
+                    foreground,
+                  ).copyWith(height: 1.2),
                 ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A category's art, as on the food cards' badge, in a small white circle,
+/// so it reads on a chosen tile too. A tag for a category without art.
+class _CategoryArt extends StatelessWidget {
+  const _CategoryArt(this.category);
+
+  final String category;
+
+  @override
+  Widget build(BuildContext context) {
+    final art = FoodImages.categoryArt(category);
+    return Container(
+      width: 26,
+      height: 26,
+      padding: const EdgeInsets.all(4),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        shape: BoxShape.circle,
+      ),
+      child: art == null
+          ? const Icon(LucideIcons.tag, size: 16, color: AppColors.brandAccent)
+          : SvgPicture.asset(art),
     );
   }
 }

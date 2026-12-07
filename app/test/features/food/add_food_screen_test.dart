@@ -224,6 +224,25 @@ void main() {
       expect(find.text('Milk'), findsNothing);
     });
 
+    testWidgets('the arrow by the title goes back to the categories', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openAddFood(tester);
+      await tester.tap(find.text('Choose a type'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('All categories'), findsNothing);
+
+      await tester.tap(find.text('Dairy & Eggs'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('All categories'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Fish & Seafood'), findsOneWidget);
+      expect(find.text('Milk'), findsNothing);
+      expect(find.byTooltip('All categories'), findsNothing);
+    });
+
     testWidgets("reopens in the chosen type's category", (tester) async {
       await pumpApp(tester);
       await openAddFood(tester);

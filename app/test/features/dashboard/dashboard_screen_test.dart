@@ -188,9 +188,9 @@ void main() {
     expect(find.text('11 days'), findsOneWidget);
 
     await openFilters(tester);
-    expect(countOn(tester, 'All'), '3');
-    expect(countOn(tester, 'Expiring'), '2');
-    expect(countOn(tester, 'Dairy'), '1');
+    expect(countOn(tester, 'Dairy & Eggs'), '2');
+    expect(countOn(tester, 'Poultry'), '1');
+    expect(find.text('Frozen'), findsNothing, reason: 'in the freezer');
     expect(find.text('Show 3 foods'), findsOneWidget);
   });
 
@@ -201,18 +201,17 @@ void main() {
     expect(filtersButton(tester), filtering(false));
 
     await openFilters(tester);
-    await choose(tester, ['Expiring']);
-    expect(find.text('Free-range eggs'), findsNothing);
-    expect(find.text('Whole milk'), findsOneWidget);
-    expect(filtersButton(tester), filtering(true));
-
-    await openFilters(tester);
-    await choose(tester, ['Dairy']);
+    await choose(tester, ['Dairy & Eggs']);
     expect(find.text('Chicken breasts'), findsNothing);
     expect(find.text('Whole milk'), findsOneWidget);
+    expect(find.text('Free-range eggs'), findsOneWidget);
+    expect(filtersButton(tester), filtering(true));
 
+    // Tapping the chosen category again shows everything.
     await openFilters(tester);
-    await choose(tester, ['All']);
+    expect(find.text('Show 2 foods'), findsOneWidget);
+    await choose(tester, ['Dairy & Eggs']);
+    expect(find.text('Chicken breasts'), findsOneWidget);
     expect(filtersButton(tester), filtering(false));
     await tester.enterText(find.byType(TextField), 'EGG');
     await tester.pumpAndSettle();
@@ -225,7 +224,8 @@ void main() {
     expect(find.text('Frozen peas'), findsOneWidget);
     expect(find.text('Whole milk'), findsNothing);
     await openFilters(tester);
-    expect(countOn(tester, 'All'), '1');
+    expect(countOn(tester, 'Frozen'), '1');
+    expect(find.text('Dairy & Eggs'), findsNothing);
   });
 
   testWidgets('sorts by name, and Reset goes back to expiry', (tester) async {
@@ -239,7 +239,7 @@ void main() {
     expect(filtersButton(tester), filtering(true));
 
     await openFilters(tester);
-    await choose(tester, ['Dairy', 'Reset']);
+    await choose(tester, ['Dairy & Eggs', 'Reset']);
     expect(find.text('Free-range eggs'), findsOneWidget, reason: 'All again');
     final byExpiry = topsOf(tester, [
       'Chicken breasts',
@@ -269,7 +269,14 @@ void main() {
     expect(filtersButton(tester), filtering(true));
 
     await openFilters(tester);
-    await choose(tester, ['Name', 'Name']);
+    await tester.tap(find.text('Name'));
+    await tester.pump();
+    expect(find.byIcon(LucideIcons.arrowDownAZ), findsOneWidget);
+    await tester.tap(find.text('Name'));
+    await tester.pump();
+    expect(find.byIcon(LucideIcons.arrowDownZA), findsOneWidget);
+    expect(find.byIcon(LucideIcons.arrowDownAZ), findsNothing);
+    await choose(tester, []);
     final zToA = topsOf(tester, [
       'Whole milk',
       'Free-range eggs',
@@ -278,17 +285,42 @@ void main() {
     expect(zToA, orderedEquals([...zToA]..sort()));
   });
 
-  testWidgets('closing the sheet without Show changes nothing', (tester) async {
+  testWidgets('a sort applies at once; a category only with Show', (
+    tester,
+  ) async {
     await pumpDashboard(tester);
 
     await openFilters(tester);
-    await tester.tap(find.text('Dairy'));
+    await tester.tap(find.text('Name'));
+    await tester.tap(find.text('Dairy & Eggs'));
     await tester.pump();
     await tester.tapAt(const Offset(200, 20));
     await tester.pumpAndSettle();
 
-    expect(find.text('Chicken breasts'), findsOneWidget);
-    expect(filtersButton(tester), filtering(false));
+    final byName = topsOf(tester, [
+      'Chicken breasts',
+      'Free-range eggs',
+      'Whole milk',
+    ]);
+    expect(byName, orderedEquals([...byName]..sort()));
+  });
+
+  test('offers the six categories with the most food, and the chosen one', () {
+    final counts = {
+      for (final (i, category) in 'ABCDEFGH'.split('').indexed) category: i,
+    };
+
+    expect(topCategories(counts), ['H', 'G', 'F', 'E', 'D', 'C']);
+    expect(topCategories(counts, selected: 'B'), [
+      'H',
+      'G',
+      'F',
+      'E',
+      'D',
+      'B',
+    ]);
+    // A has none.
+    expect(topCategories({'A': 0, 'B': 2}), ['B']);
   });
 
   test('recently added either way round keeps unknown dates last', () {

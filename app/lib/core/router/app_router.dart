@@ -10,7 +10,6 @@ import 'package:app/features/auth/presentation/auth_controller.dart';
 import 'package:app/features/auth/presentation/login_screen.dart';
 import 'package:app/features/auth/presentation/startup_error_screen.dart';
 import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
-import 'package:app/features/dashboard/presentation/widgets/food_filters.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/presentation/add_food_screen.dart';
 import 'package:app/features/notifications/presentation/notifications_bootstrap.dart';
@@ -22,8 +21,6 @@ abstract final class Routes {
   static const startupError = '/startup-error';
   static const home = '/';
 
-  /// The My food tab filtered to what is about to expire.
-  static const expiring = '/?filter=expiring';
   static const settings = '/settings';
 
   /// Takes `?storage=fridge|freezer|pantry` for where it goes by default.
@@ -93,13 +90,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.home,
-                builder: (_, state) => DashboardScreen(
-                  // From tapping an expiry reminder.
-                  initialFilter:
-                      state.uri.queryParameters['filter'] == 'expiring'
-                      ? FoodFilter.expiring
-                      : null,
-                ),
+                builder: (_, _) => const DashboardScreen(),
               ),
             ],
           ),

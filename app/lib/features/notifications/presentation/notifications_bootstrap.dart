@@ -10,7 +10,8 @@ import 'package:app/features/notifications/presentation/notifications_controller
 import 'package:app/features/notifications/presentation/notifications_off_dialog.dart';
 
 /// Starts the expiry notifications once signed in, asks for permission, and
-/// opens My food, filtered to what is expiring, when a reminder is tapped.
+/// opens My food when a reminder is tapped, which lists what is about to
+/// expire first.
 class NotificationsBootstrap extends ConsumerStatefulWidget {
   const NotificationsBootstrap({super.key, required this.child});
 
@@ -43,10 +44,10 @@ class _NotificationsBootstrapState
     try {
       await service.init();
       _taps = service.taps.listen((_) {
-        if (mounted) context.go(Routes.expiring);
+        if (mounted) context.go(Routes.home);
       });
       if (await service.launchedByReminder() && mounted) {
-        context.go(Routes.expiring);
+        context.go(Routes.home);
       }
       // Not awaited: the permission prompt shouldn't wait for the network.
       unawaited(notifications.start());

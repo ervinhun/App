@@ -22,10 +22,7 @@ import 'package:app/features/food/domain/food_item.dart';
 
 /// The "My food" tab: what's in the current fridge, soonest to expire first.
 class DashboardScreen extends ConsumerStatefulWidget {
-  const DashboardScreen({super.key, this.initialFilter});
-
-  /// The filter to start on, and to switch to when it changes.
-  final FoodFilter? initialFilter;
+  const DashboardScreen({super.key});
 
   @override
   ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
@@ -33,20 +30,15 @@ class DashboardScreen extends ConsumerStatefulWidget {
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   String _query = '';
-  late FoodFilter _filter = widget.initialFilter ?? FoodFilter.all;
+
+  /// The product category shown; null for all of them.
+  String? _category;
   FoodOrder _order = defaultFoodOrder;
   StorageLocation _storage = StorageLocation.fridge;
   FoodView _view = FoodView.list;
 
   /// Whether the top card has already nudged to teach swiping, this session.
   bool _peeked = false;
-
-  @override
-  void didUpdateWidget(DashboardScreen old) {
-    super.didUpdateWidget(old);
-    final filter = widget.initialFilter;
-    if (filter != null && filter != old.initialFilter) _filter = filter;
-  }
 
   FoodItemsController get _food => ref.read(foodItemsProvider.notifier);
 
@@ -107,23 +99,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     // Show where it went, even if a filter would have hidden it.
     setState(() {
       _storage = item.storage;
-      _filter = FoodFilter.all;
+      _category = null;
     });
     _showUndo('${item.name} added', () => _food.remove(item.id));
   }
 
-  Future<void> _pickFilter(Map<FoodFilter, int> counts) async {
+  Future<void> _pickFilter(Map<String, int> counts) async {
     final choice = await showFoodFilterSheet(
       context,
       order: _order,
-      filter: _filter,
+      category: _category,
       counts: counts,
+      // At once, behind the sheet.
+      onOrderChanged: (order) {
+        if (mounted) setState(() => _order = order);
+      },
     );
-    if (choice case (final order, final filter) when mounted) {
-      setState(() {
-        _order = order;
-        _filter = filter;
-      });
+    if (choice case (:final category) when mounted) {
+      setState(() => _category = category);
     }
   }
 
@@ -169,7 +162,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final query = _query.trim().toLowerCase();
     final visible = [
       for (final item in inStorage)
-        if (_filter.matches(item, today) &&
+        if ((_category == null || item.productCategory == _category) &&
             item.name.toLowerCase().contains(query))
           item,
     ]..sort(_order.compare);
@@ -191,10 +184,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       _peeked = true;
     }
 
-    final filterCounts = {
-      for (final filter in FoodFilter.values)
-        filter: inStorage.where((i) => filter.matches(i, today)).length,
-    };
+    final categoryCounts = <String, int>{};
+    for (final item in inStorage) {
+      categoryCounts.update(
+        item.productCategory,
+        (count) => count + 1,
+        ifAbsent: () => 1,
+      );
+    }
 
     return ScaffoldMessenger(
       key: _messenger,
@@ -247,10 +244,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       onChanged: (view) => setState(() => _view = view),
                     ),
                     FiltersButton(
-                      active:
-                          _filter != FoodFilter.all ||
-                          _order != defaultFoodOrder,
-                      onTap: () => _pickFilter(filterCounts),
+                      active: _category != null || _order != defaultFoodOrder,
+                      onTap: () => _pickFilter(categoryCounts),
                     ),
                   ],
                 ),

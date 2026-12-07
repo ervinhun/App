@@ -103,8 +103,8 @@ class _ProductTypePickerState extends ConsumerState<_ProductTypePicker> {
   Widget build(BuildContext context) {
     final types = ref.watch(productTypesProvider);
     final category = _category;
-    // Back, or a swipe to the right, steps out of a category before back
-    // closes the sheet.
+    // Back, the arrow by the title, or a swipe to the right, steps out of a
+    // category before back closes the sheet.
     return PopScope(
       canPop: category == null,
       onPopInvokedWithResult: (didPop, _) {
@@ -122,6 +122,22 @@ class _ProductTypePickerState extends ConsumerState<_ProductTypePicker> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SheetHeader(
+                leading: category == null
+                    ? null
+                    : IconButton(
+                        onPressed: () => _openCategory(null),
+                        tooltip: 'All categories',
+                        icon: const Icon(LucideIcons.arrowLeft, size: 24),
+                        color: AppColors.brandPrimary,
+                        // Close to the title, the arrow's edge in line with
+                        // the sheet's.
+                        style: IconButton.styleFrom(padding: EdgeInsets.zero),
+                        constraints: const BoxConstraints.tightFor(
+                          width: 36,
+                          height: 40,
+                        ),
+                        alignment: Alignment.centerLeft,
+                      ),
                 title: category == null
                     ? 'What is it?'
                     : (category.isEmpty ? 'Other' : category),

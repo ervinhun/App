@@ -37,16 +37,21 @@ class SheetHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.leading,
     this.trailing,
   });
 
   final String title;
   final String? subtitle;
+
+  /// Before the title, e.g. a back arrow.
+  final Widget? leading;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) => Row(
     children: [
+      ?leading,
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
