@@ -56,6 +56,7 @@ Map<String, Object?> _fridge(
 void main() {
   late _FakeBackend backend;
   late BackendItemsRemote remote;
+  String? selected;
 
   const milk = ProductType(
     id: 'type-milk',
@@ -74,6 +75,7 @@ void main() {
   };
 
   setUp(() {
+    selected = null;
     backend = _FakeBackend()
       ..answers.addAll({
         'GET /api/fridges': [_fridge('f', isOwner: true)],
@@ -84,7 +86,11 @@ void main() {
         'PUT /api/fridges/f/items/a/sync': item,
       });
     final dio = Dio(BaseOptions(baseUrl: ''))..httpClientAdapter = backend;
-    remote = BackendItemsRemote(dio, () async => [milk]);
+    remote = BackendItemsRemote(
+      dio,
+      () async => [milk],
+      selectedFridge: () => selected,
+    );
   });
 
   Map<String, dynamic> saved() =>
@@ -130,6 +136,41 @@ void main() {
 
     expect(saved()['name'], hasLength(200));
   });
+
+  test(
+    "with only the bundled catalogue, sends the backend's type ids",
+    () async {
+      backend.answers.addAll({
+        'GET /api/product-categories': [
+          {'id': 'c-dairy', 'name': milk.category},
+        ],
+        'GET /api/product-types': [
+          {
+            'id': 'type-milk',
+            'name': milk.name,
+            'categoryId': 'c-dairy',
+            'defaultExpiryDays': 7,
+          },
+        ],
+      });
+      final dio = Dio(BaseOptions(baseUrl: ''))..httpClientAdapter = backend;
+      remote = BackendItemsRemote(
+        dio,
+        () async => [
+          ProductType(
+            name: milk.name,
+            category: milk.category,
+            defaultExpiryDays: 7,
+          ),
+        ],
+      );
+      await remote.open();
+
+      await remote.save(food('a'), changedAt: DateTime.utc(2026, 11, 15));
+
+      expect(saved()['productTypeId'], 'type-milk');
+    },
+  );
 
   test("reads the backend's items", () async {
     backend.answers['GET /api/fridges/f/items'] = [
@@ -206,6 +247,18 @@ void main() {
         await chosen([_fridge('a', canPut: false), _fridge('b', day: 5)]),
         'b',
       );
+    });
+
+    test('is the one the user picked', () async {
+      selected = 'a';
+
+      expect(await chosen([_fridge('a'), _fridge('b', isOwner: true)]), 'a');
+    });
+
+    test('is the usual one once the user may no longer see theirs', () async {
+      selected = 'gone';
+
+      expect(await chosen([_fridge('a'), _fridge('b', isOwner: true)]), 'b');
     });
 
     test('is made if they have none', () async {

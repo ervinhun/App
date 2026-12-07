@@ -38,10 +38,15 @@ abstract interface class ItemsRemote {
 /// Not the generated client: it sends dates with a time, which the backend
 /// refuses.
 class BackendItemsRemote implements ItemsRemote {
-  BackendItemsRemote(this._dio, this._productTypes);
+  BackendItemsRemote(
+    this._dio,
+    this._productTypes, {
+    String? Function()? selectedFridge,
+  }) : _selectedFridge = selectedFridge ?? (() => null);
 
   final Dio _dio;
   final Future<List<ProductType>> Function() _productTypes;
+  final String? Function() _selectedFridge;
 
   var _fridge = '';
   var _types = <ProductType>[];
@@ -59,15 +64,24 @@ class BackendItemsRemote implements ItemsRemote {
   Future<void> open() async {
     _fridge = await _currentFridge();
     _types = await _productTypes();
+    // The bundled catalogue, before the backend's was ever fetched, has none
+    // of the backend's ids to send.
+    if (_types.any((type) => type.id == null)) {
+      _types = await ProductCatalogApi(_dio).productTypes();
+    }
     await _loadStorages();
   }
 
-  /// The user's oldest own fridge, else the oldest they may add food to, else
-  /// any they can see. Made when they have none, as there's no screen for
-  /// that yet.
+  /// The fridge the user picked, while they may still see it. Else their
+  /// oldest own, else the oldest they may add food to, else any they can see.
+  /// Made when they have none, as there's no screen for that yet.
   Future<String> _currentFridge() async {
     final response = await apiCall(_dio.get<List<dynamic>>('/api/fridges'));
     final fridges = response.data!.cast<Map<String, dynamic>>().toList();
+    final selected = _selectedFridge();
+    if (selected != null && fridges.any((f) => f['id'] == selected)) {
+      return selected;
+    }
     if (fridges.isEmpty) {
       final made = await apiCall(
         _dio.post<Map<String, dynamic>>('/api/fridges', data: {'name': 'Home'}),
@@ -204,15 +218,27 @@ class BackendItemsRemote implements ItemsRemote {
       text.length <= max ? text : text.substring(0, max);
 }
 
+/// The fridge the user picked to keep in step, or null for
+/// [BackendItemsRemote]'s choice. Nothing picks one yet.
+final selectedFridgeProvider = Provider<String?>((ref) => null);
+
 final itemsRemoteProvider = Provider<ItemsRemote?>(
-  (ref) => BackendItemsRemote(ref.watch(dioProvider), () async {
-    // Listening, as the types aren't loaded while nothing does; through the
-    // container, as this provider is only ever read.
-    final types = ref.container.listen(productTypesProvider.future, (_, _) {});
-    try {
-      return await types.read();
-    } finally {
-      types.close();
-    }
-  }),
+  (ref) => BackendItemsRemote(
+    ref.watch(dioProvider),
+    () async {
+      // Listening, as the types aren't loaded while nothing does; through the
+      // container, as this provider is only ever read.
+      final types = ref.container.listen(
+        productTypesProvider.future,
+        (_, _) {},
+      );
+      try {
+        return await types.read();
+      } finally {
+        types.close();
+      }
+    },
+    // Read at each sync, so a new pick needs no new remote.
+    selectedFridge: () => ref.read(selectedFridgeProvider),
+  ),
 );

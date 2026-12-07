@@ -22,6 +22,15 @@ class FoodItems extends Table {
   DateTimeColumn get bestBefore => dateTime()();
   DateTimeColumn get openedOn => dateTime().nullable()();
   DateTimeColumn get openedExpiresOn => dateTime().nullable()();
+  DateTimeColumn get addedOn => dateTime().nullable()();
+
+  /// The fridge the item is in. Not filled in yet: the sync keeps one fridge
+  /// in step (`selectedFridgeProvider`).
+  TextColumn get fridgeId => text().nullable()();
+
+  /// The account whose food this is, or null for a guest's: added without an
+  /// account, and kept on the phone until one takes it.
+  TextColumn get ownerId => text().nullable()();
 
   /// Whether the backend has this item, so removing it needs a request.
   BoolColumn get onServer => boolean().withDefault(const Constant(false))();
@@ -43,6 +52,28 @@ class PendingChanges extends Table {
   /// When the user made the change, which decides who wins when someone else
   /// changed the same item meanwhile.
   DateTimeColumn get changedAt => dateTime()();
+
+  /// Whose change it is, as a removed item has no row to say: only that
+  /// account's sync sends it, and never a guest's ([FoodItems.ownerId]).
+  TextColumn get ownerId => text().nullable()();
+
+  /// The fridge to send it to ([FoodItems.fridgeId]). Not filled in yet.
+  TextColumn get fridgeId => text().nullable()();
+}
+
+/// The product catalogue, by category: the one bundled with the app until the
+/// backend's has been fetched, then the backend's (see `ProductTypeStore`).
+@DataClassName('ProductTypeRow')
+class ProductTypes extends Table {
+  /// The backend's id; null in the bundled catalogue, as the backend makes its
+  /// own.
+  TextColumn get id => text().nullable()();
+  TextColumn get category => text()();
+  TextColumn get name => text()();
+  IntColumn get defaultExpiryDays => integer()();
+  IntColumn get pantryExpiryDays => integer().nullable()();
+  IntColumn get fridgeExpiryDays => integer().nullable()();
+  IntColumn get freezerExpiryDays => integer().nullable()();
 }
 
 /// Small facts about this device's data, such as whether it was seeded.
@@ -54,19 +85,28 @@ class AppMeta extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [FoodItems, PendingChanges, AppMeta])
+@DriftDatabase(tables: [FoodItems, PendingChanges, ProductTypes, AppMeta])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'fridgefriend'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: (_, from, _) async {
+    onUpgrade: (m, from, _) => transaction(() async {
+      if (from < 3) {
+        await m.addColumn(foodItems, foodItems.addedOn);
+        await m.addColumn(foodItems, foodItems.fridgeId);
+        await m.addColumn(foodItems, foodItems.ownerId);
+        await m.addColumn(pendingChanges, pendingChanges.ownerId);
+        await m.addColumn(pendingChanges, pendingChanges.fridgeId);
+      }
       if (from < 2) await _giveSampleFoodUuids();
-    },
+      if (from < 3) await _giveFoodOwners();
+      if (from < 4) await m.createTable(productTypes);
+    }),
   );
 
   /// Version 1's sample food had ids such as "milk", which the backend can't
@@ -103,6 +143,78 @@ class AppDatabase extends _$AppDatabase {
       await into(appMeta)
           .insertOnConflictUpdate(meta.copyWith(value: jsonEncode(renamed)));
     }
+  }
+
+  /// Version 2 kept each account's food out of view as JSON in [appMeta],
+  /// and told a guest's food apart by the items on the phone at sign-out.
+  /// Now each item says whose it is; see `FoodStore` for the keys left.
+  Future<void> _giveFoodOwners() async {
+    final metas = {
+      for (final meta in await select(appMeta).get()) meta.key: meta.value,
+    };
+    final owner = metas['food_owner'];
+    if (owner != null) {
+      final signedOut = metas['food_signed_out_items'];
+      final accounts = signedOut == null
+          ? null
+          : {...(jsonDecode(signedOut) as List<dynamic>).cast<String>()};
+      // Added or changed since the account signed out, and not its food.
+      final guests = {
+        if (accounts != null)
+          for (final change in await (select(
+            pendingChanges,
+          )..where((t) => t.kind.equalsValue(ChangeKind.save))).get())
+            if (!accounts.contains(change.itemId)) change.itemId,
+      };
+      await (update(foodItems)..where((t) => t.id.isNotIn(guests))).write(
+        FoodItemsCompanion(ownerId: Value(owner)),
+      );
+      await (update(pendingChanges)..where((t) => t.itemId.isNotIn(guests)))
+          .write(PendingChangesCompanion(ownerId: Value(owner)));
+      if (accounts != null) {
+        await into(appMeta).insertOnConflictUpdate(
+          AppMetaCompanion.insert(key: 'food_signed_out', value: 'true'),
+        );
+      }
+    }
+    for (final MapEntry(:key, :value) in metas.entries) {
+      final String? keptFor;
+      if (key == 'food_kept_by_guest') {
+        keptFor = null;
+      } else if (key.startsWith('food_set_aside:')) {
+        keptFor = key.substring('food_set_aside:'.length);
+      } else {
+        continue;
+      }
+      final kept = jsonDecode(value) as Map<String, dynamic>;
+      for (final row in kept['items'] as List<dynamic>) {
+        await into(foodItems).insert(
+          FoodItemRow.fromJson(row as Map<String, dynamic>)
+              .copyWith(ownerId: Value(keptFor)),
+          mode: InsertMode.insertOrIgnore,
+        );
+      }
+      // In the order given, after the food on show: each account's changes
+      // keep their order.
+      for (final json in kept['changes'] as List<dynamic>) {
+        final change = PendingChange.fromJson(json as Map<String, dynamic>);
+        await into(pendingChanges).insert(
+          PendingChangesCompanion.insert(
+            itemId: change.itemId,
+            kind: change.kind,
+            changedAt: change.changedAt,
+            ownerId: Value(keptFor),
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+      }
+    }
+    await (delete(appMeta)..where(
+          (t) =>
+              t.key.isIn(['food_signed_out_items', 'food_kept_by_guest']) |
+              t.key.like('food_set_aside:%'),
+        ))
+        .go();
   }
 
   static Map<String, dynamic> _renameKept(Map<String, dynamic> kept) {
