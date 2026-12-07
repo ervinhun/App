@@ -113,6 +113,20 @@ void main() {
     expect(await store.read(), hasLength(1));
   });
 
+  test(
+    "without a database, shows the bundled types, then the backend's",
+    () async {
+      await db.close();
+      store = ProductTypeStore(db);
+      api = FakeProductCatalogApi([milk]);
+
+      final shown = await load();
+
+      expect(shown.first, hasLength(651));
+      expect(shown.last, ['milk']);
+    },
+  );
+
   test("the bundled catalogue is the backend's seed", () async {
     final types = await bundledProductTypes();
 

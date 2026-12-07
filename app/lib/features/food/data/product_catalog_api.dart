@@ -54,7 +54,14 @@ final productTypesProvider = StreamProvider<List<ProductType>>((ref) async* {
   final store = ref.watch(productTypeStoreProvider);
   final api = ref.watch(productCatalogApiProvider);
 
-  yield await store.read();
+  try {
+    yield await store.read();
+  } catch (e) {
+    // No database here, e.g. on the web, which needs setting up for one: the
+    // bundled catalogue still works offline.
+    debugPrint('Could not read the product types on this device: $e');
+    yield ProductTypeStore.sorted(await bundledProductTypes());
+  }
 
   final List<ProductType> fresh;
   try {
@@ -65,6 +72,10 @@ final productTypesProvider = StreamProvider<List<ProductType>>((ref) async* {
   }
   // A backend not seeded yet: the copy here is better than none.
   if (fresh.isEmpty) return;
-  await store.replaceWith(fresh);
+  try {
+    await store.replaceWith(fresh);
+  } catch (e) {
+    debugPrint('Could not save the product types: $e');
+  }
   yield fresh;
 });
