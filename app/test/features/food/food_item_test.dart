@@ -76,4 +76,23 @@ void main() {
       expect(opened.addedOn, added);
     });
   });
+
+  group('FoodItem.movedTo', () {
+    final day = DateTime(2026, 11, 16);
+    final until = DateTime(2027, 9, 12);
+
+    test('opened food keeps as long as it does in the new place', () {
+      final moved = _item(bestBefore: DateTime(2026, 11, 26))
+          .opened(day)
+          .movedTo(StorageLocation.freezer, keepsUntil: until);
+      expect(moved.expiresOn, until);
+      expect(moved.isOpened, isTrue);
+    });
+
+    test('an unknown shelf life keeps the date', () {
+      final opened = _item(bestBefore: DateTime(2026, 11, 26)).opened(day);
+      final moved = opened.movedTo(StorageLocation.freezer);
+      expect(moved.expiresOn, opened.expiresOn);
+    });
+  });
 }

@@ -35,6 +35,18 @@ abstract final class AppText {
     color: color,
   );
 
+  /// A screen's heading, e.g. "No fridge space yet".
+  static final pageTitle = nunito(24, FontWeight.w800, AppColors.textPrimary);
+
+  /// A sheet's or section's heading, e.g. "Invite people to Home".
+  static final title = nunito(20, FontWeight.w800, AppColors.textPrimary);
+
+  /// Explaining text under a heading.
+  static final secondary = nunito(14, FontWeight.w600, AppColors.textSecondary);
+
+  /// A code to read out or type in: the invite code.
+  static final code = nunito(36, FontWeight.w800, AppColors.brandPrimary);
+
   /// A field's name and value, e.g. "Eat by  4 Dec" in the food details.
   static final fieldName = nunito(14, FontWeight.w800, AppColors.textSecondary);
   static final fieldValue = nunito(14, FontWeight.w600, AppColors.textPrimary);

@@ -38,14 +38,7 @@ Future<void> showFoodDetails(
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(item.icon, size: 32, color: AppColors.brandPrimary),
-              title: Text(
-                item.name,
-                style: AppText.nunito(
-                  20,
-                  FontWeight.w800,
-                  AppColors.textPrimary,
-                ),
-              ),
+              title: Text(item.name, style: AppText.title),
               subtitle: Text('${item.amount} · ${item.storage.label}'),
             ),
             for (final (label, value) in [

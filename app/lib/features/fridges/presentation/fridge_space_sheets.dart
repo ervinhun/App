@@ -58,21 +58,13 @@ class NoFridgeSpace extends ConsumerWidget {
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: AppText.nunito(
-                    24,
-                    FontWeight.w800,
-                    AppColors.textPrimary,
-                  ),
+                  style: AppText.pageTitle,
                 ),
               if (text != null)
                 Text(
                   text,
                   textAlign: TextAlign.center,
-                  style: AppText.nunito(
-                    14,
-                    FontWeight.w600,
-                    AppColors.textSecondary,
-                  ),
+                  style: AppText.secondary,
                 ),
               ...buttons,
             ],
@@ -181,30 +173,12 @@ Future<void> _showInvite(BuildContext context) {
               mainAxisSize: MainAxisSize.min,
               spacing: 12,
               children: [
-                Text(
-                  'Invite people to ${space.name}',
-                  style: AppText.nunito(
-                    20,
-                    FontWeight.w800,
-                    AppColors.textPrimary,
-                  ),
-                ),
+                Text('Invite people to ${space.name}', style: AppText.title),
                 Text(
                   'They tap "Join with an invite code" and enter:',
-                  style: AppText.nunito(
-                    14,
-                    FontWeight.w600,
-                    AppColors.textSecondary,
-                  ),
+                  style: AppText.secondary,
                 ),
-                SelectableText(
-                  space.inviteCode!,
-                  style: AppText.nunito(
-                    36,
-                    FontWeight.w800,
-                    AppColors.brandPrimary,
-                  ),
-                ),
+                SelectableText(space.inviteCode!, style: AppText.code),
                 FilledButton(
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: space.inviteCode!));
@@ -317,14 +291,7 @@ Future<FridgeSpace?> _showForm(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,
               children: [
-                Text(
-                  title,
-                  style: AppText.nunito(
-                    20,
-                    FontWeight.w800,
-                    AppColors.textPrimary,
-                  ),
-                ),
+                Text(title, style: AppText.title),
                 TextField(
                   onChanged: (value) => text = value,
                   autofocus: true,

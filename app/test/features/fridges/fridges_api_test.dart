@@ -51,4 +51,51 @@ void main() {
       'DELETE /api/fridges/f1',
     ]);
   });
+
+  test(
+    'a container of a type the app does not know shows as a fridge',
+    () async {
+      final api = FridgesApi(Dio()..httpClientAdapter = _Containers());
+
+      final space = await api.mine();
+
+      expect(space.single.containers, [
+        (StorageLocation.freezer, 'Freezer'),
+        (StorageLocation.fridge, 'Wine cooler'),
+      ]);
+    },
+  );
+}
+
+/// One fridge, "f1", with a freezer and a wine cooler.
+class _Containers implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => ResponseBody.fromString(
+    jsonEncode(switch (options.path) {
+      '/api/fridges' => [
+        {
+          'id': 'f1',
+          'name': 'Home',
+          'isOwner': true,
+          'canPut': true,
+          'createdAt': '2026-11-16T12:00:00Z',
+        },
+      ],
+      _ => [
+        {'type': 'freezer', 'name': 'Freezer'},
+        {'type': 'wine-cooler', 'name': 'Wine cooler'},
+      ],
+    }),
+    200,
+    headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    },
+  );
+
+  @override
+  void close({bool force = false}) {}
 }

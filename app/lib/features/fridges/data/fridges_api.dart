@@ -81,7 +81,8 @@ class FridgesApi {
       createdAt: DateTime.parse(fridge['createdAt'] as String),
       containers: [
         for (final c in containers.data!.cast<Map>())
-          if (types[c['type']] case final type?) (type, c['name'] as String),
+          // A type the app doesn't know yet shows as a fridge, under its name.
+          (types[c['type']] ?? StorageLocation.fridge, c['name'] as String),
       ],
     );
   }

@@ -323,16 +323,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   if (i > 0) const SizedBox(height: 18),
                   Row(
                     children: [
-                      Expanded(
-                        child: Text(
-                          title,
-                          style: AppText.nunito(
-                            20,
-                            FontWeight.w800,
-                            AppColors.textPrimary,
-                          ),
-                        ),
-                      ),
+                      Expanded(child: Text(title, style: AppText.title)),
                       if (title == 'Expired' && space.canPut)
                         TextButton(
                           onPressed: () => _removeAll(expired),

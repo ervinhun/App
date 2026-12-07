@@ -145,7 +145,8 @@ class FoodItem {
 
   bool isExpired(DateTime today) => daysLeft(today) < 0;
 
-  /// This item in [to], keeping there until [keepsUntil] if that is known.
+  /// This item in [to], keeping there until [keepsUntil] if that is known,
+  /// opened or not.
   FoodItem movedTo(StorageLocation to, {DateTime? keepsUntil}) => FoodItem(
     id: id,
     name: name,
@@ -157,7 +158,7 @@ class FoodItem {
     bestBefore: keepsUntil ?? bestBefore,
     addedOn: addedOn,
     openedOn: openedOn,
-    openedExpiresOn: openedExpiresOn,
+    openedExpiresOn: openedOn == null ? null : keepsUntil ?? openedExpiresOn,
   );
 
   // UTC, so a daylight saving change can't make a day 23 hours long.
