@@ -5,8 +5,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/domain/food_item.dart';
+import 'package:app/l10n/l10n.dart';
 
-final _shortDate = DateFormat('d MMM');
+DateFormat _shortDate(BuildContext context) =>
+    DateFormat.MMMd(context.l10n.localeName);
 
 /// A food item on the dashboard, tinted by category with an urgency-coloured
 /// edge. [compact] is the two-column grid layout.
@@ -152,8 +154,8 @@ class _Details extends StatelessWidget {
           [
             if (item.amount.isNotEmpty) item.amount,
             openedOn == null
-                ? 'Unopened'
-                : 'Opened ${_shortDate.format(openedOn)}',
+                ? context.l10n.foodUnopened
+                : context.l10n.foodOpenedOn(openedOn),
           ].join(' · '),
           style: AppText.nunito(12, FontWeight.w500, AppColors.brandPrimary),
         ),
@@ -192,7 +194,7 @@ class _ExpirySticker extends StatelessWidget {
         const SizedBox(width: 4),
         Flexible(
           child: Text(
-            '${_shortDate.format(from)} → ${_shortDate.format(to)}',
+            '${_shortDate(context).format(from)} → ${_shortDate(context).format(to)}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppText.nunito(10, FontWeight.w700, AppColors.brandPrimary),
@@ -217,17 +219,16 @@ class _ExpiryIndicator extends StatelessWidget {
       children: [
         Text(
           switch (days) {
-            < 0 => 'Expired',
-            0 => 'Today',
-            1 => '1 day',
-            _ => '$days days',
+            < 0 => context.l10n.foodExpired,
+            0 => context.l10n.foodToday,
+            _ => context.l10n.foodDaysLeft(days),
           },
           maxLines: 1,
           style: AppText.nunito(16, FontWeight.w800, color),
         ),
         const SizedBox(height: 1),
         Text(
-          _shortDate.format(item.expiresOn),
+          _shortDate(context).format(item.expiresOn),
           style: AppText.nunito(10, FontWeight.w500, AppColors.brandPrimary),
         ),
       ],

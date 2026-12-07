@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/featureflags/feature_flags.dart';
 import 'package:app/features/auth/presentation/auth_controller.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// Placeholder "You" tab until the profile screen is designed.
 class ProfileScreen extends ConsumerWidget {
@@ -13,10 +14,10 @@ class ProfileScreen extends ConsumerWidget {
     final user = ref.watch(authControllerProvider).value;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('You'),
+        title: Text(context.l10n.profileTitle),
         actions: [
           IconButton(
-            tooltip: 'Sign out',
+            tooltip: context.l10n.authSignOut,
             icon: const Icon(Icons.logout),
             onPressed: () =>
                 ref.read(authControllerProvider.notifier).signOut(),
@@ -27,11 +28,11 @@ class ProfileScreen extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Signed in as ${user?.displayName ?? ''}'),
+            Text(context.l10n.profileSignedInAs(user?.displayName ?? '')),
             // Feature flag example: shown only when FeatureHub enables it.
             if (ref.watch(featureEnabledProvider('createContainer')).value ??
                 false)
-              const Text('createContainer is on'),
+              Text(context.l10n.profileCreateContainerOn),
           ],
         ),
       ),

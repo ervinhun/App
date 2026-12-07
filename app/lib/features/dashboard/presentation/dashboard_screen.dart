@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/router/app_router.dart';
@@ -15,6 +14,7 @@ import 'package:app/features/dashboard/presentation/widgets/swipe_hint_banner.da
 import 'package:app/features/dashboard/presentation/widgets/swipeable_food_card.dart';
 import 'package:app/features/food/data/food_items_controller.dart';
 import 'package:app/features/food/domain/food_item.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// The "My food" tab: what's in the current fridge, soonest to expire first.
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -47,7 +47,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   // Until these features exist, their buttons say so instead of doing nothing.
   void _notYet(String feature) =>
-      _showSnackBar(Text('$feature is coming soon.'));
+      _showSnackBar(Text(context.l10n.dashboardComingSoon(feature)));
 
   /// The Dashboard's own messenger, so messages show above the sticky add
   /// buttons rather than over them.
@@ -68,7 +68,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   void _showUndo(String message, VoidCallback undo) => _showSnackBar(
     Text(message),
-    action: SnackBarAction(label: 'Undo', onPressed: undo),
+    action: SnackBarAction(label: context.l10n.commonUndo, onPressed: undo),
   );
 
   void _markOpened(FoodItem item, DateTime today) {
@@ -78,7 +78,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         .firstWhere((i) => i.id == item.id)
         .expiresOn;
     _showUndo(
-      '${item.name} opened · eat by ${DateFormat('d MMM').format(eatBy)}',
+      context.l10n.dashboardOpenedUndo(item.name, eatBy),
       () => _food.replace(before),
     );
   }
@@ -96,12 +96,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       _storage = item.storage;
       _filter = FoodFilter.all;
     });
-    _showUndo('${item.name} added', () => _food.remove(item.id));
+    _showUndo(
+      context.l10n.dashboardAddedUndo(item.name),
+      () => _food.remove(item.id),
+    );
   }
 
   void _remove(FoodItem item) {
     final (removed, index) = _food.remove(item.id);
-    _showUndo('${item.name} removed', () => _food.restore(removed, index));
+    _showUndo(
+      context.l10n.dashboardRemovedUndo(item.name),
+      () => _food.restore(removed, index),
+    );
   }
 
   @override
@@ -111,6 +117,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final user = ref.watch(authControllerProvider).value;
     final showSwipeHint = ref.watch(swipeHintProvider).value ?? false;
     final firstName = user?.displayName.trim().split(' ').first ?? '';
+    final l10n = context.l10n;
 
     final inStorage = [
       for (final item in items)
@@ -145,7 +152,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         backgroundColor: AppColors.canvas,
         // Always in reach, while the list scrolls behind.
         bottomNavigationBar: _AddFoodButtons(
-          onScan: () => _notYet('Scanning'),
+          onScan: () => _notYet(l10n.dashboardFeatureScanning),
           onAddManual: _addManually,
         ),
         body: AnnotatedRegion<SystemUiOverlayStyle>(
@@ -157,11 +164,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               children: [
                 DashboardHeader(
                   fridgeName: 'Home',
-                  userName: firstName.isEmpty ? 'there' : firstName,
+                  userName: firstName.isEmpty
+                      ? l10n.dashboardUserNameFallback
+                      : firstName,
                   today: today,
                   hasUnread: true,
-                  onSwitchFridge: () => _notYet('Switching fridges'),
-                  onNotifications: () => _notYet('Notifications'),
+                  onSwitchFridge: () =>
+                      _notYet(l10n.dashboardFeatureSwitchingFridges),
+                  onNotifications: () =>
+                      _notYet(l10n.dashboardFeatureNotifications),
                 ),
                 const SizedBox(height: 18),
                 FoodSearchField(
@@ -179,7 +190,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   view: _view,
                   onSelected: (filter) => setState(() => _filter = filter),
                   onViewChanged: (view) => setState(() => _view = view),
-                  onMoreFilters: () => _notYet('More filters'),
+                  onMoreFilters: () =>
+                      _notYet(l10n.dashboardFeatureMoreFilters),
                 ),
                 const SizedBox(height: 18),
                 StorageTabs(
@@ -194,7 +206,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  'First dibs',
+                  l10n.dashboardFirstDibs,
                   style: AppText.nunito(
                     20,
                     FontWeight.w800,
@@ -213,8 +225,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 24),
                     child: Text(
                       inStorage.isEmpty
-                          ? 'Nothing in here yet.'
-                          : 'No food matches.',
+                          ? l10n.dashboardEmptyStorage
+                          : l10n.dashboardNoMatches,
                       textAlign: TextAlign.center,
                       style: AppText.nunito(
                         14,
@@ -335,7 +347,7 @@ class _AddFoodButtons extends StatelessWidget {
       children: [
         Expanded(
           child: _AddButton(
-            label: 'Scan',
+            label: context.l10n.dashboardScan,
             icon: LucideIcons.scanBarcode,
             filled: true,
             onTap: onScan,
@@ -343,7 +355,7 @@ class _AddFoodButtons extends StatelessWidget {
         ),
         Expanded(
           child: _AddButton(
-            label: 'Add manual',
+            label: context.l10n.dashboardAddManual,
             icon: LucideIcons.plus,
             filled: false,
             onTap: onAddManual,
