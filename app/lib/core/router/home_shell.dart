@@ -6,16 +6,17 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/router/add_food_requests.dart';
+import 'package:app/core/router/native_tab_bar.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/presentation/guest_food_prompt.dart';
 
-/// A tab in the navigation bar.
-typedef _Tab = ({String label, IconData icon});
-
 /// The signed-in app: one tab per branch of [shell], under a floating
-/// navigation bar with an Add button beside it, drawn from the design on
-/// every platform. The tabs scroll on underneath it: the body gets the bar's
+/// navigation bar with an Add button beside it.
+///
+/// The bar looks the same everywhere. On iOS it is made of UIKit's own parts
+/// (see [NativeTabBar]), Liquid Glass from iOS 26; elsewhere Flutter draws it
+/// from the design. The tabs scroll on underneath it: the body gets the bar's
 /// height as bottom padding.
 class HomeShell extends ConsumerWidget {
   const HomeShell({super.key, required this.shell});
@@ -23,9 +24,9 @@ class HomeShell extends ConsumerWidget {
   final StatefulNavigationShell shell;
 
   // In branch order: see the StatefulShellRoute in app_router.dart.
-  static const List<_Tab> _destinations = [
-    (label: 'My food', icon: LucideIcons.refrigerator),
-    (label: 'Settings', icon: LucideIcons.settings),
+  static const destinations = [
+    NativeTab(label: 'My food', icon: LucideIcons.refrigerator),
+    NativeTab(label: 'Settings', icon: LucideIcons.settings),
   ];
 
   static const addLabel = 'Add food';
@@ -44,11 +45,19 @@ class HomeShell extends ConsumerWidget {
     backgroundColor: AppColors.canvas,
     extendBody: true,
     body: GuestFoodPrompt(child: shell),
-    bottomNavigationBar: _FloatingBar(
-      selectedIndex: shell.currentIndex,
-      onSelected: _select,
-      onAdd: () => _add(ref),
-    ),
+    bottomNavigationBar: Theme.of(context).platform == TargetPlatform.iOS
+        ? NativeTabBar(
+            tabs: destinations,
+            selectedIndex: shell.currentIndex,
+            action: const NativeTab(label: addLabel, icon: LucideIcons.plus),
+            onSelected: _select,
+            onAction: () => _add(ref),
+          )
+        : _FloatingBar(
+            selectedIndex: shell.currentIndex,
+            onSelected: _select,
+            onAdd: () => _add(ref),
+          ),
   );
 }
 
@@ -102,7 +111,7 @@ class _FloatingBar extends StatelessWidget {
                     child: Row(
                       spacing: 4,
                       children: [
-                        for (final (i, tab) in HomeShell._destinations.indexed)
+                        for (final (i, tab) in HomeShell.destinations.indexed)
                           Expanded(
                             child: _Destination(
                               tab: tab,
@@ -151,7 +160,7 @@ class _Destination extends StatelessWidget {
     required this.onTap,
   });
 
-  final _Tab tab;
+  final NativeTab tab;
   final bool active;
   final VoidCallback onTap;
 
