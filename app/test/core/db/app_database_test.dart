@@ -44,6 +44,7 @@ void main() {
     for (final column in ['owner_id', 'fridge_id']) {
       await before.customStatement('ALTER TABLE pending_changes DROP $column');
     }
+    await before.customStatement('DROP TABLE product_types');
     await before.customStatement('PRAGMA user_version = $version');
     await before.close();
     return open();

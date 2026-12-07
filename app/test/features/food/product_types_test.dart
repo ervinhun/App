@@ -1,7 +1,10 @@
 import 'package:app/core/api/api_client.dart';
+import 'package:app/core/db/app_database.dart';
 import 'package:app/features/food/data/product_catalog_api.dart';
-import 'package:app/features/food/data/product_type_cache.dart';
+import 'package:app/features/food/data/product_type_store.dart';
 import 'package:app/features/food/domain/product_type.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,17 +23,14 @@ const eggs = ProductType(
   defaultExpiryDays: 35,
 );
 
-class FakeProductTypeCache implements ProductTypeCache {
-  FakeProductTypeCache([this.types]);
-
-  List<ProductType>? types;
-
-  @override
-  Future<List<ProductType>?> read() async => types;
-
-  @override
-  Future<void> save(List<ProductType> types) async => this.types = types;
-}
+/// Milk as the app bundles it, without the backend's id.
+const bundledMilk = ProductType(
+  name: 'Milk',
+  category: 'Dairy & Eggs',
+  defaultExpiryDays: 7,
+  fridgeExpiryDays: 7,
+  freezerExpiryDays: 90,
+);
 
 class FakeProductCatalogApi implements ProductCatalogApi {
   FakeProductCatalogApi([this.types]);
@@ -44,78 +44,88 @@ class FakeProductCatalogApi implements ProductCatalogApi {
 }
 
 void main() {
-  late FakeProductTypeCache cache;
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late AppDatabase db;
+  late ProductTypeStore store;
   late FakeProductCatalogApi api;
 
-  /// Every value the provider goes through until it settles.
-  Future<List<AsyncValue<List<ProductType>>>> load() async {
+  setUp(() {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    db = AppDatabase(NativeDatabase.memory());
+    store = ProductTypeStore(db, bundled: () async => [bundledMilk]);
+  });
+
+  tearDown(() => db.close());
+
+  /// Every list the provider shows until it settles.
+  Future<List<List<String?>>> load() async {
     final c = ProviderContainer.test(
       retry: (_, _) => null,
       overrides: [
-        productTypeCacheProvider.overrideWithValue(cache),
+        productTypeStoreProvider.overrideWithValue(store),
         productCatalogApiProvider.overrideWithValue(api),
       ],
     );
-    final values = <AsyncValue<List<ProductType>>>[];
-    c.listen(productTypesProvider, (_, next) => values.add(next));
-    await Future<void>.delayed(Duration.zero);
-    return values;
+    final shown = <List<String?>>[];
+    c.listen(productTypesProvider, (_, next) {
+      if (next case AsyncData(:final value)) {
+        shown.add([for (final type in value) type.id ?? type.name]);
+      }
+    });
+    await pumpEventQueue();
+    return shown;
   }
 
-  test(
-    'first launch: loads the types from the backend and saves them',
-    () async {
-      cache = FakeProductTypeCache();
-      api = FakeProductCatalogApi([milk]);
+  test('first launch, offline: shows the bundled types', () async {
+    api = FakeProductCatalogApi();
 
-      final values = await load();
+    expect(await load(), [
+      ['Milk'],
+    ]);
+  });
 
-      expect(values.last.value, [milk]);
-      expect(cache.types, [milk]);
-    },
-  );
-
-  test('later launches: shows the saved types, then the backend\'s', () async {
-    cache = FakeProductTypeCache([milk]);
+  test("first launch, online: the backend's types replace them", () async {
     api = FakeProductCatalogApi([milk, eggs]);
 
-    final values = await load();
+    expect(await load(), [
+      ['Milk'],
+      ['milk', 'eggs'],
+    ]);
+    expect([for (final type in await store.read()) type.id], ['eggs', 'milk']);
+  });
 
-    expect(
-      [
-        for (final v in values.whereType<AsyncData<List<ProductType>>>())
-          v.value,
-      ],
-      [
-        [milk],
-        [milk, eggs],
-      ],
+  test("later launches, offline: shows the backend's types", () async {
+    await store.replaceWith([milk, eggs]);
+    api = FakeProductCatalogApi();
+
+    expect(await load(), [
+      ['eggs', 'milk'],
+    ]);
+  });
+
+  test('a backend without types leaves the ones here', () async {
+    api = FakeProductCatalogApi([]);
+
+    expect(await load(), [
+      ['Milk'],
+    ]);
+    expect(await store.read(), hasLength(1));
+  });
+
+  test("the bundled catalogue is the backend's seed", () async {
+    final types = await bundledProductTypes();
+
+    expect(types, hasLength(651));
+    expect({for (final type in types) type.category}, hasLength(16));
+    expect(types.map((type) => type.id), everyElement(isNull));
+    // Without a fridge time, it keeps its pantry time by default.
+    final bagel = types.singleWhere(
+      (type) => type.name == 'Bagel (fresh baked)',
     );
-    expect(cache.types, [milk, eggs]);
-  });
-
-  test('backend unreachable: keeps showing the saved types', () async {
-    cache = FakeProductTypeCache([milk]);
-    api = FakeProductCatalogApi();
-
-    final values = await load();
-
-    expect(values.last, isA<AsyncData<List<ProductType>>>());
-    expect(values.last.value, [milk]);
-    expect(cache.types, [milk]);
-  });
-
-  test('backend unreachable and nothing saved: fails', () async {
-    cache = FakeProductTypeCache();
-    api = FakeProductCatalogApi();
-
-    final values = await load();
-
-    expect(values.last, isA<AsyncError<List<ProductType>>>());
-  });
-
-  test('a type survives being saved and read back', () {
-    expect(ProductType.fromJson(milk.toJson()).toJson(), milk.toJson());
-    expect(ProductType.fromJson(eggs.toJson()).toJson(), eggs.toJson());
+    expect(
+      (bagel.category, bagel.defaultExpiryDays, bagel.fridgeExpiryDays),
+      ('Bakery', 2, null),
+    );
   });
 }

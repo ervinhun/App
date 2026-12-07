@@ -61,6 +61,21 @@ class PendingChanges extends Table {
   TextColumn get fridgeId => text().nullable()();
 }
 
+/// The product catalogue, by category: the one bundled with the app until the
+/// backend's has been fetched, then the backend's (see `ProductTypeStore`).
+@DataClassName('ProductTypeRow')
+class ProductTypes extends Table {
+  /// The backend's id; null in the bundled catalogue, as the backend makes its
+  /// own.
+  TextColumn get id => text().nullable()();
+  TextColumn get category => text()();
+  TextColumn get name => text()();
+  IntColumn get defaultExpiryDays => integer()();
+  IntColumn get pantryExpiryDays => integer().nullable()();
+  IntColumn get fridgeExpiryDays => integer().nullable()();
+  IntColumn get freezerExpiryDays => integer().nullable()();
+}
+
 /// Small facts about this device's data, such as whether it was seeded.
 class AppMeta extends Table {
   TextColumn get key => text()();
@@ -70,13 +85,13 @@ class AppMeta extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [FoodItems, PendingChanges, AppMeta])
+@DriftDatabase(tables: [FoodItems, PendingChanges, ProductTypes, AppMeta])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'fridgefriend'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -90,6 +105,7 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 2) await _giveSampleFoodUuids();
       if (from < 3) await _giveFoodOwners();
+      if (from < 4) await m.createTable(productTypes);
     }),
   );
 

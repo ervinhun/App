@@ -64,6 +64,11 @@ class BackendItemsRemote implements ItemsRemote {
   Future<void> open() async {
     _fridge = await _currentFridge();
     _types = await _productTypes();
+    // The bundled catalogue, before the backend's was ever fetched, has none
+    // of the backend's ids to send.
+    if (_types.any((type) => type.id == null)) {
+      _types = await ProductCatalogApi(_dio).productTypes();
+    }
     await _loadStorages();
   }
 

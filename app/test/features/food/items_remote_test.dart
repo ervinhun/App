@@ -137,6 +137,41 @@ void main() {
     expect(saved()['name'], hasLength(200));
   });
 
+  test(
+    "with only the bundled catalogue, sends the backend's type ids",
+    () async {
+      backend.answers.addAll({
+        'GET /api/product-categories': [
+          {'id': 'c-dairy', 'name': milk.category},
+        ],
+        'GET /api/product-types': [
+          {
+            'id': 'type-milk',
+            'name': milk.name,
+            'categoryId': 'c-dairy',
+            'defaultExpiryDays': 7,
+          },
+        ],
+      });
+      final dio = Dio(BaseOptions(baseUrl: ''))..httpClientAdapter = backend;
+      remote = BackendItemsRemote(
+        dio,
+        () async => [
+          ProductType(
+            name: milk.name,
+            category: milk.category,
+            defaultExpiryDays: 7,
+          ),
+        ],
+      );
+      await remote.open();
+
+      await remote.save(food('a'), changedAt: DateTime.utc(2026, 11, 15));
+
+      expect(saved()['productTypeId'], 'type-milk');
+    },
+  );
+
   test("reads the backend's items", () async {
     backend.answers['GET /api/fridges/f/items'] = [
       item,

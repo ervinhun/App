@@ -1259,6 +1259,498 @@ class PendingChangesCompanion extends UpdateCompanion<PendingChange> {
   }
 }
 
+class $ProductTypesTable extends ProductTypes
+    with TableInfo<$ProductTypesTable, ProductTypeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProductTypesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _defaultExpiryDaysMeta = const VerificationMeta(
+    'defaultExpiryDays',
+  );
+  @override
+  late final GeneratedColumn<int> defaultExpiryDays = GeneratedColumn<int>(
+    'default_expiry_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pantryExpiryDaysMeta = const VerificationMeta(
+    'pantryExpiryDays',
+  );
+  @override
+  late final GeneratedColumn<int> pantryExpiryDays = GeneratedColumn<int>(
+    'pantry_expiry_days',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fridgeExpiryDaysMeta = const VerificationMeta(
+    'fridgeExpiryDays',
+  );
+  @override
+  late final GeneratedColumn<int> fridgeExpiryDays = GeneratedColumn<int>(
+    'fridge_expiry_days',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _freezerExpiryDaysMeta = const VerificationMeta(
+    'freezerExpiryDays',
+  );
+  @override
+  late final GeneratedColumn<int> freezerExpiryDays = GeneratedColumn<int>(
+    'freezer_expiry_days',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    category,
+    name,
+    defaultExpiryDays,
+    pantryExpiryDays,
+    fridgeExpiryDays,
+    freezerExpiryDays,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'product_types';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProductTypeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('default_expiry_days')) {
+      context.handle(
+        _defaultExpiryDaysMeta,
+        defaultExpiryDays.isAcceptableOrUnknown(
+          data['default_expiry_days']!,
+          _defaultExpiryDaysMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_defaultExpiryDaysMeta);
+    }
+    if (data.containsKey('pantry_expiry_days')) {
+      context.handle(
+        _pantryExpiryDaysMeta,
+        pantryExpiryDays.isAcceptableOrUnknown(
+          data['pantry_expiry_days']!,
+          _pantryExpiryDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fridge_expiry_days')) {
+      context.handle(
+        _fridgeExpiryDaysMeta,
+        fridgeExpiryDays.isAcceptableOrUnknown(
+          data['fridge_expiry_days']!,
+          _fridgeExpiryDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('freezer_expiry_days')) {
+      context.handle(
+        _freezerExpiryDaysMeta,
+        freezerExpiryDays.isAcceptableOrUnknown(
+          data['freezer_expiry_days']!,
+          _freezerExpiryDaysMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => const {};
+  @override
+  ProductTypeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProductTypeRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      ),
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      defaultExpiryDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}default_expiry_days'],
+      )!,
+      pantryExpiryDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pantry_expiry_days'],
+      ),
+      fridgeExpiryDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fridge_expiry_days'],
+      ),
+      freezerExpiryDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}freezer_expiry_days'],
+      ),
+    );
+  }
+
+  @override
+  $ProductTypesTable createAlias(String alias) {
+    return $ProductTypesTable(attachedDatabase, alias);
+  }
+}
+
+class ProductTypeRow extends DataClass implements Insertable<ProductTypeRow> {
+  /// The backend's id; null in the bundled catalogue, as the backend makes its
+  /// own.
+  final String? id;
+  final String category;
+  final String name;
+  final int defaultExpiryDays;
+  final int? pantryExpiryDays;
+  final int? fridgeExpiryDays;
+  final int? freezerExpiryDays;
+  const ProductTypeRow({
+    this.id,
+    required this.category,
+    required this.name,
+    required this.defaultExpiryDays,
+    this.pantryExpiryDays,
+    this.fridgeExpiryDays,
+    this.freezerExpiryDays,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (!nullToAbsent || id != null) {
+      map['id'] = Variable<String>(id);
+    }
+    map['category'] = Variable<String>(category);
+    map['name'] = Variable<String>(name);
+    map['default_expiry_days'] = Variable<int>(defaultExpiryDays);
+    if (!nullToAbsent || pantryExpiryDays != null) {
+      map['pantry_expiry_days'] = Variable<int>(pantryExpiryDays);
+    }
+    if (!nullToAbsent || fridgeExpiryDays != null) {
+      map['fridge_expiry_days'] = Variable<int>(fridgeExpiryDays);
+    }
+    if (!nullToAbsent || freezerExpiryDays != null) {
+      map['freezer_expiry_days'] = Variable<int>(freezerExpiryDays);
+    }
+    return map;
+  }
+
+  ProductTypesCompanion toCompanion(bool nullToAbsent) {
+    return ProductTypesCompanion(
+      id: id == null && nullToAbsent ? const Value.absent() : Value(id),
+      category: Value(category),
+      name: Value(name),
+      defaultExpiryDays: Value(defaultExpiryDays),
+      pantryExpiryDays: pantryExpiryDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pantryExpiryDays),
+      fridgeExpiryDays: fridgeExpiryDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fridgeExpiryDays),
+      freezerExpiryDays: freezerExpiryDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(freezerExpiryDays),
+    );
+  }
+
+  factory ProductTypeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProductTypeRow(
+      id: serializer.fromJson<String?>(json['id']),
+      category: serializer.fromJson<String>(json['category']),
+      name: serializer.fromJson<String>(json['name']),
+      defaultExpiryDays: serializer.fromJson<int>(json['defaultExpiryDays']),
+      pantryExpiryDays: serializer.fromJson<int?>(json['pantryExpiryDays']),
+      fridgeExpiryDays: serializer.fromJson<int?>(json['fridgeExpiryDays']),
+      freezerExpiryDays: serializer.fromJson<int?>(json['freezerExpiryDays']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String?>(id),
+      'category': serializer.toJson<String>(category),
+      'name': serializer.toJson<String>(name),
+      'defaultExpiryDays': serializer.toJson<int>(defaultExpiryDays),
+      'pantryExpiryDays': serializer.toJson<int?>(pantryExpiryDays),
+      'fridgeExpiryDays': serializer.toJson<int?>(fridgeExpiryDays),
+      'freezerExpiryDays': serializer.toJson<int?>(freezerExpiryDays),
+    };
+  }
+
+  ProductTypeRow copyWith({
+    Value<String?> id = const Value.absent(),
+    String? category,
+    String? name,
+    int? defaultExpiryDays,
+    Value<int?> pantryExpiryDays = const Value.absent(),
+    Value<int?> fridgeExpiryDays = const Value.absent(),
+    Value<int?> freezerExpiryDays = const Value.absent(),
+  }) => ProductTypeRow(
+    id: id.present ? id.value : this.id,
+    category: category ?? this.category,
+    name: name ?? this.name,
+    defaultExpiryDays: defaultExpiryDays ?? this.defaultExpiryDays,
+    pantryExpiryDays: pantryExpiryDays.present
+        ? pantryExpiryDays.value
+        : this.pantryExpiryDays,
+    fridgeExpiryDays: fridgeExpiryDays.present
+        ? fridgeExpiryDays.value
+        : this.fridgeExpiryDays,
+    freezerExpiryDays: freezerExpiryDays.present
+        ? freezerExpiryDays.value
+        : this.freezerExpiryDays,
+  );
+  ProductTypeRow copyWithCompanion(ProductTypesCompanion data) {
+    return ProductTypeRow(
+      id: data.id.present ? data.id.value : this.id,
+      category: data.category.present ? data.category.value : this.category,
+      name: data.name.present ? data.name.value : this.name,
+      defaultExpiryDays: data.defaultExpiryDays.present
+          ? data.defaultExpiryDays.value
+          : this.defaultExpiryDays,
+      pantryExpiryDays: data.pantryExpiryDays.present
+          ? data.pantryExpiryDays.value
+          : this.pantryExpiryDays,
+      fridgeExpiryDays: data.fridgeExpiryDays.present
+          ? data.fridgeExpiryDays.value
+          : this.fridgeExpiryDays,
+      freezerExpiryDays: data.freezerExpiryDays.present
+          ? data.freezerExpiryDays.value
+          : this.freezerExpiryDays,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductTypeRow(')
+          ..write('id: $id, ')
+          ..write('category: $category, ')
+          ..write('name: $name, ')
+          ..write('defaultExpiryDays: $defaultExpiryDays, ')
+          ..write('pantryExpiryDays: $pantryExpiryDays, ')
+          ..write('fridgeExpiryDays: $fridgeExpiryDays, ')
+          ..write('freezerExpiryDays: $freezerExpiryDays')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    category,
+    name,
+    defaultExpiryDays,
+    pantryExpiryDays,
+    fridgeExpiryDays,
+    freezerExpiryDays,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProductTypeRow &&
+          other.id == this.id &&
+          other.category == this.category &&
+          other.name == this.name &&
+          other.defaultExpiryDays == this.defaultExpiryDays &&
+          other.pantryExpiryDays == this.pantryExpiryDays &&
+          other.fridgeExpiryDays == this.fridgeExpiryDays &&
+          other.freezerExpiryDays == this.freezerExpiryDays);
+}
+
+class ProductTypesCompanion extends UpdateCompanion<ProductTypeRow> {
+  final Value<String?> id;
+  final Value<String> category;
+  final Value<String> name;
+  final Value<int> defaultExpiryDays;
+  final Value<int?> pantryExpiryDays;
+  final Value<int?> fridgeExpiryDays;
+  final Value<int?> freezerExpiryDays;
+  final Value<int> rowid;
+  const ProductTypesCompanion({
+    this.id = const Value.absent(),
+    this.category = const Value.absent(),
+    this.name = const Value.absent(),
+    this.defaultExpiryDays = const Value.absent(),
+    this.pantryExpiryDays = const Value.absent(),
+    this.fridgeExpiryDays = const Value.absent(),
+    this.freezerExpiryDays = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProductTypesCompanion.insert({
+    this.id = const Value.absent(),
+    required String category,
+    required String name,
+    required int defaultExpiryDays,
+    this.pantryExpiryDays = const Value.absent(),
+    this.fridgeExpiryDays = const Value.absent(),
+    this.freezerExpiryDays = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : category = Value(category),
+       name = Value(name),
+       defaultExpiryDays = Value(defaultExpiryDays);
+  static Insertable<ProductTypeRow> custom({
+    Expression<String>? id,
+    Expression<String>? category,
+    Expression<String>? name,
+    Expression<int>? defaultExpiryDays,
+    Expression<int>? pantryExpiryDays,
+    Expression<int>? fridgeExpiryDays,
+    Expression<int>? freezerExpiryDays,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (category != null) 'category': category,
+      if (name != null) 'name': name,
+      if (defaultExpiryDays != null) 'default_expiry_days': defaultExpiryDays,
+      if (pantryExpiryDays != null) 'pantry_expiry_days': pantryExpiryDays,
+      if (fridgeExpiryDays != null) 'fridge_expiry_days': fridgeExpiryDays,
+      if (freezerExpiryDays != null) 'freezer_expiry_days': freezerExpiryDays,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProductTypesCompanion copyWith({
+    Value<String?>? id,
+    Value<String>? category,
+    Value<String>? name,
+    Value<int>? defaultExpiryDays,
+    Value<int?>? pantryExpiryDays,
+    Value<int?>? fridgeExpiryDays,
+    Value<int?>? freezerExpiryDays,
+    Value<int>? rowid,
+  }) {
+    return ProductTypesCompanion(
+      id: id ?? this.id,
+      category: category ?? this.category,
+      name: name ?? this.name,
+      defaultExpiryDays: defaultExpiryDays ?? this.defaultExpiryDays,
+      pantryExpiryDays: pantryExpiryDays ?? this.pantryExpiryDays,
+      fridgeExpiryDays: fridgeExpiryDays ?? this.fridgeExpiryDays,
+      freezerExpiryDays: freezerExpiryDays ?? this.freezerExpiryDays,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (defaultExpiryDays.present) {
+      map['default_expiry_days'] = Variable<int>(defaultExpiryDays.value);
+    }
+    if (pantryExpiryDays.present) {
+      map['pantry_expiry_days'] = Variable<int>(pantryExpiryDays.value);
+    }
+    if (fridgeExpiryDays.present) {
+      map['fridge_expiry_days'] = Variable<int>(fridgeExpiryDays.value);
+    }
+    if (freezerExpiryDays.present) {
+      map['freezer_expiry_days'] = Variable<int>(freezerExpiryDays.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductTypesCompanion(')
+          ..write('id: $id, ')
+          ..write('category: $category, ')
+          ..write('name: $name, ')
+          ..write('defaultExpiryDays: $defaultExpiryDays, ')
+          ..write('pantryExpiryDays: $pantryExpiryDays, ')
+          ..write('fridgeExpiryDays: $fridgeExpiryDays, ')
+          ..write('freezerExpiryDays: $freezerExpiryDays, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AppMetaTable extends AppMeta with TableInfo<$AppMetaTable, AppMetaData> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -1471,6 +1963,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $FoodItemsTable foodItems = $FoodItemsTable(this);
   late final $PendingChangesTable pendingChanges = $PendingChangesTable(this);
+  late final $ProductTypesTable productTypes = $ProductTypesTable(this);
   late final $AppMetaTable appMeta = $AppMetaTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -1479,6 +1972,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     foodItems,
     pendingChanges,
+    productTypes,
     appMeta,
   ];
 }
@@ -2096,6 +2590,261 @@ typedef $$PendingChangesTableProcessedTableManager =
       PendingChange,
       PrefetchHooks Function()
     >;
+typedef $$ProductTypesTableCreateCompanionBuilder =
+    ProductTypesCompanion Function({
+      Value<String?> id,
+      required String category,
+      required String name,
+      required int defaultExpiryDays,
+      Value<int?> pantryExpiryDays,
+      Value<int?> fridgeExpiryDays,
+      Value<int?> freezerExpiryDays,
+      Value<int> rowid,
+    });
+typedef $$ProductTypesTableUpdateCompanionBuilder =
+    ProductTypesCompanion Function({
+      Value<String?> id,
+      Value<String> category,
+      Value<String> name,
+      Value<int> defaultExpiryDays,
+      Value<int?> pantryExpiryDays,
+      Value<int?> fridgeExpiryDays,
+      Value<int?> freezerExpiryDays,
+      Value<int> rowid,
+    });
+
+class $$ProductTypesTableFilterComposer
+    extends Composer<_$AppDatabase, $ProductTypesTable> {
+  $$ProductTypesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get defaultExpiryDays => $composableBuilder(
+    column: $table.defaultExpiryDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pantryExpiryDays => $composableBuilder(
+    column: $table.pantryExpiryDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fridgeExpiryDays => $composableBuilder(
+    column: $table.fridgeExpiryDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get freezerExpiryDays => $composableBuilder(
+    column: $table.freezerExpiryDays,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ProductTypesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProductTypesTable> {
+  $$ProductTypesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get defaultExpiryDays => $composableBuilder(
+    column: $table.defaultExpiryDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pantryExpiryDays => $composableBuilder(
+    column: $table.pantryExpiryDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fridgeExpiryDays => $composableBuilder(
+    column: $table.fridgeExpiryDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get freezerExpiryDays => $composableBuilder(
+    column: $table.freezerExpiryDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProductTypesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProductTypesTable> {
+  $$ProductTypesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get defaultExpiryDays => $composableBuilder(
+    column: $table.defaultExpiryDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pantryExpiryDays => $composableBuilder(
+    column: $table.pantryExpiryDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get fridgeExpiryDays => $composableBuilder(
+    column: $table.fridgeExpiryDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get freezerExpiryDays => $composableBuilder(
+    column: $table.freezerExpiryDays,
+    builder: (column) => column,
+  );
+}
+
+class $$ProductTypesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProductTypesTable,
+          ProductTypeRow,
+          $$ProductTypesTableFilterComposer,
+          $$ProductTypesTableOrderingComposer,
+          $$ProductTypesTableAnnotationComposer,
+          $$ProductTypesTableCreateCompanionBuilder,
+          $$ProductTypesTableUpdateCompanionBuilder,
+          (
+            ProductTypeRow,
+            BaseReferences<_$AppDatabase, $ProductTypesTable, ProductTypeRow>,
+          ),
+          ProductTypeRow,
+          PrefetchHooks Function()
+        > {
+  $$ProductTypesTableTableManager(_$AppDatabase db, $ProductTypesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProductTypesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProductTypesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProductTypesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String?> id = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> defaultExpiryDays = const Value.absent(),
+                Value<int?> pantryExpiryDays = const Value.absent(),
+                Value<int?> fridgeExpiryDays = const Value.absent(),
+                Value<int?> freezerExpiryDays = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductTypesCompanion(
+                id: id,
+                category: category,
+                name: name,
+                defaultExpiryDays: defaultExpiryDays,
+                pantryExpiryDays: pantryExpiryDays,
+                fridgeExpiryDays: fridgeExpiryDays,
+                freezerExpiryDays: freezerExpiryDays,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String?> id = const Value.absent(),
+                required String category,
+                required String name,
+                required int defaultExpiryDays,
+                Value<int?> pantryExpiryDays = const Value.absent(),
+                Value<int?> fridgeExpiryDays = const Value.absent(),
+                Value<int?> freezerExpiryDays = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductTypesCompanion.insert(
+                id: id,
+                category: category,
+                name: name,
+                defaultExpiryDays: defaultExpiryDays,
+                pantryExpiryDays: pantryExpiryDays,
+                fridgeExpiryDays: fridgeExpiryDays,
+                freezerExpiryDays: freezerExpiryDays,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProductTypesTable, ProductTypeRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ProductTypesTable,
+                    ProductTypeRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProductTypesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProductTypesTable,
+      ProductTypeRow,
+      $$ProductTypesTableFilterComposer,
+      $$ProductTypesTableOrderingComposer,
+      $$ProductTypesTableAnnotationComposer,
+      $$ProductTypesTableCreateCompanionBuilder,
+      $$ProductTypesTableUpdateCompanionBuilder,
+      (
+        ProductTypeRow,
+        BaseReferences<_$AppDatabase, $ProductTypesTable, ProductTypeRow>,
+      ),
+      ProductTypeRow,
+      PrefetchHooks Function()
+    >;
 typedef $$AppMetaTableCreateCompanionBuilder = AppMetaCompanion Function({
   required String key,
   required String value,
@@ -2241,6 +2990,8 @@ class $AppDatabaseManager {
       $$FoodItemsTableTableManager(_db, _db.foodItems);
   $$PendingChangesTableTableManager get pendingChanges =>
       $$PendingChangesTableTableManager(_db, _db.pendingChanges);
+  $$ProductTypesTableTableManager get productTypes =>
+      $$ProductTypesTableTableManager(_db, _db.productTypes);
   $$AppMetaTableTableManager get appMeta =>
       $$AppMetaTableTableManager(_db, _db.appMeta);
 }

@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/api/api_client.dart';
-import 'package:app/features/food/data/product_type_cache.dart';
+import 'package:app/features/food/data/product_type_store.dart';
 import 'package:app/features/food/domain/product_type.dart';
 
 /// The backend's product catalogue: `/api/product-categories` and
@@ -25,7 +25,7 @@ class ProductCatalogApi {
         for (final c in categories.data!.cast<Map<String, dynamic>>())
           c['id'] as String: c['name'] as String,
       };
-      return [
+      return ProductTypeStore.sorted([
         for (final t in types.data!.cast<Map<String, dynamic>>())
           ProductType(
             id: t['id'] as String,
@@ -36,11 +36,7 @@ class ProductCatalogApi {
             fridgeExpiryDays: t['fridgeExpiryDays'] as int?,
             freezerExpiryDays: t['freezerExpiryDays'] as int?,
           ),
-      ]..sort(
-        (a, b) => a.category != b.category
-            ? a.category.compareTo(b.category)
-            : a.name.compareTo(b.name),
-      );
+      ]);
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }
@@ -51,25 +47,24 @@ final productCatalogApiProvider = Provider<ProductCatalogApi>(
   (ref) => ProductCatalogApi(ref.watch(dioProvider)),
 );
 
-/// The catalogue: the copy saved on this device first, then the backend's,
-/// which is saved for next time. Loaded on every launch, see `main.dart`.
-///
-/// Only fails when nothing is saved yet and the backend can't be reached.
+/// The catalogue: the copy on this device first, which is the one bundled
+/// with the app until the backend's was fetched, then the backend's, which
+/// replaces it. Loaded on every launch, see `main.dart`.
 final productTypesProvider = StreamProvider<List<ProductType>>((ref) async* {
-  final cache = ref.watch(productTypeCacheProvider);
+  final store = ref.watch(productTypeStoreProvider);
   final api = ref.watch(productCatalogApiProvider);
 
-  final saved = await cache.read();
-  if (saved != null) yield saved;
+  yield await store.read();
 
   final List<ProductType> fresh;
   try {
     fresh = await api.productTypes();
   } catch (e) {
-    if (saved == null) rethrow;
     debugPrint('Could not refresh the product types: $e');
     return;
   }
-  await cache.save(fresh);
+  // A backend not seeded yet: the copy here is better than none.
+  if (fresh.isEmpty) return;
+  await store.replaceWith(fresh);
   yield fresh;
 });

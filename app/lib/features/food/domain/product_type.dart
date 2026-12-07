@@ -3,10 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:app/features/food/domain/food_icons.dart';
 import 'package:app/features/food/domain/food_item.dart';
 
-/// A kind of food from the backend's catalogue, e.g. "Milk" in "Dairy & Eggs".
+/// A kind of food from the catalogue, e.g. "Milk" in "Dairy & Eggs".
 class ProductType {
   const ProductType({
-    required this.id,
+    this.id,
     required this.name,
     required this.category,
     required this.defaultExpiryDays,
@@ -15,7 +15,8 @@ class ProductType {
     this.freezerExpiryDays,
   });
 
-  final String id;
+  /// The backend's id; null in the catalogue bundled with the app.
+  final String? id;
   final String name;
 
   /// The category's name, or empty for a type without one.
@@ -29,26 +30,6 @@ class ProductType {
   final int? pantryExpiryDays;
   final int? fridgeExpiryDays;
   final int? freezerExpiryDays;
-
-  factory ProductType.fromJson(Map<String, dynamic> json) => ProductType(
-    id: json['id'] as String,
-    name: json['name'] as String,
-    category: json['category'] as String,
-    defaultExpiryDays: json['defaultExpiryDays'] as int,
-    pantryExpiryDays: json['pantryExpiryDays'] as int?,
-    fridgeExpiryDays: json['fridgeExpiryDays'] as int?,
-    freezerExpiryDays: json['freezerExpiryDays'] as int?,
-  );
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'category': category,
-    'defaultExpiryDays': defaultExpiryDays,
-    'pantryExpiryDays': pantryExpiryDays,
-    'fridgeExpiryDays': fridgeExpiryDays,
-    'freezerExpiryDays': freezerExpiryDays,
-  };
 
   /// How long it keeps in [storage], unopened; null when it isn't kept there.
   /// A type without per-storage times, e.g. one a user made, keeps its default
