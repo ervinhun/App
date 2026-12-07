@@ -110,6 +110,39 @@ class $FoodItemsTable extends FoodItems
         type: DriftSqlType.dateTime,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _addedOnMeta = const VerificationMeta(
+    'addedOn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> addedOn = GeneratedColumn<DateTime>(
+    'added_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fridgeIdMeta = const VerificationMeta(
+    'fridgeId',
+  );
+  @override
+  late final GeneratedColumn<String> fridgeId = GeneratedColumn<String>(
+    'fridge_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _onServerMeta = const VerificationMeta(
     'onServer',
   );
@@ -137,6 +170,9 @@ class $FoodItemsTable extends FoodItems
     bestBefore,
     openedOn,
     openedExpiresOn,
+    addedOn,
+    fridgeId,
+    ownerId,
     onServer,
   ];
   @override
@@ -217,6 +253,24 @@ class $FoodItemsTable extends FoodItems
         ),
       );
     }
+    if (data.containsKey('added_on')) {
+      context.handle(
+        _addedOnMeta,
+        addedOn.isAcceptableOrUnknown(data['added_on']!, _addedOnMeta),
+      );
+    }
+    if (data.containsKey('fridge_id')) {
+      context.handle(
+        _fridgeIdMeta,
+        fridgeId.isAcceptableOrUnknown(data['fridge_id']!, _fridgeIdMeta),
+      );
+    }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    }
     if (data.containsKey('on_server')) {
       context.handle(
         _onServerMeta,
@@ -276,6 +330,18 @@ class $FoodItemsTable extends FoodItems
         DriftSqlType.dateTime,
         data['${effectivePrefix}opened_expires_on'],
       ),
+      addedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added_on'],
+      ),
+      fridgeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fridge_id'],
+      ),
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      ),
       onServer: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}on_server'],
@@ -305,6 +371,15 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
   final DateTime bestBefore;
   final DateTime? openedOn;
   final DateTime? openedExpiresOn;
+  final DateTime? addedOn;
+
+  /// The fridge the item is in. Not filled in yet: the sync keeps one fridge
+  /// in step (`selectedFridgeProvider`).
+  final String? fridgeId;
+
+  /// The account whose food this is, or null for a guest's: added without an
+  /// account, and kept on the phone until one takes it.
+  final String? ownerId;
 
   /// Whether the backend has this item, so removing it needs a request.
   final bool onServer;
@@ -319,6 +394,9 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
     required this.bestBefore,
     this.openedOn,
     this.openedExpiresOn,
+    this.addedOn,
+    this.fridgeId,
+    this.ownerId,
     required this.onServer,
   });
   @override
@@ -346,6 +424,15 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
     if (!nullToAbsent || openedExpiresOn != null) {
       map['opened_expires_on'] = Variable<DateTime>(openedExpiresOn);
     }
+    if (!nullToAbsent || addedOn != null) {
+      map['added_on'] = Variable<DateTime>(addedOn);
+    }
+    if (!nullToAbsent || fridgeId != null) {
+      map['fridge_id'] = Variable<String>(fridgeId);
+    }
+    if (!nullToAbsent || ownerId != null) {
+      map['owner_id'] = Variable<String>(ownerId);
+    }
     map['on_server'] = Variable<bool>(onServer);
     return map;
   }
@@ -366,6 +453,15 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
       openedExpiresOn: openedExpiresOn == null && nullToAbsent
           ? const Value.absent()
           : Value(openedExpiresOn),
+      addedOn: addedOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(addedOn),
+      fridgeId: fridgeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fridgeId),
+      ownerId: ownerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ownerId),
       onServer: Value(onServer),
     );
   }
@@ -390,6 +486,9 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
       bestBefore: serializer.fromJson<DateTime>(json['bestBefore']),
       openedOn: serializer.fromJson<DateTime?>(json['openedOn']),
       openedExpiresOn: serializer.fromJson<DateTime?>(json['openedExpiresOn']),
+      addedOn: serializer.fromJson<DateTime?>(json['addedOn']),
+      fridgeId: serializer.fromJson<String?>(json['fridgeId']),
+      ownerId: serializer.fromJson<String?>(json['ownerId']),
       onServer: serializer.fromJson<bool>(json['onServer']),
     );
   }
@@ -411,6 +510,9 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
       'bestBefore': serializer.toJson<DateTime>(bestBefore),
       'openedOn': serializer.toJson<DateTime?>(openedOn),
       'openedExpiresOn': serializer.toJson<DateTime?>(openedExpiresOn),
+      'addedOn': serializer.toJson<DateTime?>(addedOn),
+      'fridgeId': serializer.toJson<String?>(fridgeId),
+      'ownerId': serializer.toJson<String?>(ownerId),
       'onServer': serializer.toJson<bool>(onServer),
     };
   }
@@ -426,6 +528,9 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
     DateTime? bestBefore,
     Value<DateTime?> openedOn = const Value.absent(),
     Value<DateTime?> openedExpiresOn = const Value.absent(),
+    Value<DateTime?> addedOn = const Value.absent(),
+    Value<String?> fridgeId = const Value.absent(),
+    Value<String?> ownerId = const Value.absent(),
     bool? onServer,
   }) => FoodItemRow(
     id: id ?? this.id,
@@ -440,6 +545,9 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
     openedExpiresOn: openedExpiresOn.present
         ? openedExpiresOn.value
         : this.openedExpiresOn,
+    addedOn: addedOn.present ? addedOn.value : this.addedOn,
+    fridgeId: fridgeId.present ? fridgeId.value : this.fridgeId,
+    ownerId: ownerId.present ? ownerId.value : this.ownerId,
     onServer: onServer ?? this.onServer,
   );
   FoodItemRow copyWithCompanion(FoodItemsCompanion data) {
@@ -462,6 +570,9 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
       openedExpiresOn: data.openedExpiresOn.present
           ? data.openedExpiresOn.value
           : this.openedExpiresOn,
+      addedOn: data.addedOn.present ? data.addedOn.value : this.addedOn,
+      fridgeId: data.fridgeId.present ? data.fridgeId.value : this.fridgeId,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
       onServer: data.onServer.present ? data.onServer.value : this.onServer,
     );
   }
@@ -479,6 +590,9 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
           ..write('bestBefore: $bestBefore, ')
           ..write('openedOn: $openedOn, ')
           ..write('openedExpiresOn: $openedExpiresOn, ')
+          ..write('addedOn: $addedOn, ')
+          ..write('fridgeId: $fridgeId, ')
+          ..write('ownerId: $ownerId, ')
           ..write('onServer: $onServer')
           ..write(')'))
         .toString();
@@ -496,6 +610,9 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
     bestBefore,
     openedOn,
     openedExpiresOn,
+    addedOn,
+    fridgeId,
+    ownerId,
     onServer,
   );
   @override
@@ -512,6 +629,9 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
           other.bestBefore == this.bestBefore &&
           other.openedOn == this.openedOn &&
           other.openedExpiresOn == this.openedExpiresOn &&
+          other.addedOn == this.addedOn &&
+          other.fridgeId == this.fridgeId &&
+          other.ownerId == this.ownerId &&
           other.onServer == this.onServer);
 }
 
@@ -526,6 +646,9 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
   final Value<DateTime> bestBefore;
   final Value<DateTime?> openedOn;
   final Value<DateTime?> openedExpiresOn;
+  final Value<DateTime?> addedOn;
+  final Value<String?> fridgeId;
+  final Value<String?> ownerId;
   final Value<bool> onServer;
   final Value<int> rowid;
   const FoodItemsCompanion({
@@ -539,6 +662,9 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
     this.bestBefore = const Value.absent(),
     this.openedOn = const Value.absent(),
     this.openedExpiresOn = const Value.absent(),
+    this.addedOn = const Value.absent(),
+    this.fridgeId = const Value.absent(),
+    this.ownerId = const Value.absent(),
     this.onServer = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -553,6 +679,9 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
     required DateTime bestBefore,
     this.openedOn = const Value.absent(),
     this.openedExpiresOn = const Value.absent(),
+    this.addedOn = const Value.absent(),
+    this.fridgeId = const Value.absent(),
+    this.ownerId = const Value.absent(),
     this.onServer = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -574,6 +703,9 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
     Expression<DateTime>? bestBefore,
     Expression<DateTime>? openedOn,
     Expression<DateTime>? openedExpiresOn,
+    Expression<DateTime>? addedOn,
+    Expression<String>? fridgeId,
+    Expression<String>? ownerId,
     Expression<bool>? onServer,
     Expression<int>? rowid,
   }) {
@@ -588,6 +720,9 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
       if (bestBefore != null) 'best_before': bestBefore,
       if (openedOn != null) 'opened_on': openedOn,
       if (openedExpiresOn != null) 'opened_expires_on': openedExpiresOn,
+      if (addedOn != null) 'added_on': addedOn,
+      if (fridgeId != null) 'fridge_id': fridgeId,
+      if (ownerId != null) 'owner_id': ownerId,
       if (onServer != null) 'on_server': onServer,
       if (rowid != null) 'rowid': rowid,
     });
@@ -604,6 +739,9 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
     Value<DateTime>? bestBefore,
     Value<DateTime?>? openedOn,
     Value<DateTime?>? openedExpiresOn,
+    Value<DateTime?>? addedOn,
+    Value<String?>? fridgeId,
+    Value<String?>? ownerId,
     Value<bool>? onServer,
     Value<int>? rowid,
   }) {
@@ -618,6 +756,9 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
       bestBefore: bestBefore ?? this.bestBefore,
       openedOn: openedOn ?? this.openedOn,
       openedExpiresOn: openedExpiresOn ?? this.openedExpiresOn,
+      addedOn: addedOn ?? this.addedOn,
+      fridgeId: fridgeId ?? this.fridgeId,
+      ownerId: ownerId ?? this.ownerId,
       onServer: onServer ?? this.onServer,
       rowid: rowid ?? this.rowid,
     );
@@ -660,6 +801,15 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
     if (openedExpiresOn.present) {
       map['opened_expires_on'] = Variable<DateTime>(openedExpiresOn.value);
     }
+    if (addedOn.present) {
+      map['added_on'] = Variable<DateTime>(addedOn.value);
+    }
+    if (fridgeId.present) {
+      map['fridge_id'] = Variable<String>(fridgeId.value);
+    }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
     if (onServer.present) {
       map['on_server'] = Variable<bool>(onServer.value);
     }
@@ -682,6 +832,9 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
           ..write('bestBefore: $bestBefore, ')
           ..write('openedOn: $openedOn, ')
           ..write('openedExpiresOn: $openedExpiresOn, ')
+          ..write('addedOn: $addedOn, ')
+          ..write('fridgeId: $fridgeId, ')
+          ..write('ownerId: $ownerId, ')
           ..write('onServer: $onServer, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -738,8 +891,37 @@ class $PendingChangesTable extends PendingChanges
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
+    'ownerId',
+  );
   @override
-  List<GeneratedColumn> get $columns => [seq, itemId, kind, changedAt];
+  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
+    'owner_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fridgeIdMeta = const VerificationMeta(
+    'fridgeId',
+  );
+  @override
+  late final GeneratedColumn<String> fridgeId = GeneratedColumn<String>(
+    'fridge_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    seq,
+    itemId,
+    kind,
+    changedAt,
+    ownerId,
+    fridgeId,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -774,6 +956,18 @@ class $PendingChangesTable extends PendingChanges
     } else if (isInserting) {
       context.missing(_changedAtMeta);
     }
+    if (data.containsKey('owner_id')) {
+      context.handle(
+        _ownerIdMeta,
+        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
+      );
+    }
+    if (data.containsKey('fridge_id')) {
+      context.handle(
+        _fridgeIdMeta,
+        fridgeId.isAcceptableOrUnknown(data['fridge_id']!, _fridgeIdMeta),
+      );
+    }
     return context;
   }
 
@@ -801,6 +995,14 @@ class $PendingChangesTable extends PendingChanges
         DriftSqlType.dateTime,
         data['${effectivePrefix}changed_at'],
       )!,
+      ownerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_id'],
+      ),
+      fridgeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fridge_id'],
+      ),
     );
   }
 
@@ -821,11 +1023,20 @@ class PendingChange extends DataClass implements Insertable<PendingChange> {
   /// When the user made the change, which decides who wins when someone else
   /// changed the same item meanwhile.
   final DateTime changedAt;
+
+  /// Whose change it is, as a removed item has no row to say: only that
+  /// account's sync sends it, and never a guest's ([FoodItems.ownerId]).
+  final String? ownerId;
+
+  /// The fridge to send it to ([FoodItems.fridgeId]). Not filled in yet.
+  final String? fridgeId;
   const PendingChange({
     required this.seq,
     required this.itemId,
     required this.kind,
     required this.changedAt,
+    this.ownerId,
+    this.fridgeId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -838,6 +1049,12 @@ class PendingChange extends DataClass implements Insertable<PendingChange> {
       );
     }
     map['changed_at'] = Variable<DateTime>(changedAt);
+    if (!nullToAbsent || ownerId != null) {
+      map['owner_id'] = Variable<String>(ownerId);
+    }
+    if (!nullToAbsent || fridgeId != null) {
+      map['fridge_id'] = Variable<String>(fridgeId);
+    }
     return map;
   }
 
@@ -847,6 +1064,12 @@ class PendingChange extends DataClass implements Insertable<PendingChange> {
       itemId: Value(itemId),
       kind: Value(kind),
       changedAt: Value(changedAt),
+      ownerId: ownerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ownerId),
+      fridgeId: fridgeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fridgeId),
     );
   }
 
@@ -862,6 +1085,8 @@ class PendingChange extends DataClass implements Insertable<PendingChange> {
         serializer.fromJson<String>(json['kind']),
       ),
       changedAt: serializer.fromJson<DateTime>(json['changedAt']),
+      ownerId: serializer.fromJson<String?>(json['ownerId']),
+      fridgeId: serializer.fromJson<String?>(json['fridgeId']),
     );
   }
   @override
@@ -874,6 +1099,8 @@ class PendingChange extends DataClass implements Insertable<PendingChange> {
         $PendingChangesTable.$converterkind.toJson(kind),
       ),
       'changedAt': serializer.toJson<DateTime>(changedAt),
+      'ownerId': serializer.toJson<String?>(ownerId),
+      'fridgeId': serializer.toJson<String?>(fridgeId),
     };
   }
 
@@ -882,11 +1109,15 @@ class PendingChange extends DataClass implements Insertable<PendingChange> {
     String? itemId,
     ChangeKind? kind,
     DateTime? changedAt,
+    Value<String?> ownerId = const Value.absent(),
+    Value<String?> fridgeId = const Value.absent(),
   }) => PendingChange(
     seq: seq ?? this.seq,
     itemId: itemId ?? this.itemId,
     kind: kind ?? this.kind,
     changedAt: changedAt ?? this.changedAt,
+    ownerId: ownerId.present ? ownerId.value : this.ownerId,
+    fridgeId: fridgeId.present ? fridgeId.value : this.fridgeId,
   );
   PendingChange copyWithCompanion(PendingChangesCompanion data) {
     return PendingChange(
@@ -894,6 +1125,8 @@ class PendingChange extends DataClass implements Insertable<PendingChange> {
       itemId: data.itemId.present ? data.itemId.value : this.itemId,
       kind: data.kind.present ? data.kind.value : this.kind,
       changedAt: data.changedAt.present ? data.changedAt.value : this.changedAt,
+      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
+      fridgeId: data.fridgeId.present ? data.fridgeId.value : this.fridgeId,
     );
   }
 
@@ -903,13 +1136,16 @@ class PendingChange extends DataClass implements Insertable<PendingChange> {
           ..write('seq: $seq, ')
           ..write('itemId: $itemId, ')
           ..write('kind: $kind, ')
-          ..write('changedAt: $changedAt')
+          ..write('changedAt: $changedAt, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('fridgeId: $fridgeId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(seq, itemId, kind, changedAt);
+  int get hashCode =>
+      Object.hash(seq, itemId, kind, changedAt, ownerId, fridgeId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -917,7 +1153,9 @@ class PendingChange extends DataClass implements Insertable<PendingChange> {
           other.seq == this.seq &&
           other.itemId == this.itemId &&
           other.kind == this.kind &&
-          other.changedAt == this.changedAt);
+          other.changedAt == this.changedAt &&
+          other.ownerId == this.ownerId &&
+          other.fridgeId == this.fridgeId);
 }
 
 class PendingChangesCompanion extends UpdateCompanion<PendingChange> {
@@ -925,17 +1163,23 @@ class PendingChangesCompanion extends UpdateCompanion<PendingChange> {
   final Value<String> itemId;
   final Value<ChangeKind> kind;
   final Value<DateTime> changedAt;
+  final Value<String?> ownerId;
+  final Value<String?> fridgeId;
   const PendingChangesCompanion({
     this.seq = const Value.absent(),
     this.itemId = const Value.absent(),
     this.kind = const Value.absent(),
     this.changedAt = const Value.absent(),
+    this.ownerId = const Value.absent(),
+    this.fridgeId = const Value.absent(),
   });
   PendingChangesCompanion.insert({
     this.seq = const Value.absent(),
     required String itemId,
     required ChangeKind kind,
     required DateTime changedAt,
+    this.ownerId = const Value.absent(),
+    this.fridgeId = const Value.absent(),
   }) : itemId = Value(itemId),
        kind = Value(kind),
        changedAt = Value(changedAt);
@@ -944,12 +1188,16 @@ class PendingChangesCompanion extends UpdateCompanion<PendingChange> {
     Expression<String>? itemId,
     Expression<String>? kind,
     Expression<DateTime>? changedAt,
+    Expression<String>? ownerId,
+    Expression<String>? fridgeId,
   }) {
     return RawValuesInsertable({
       if (seq != null) 'seq': seq,
       if (itemId != null) 'item_id': itemId,
       if (kind != null) 'kind': kind,
       if (changedAt != null) 'changed_at': changedAt,
+      if (ownerId != null) 'owner_id': ownerId,
+      if (fridgeId != null) 'fridge_id': fridgeId,
     });
   }
 
@@ -958,12 +1206,16 @@ class PendingChangesCompanion extends UpdateCompanion<PendingChange> {
     Value<String>? itemId,
     Value<ChangeKind>? kind,
     Value<DateTime>? changedAt,
+    Value<String?>? ownerId,
+    Value<String?>? fridgeId,
   }) {
     return PendingChangesCompanion(
       seq: seq ?? this.seq,
       itemId: itemId ?? this.itemId,
       kind: kind ?? this.kind,
       changedAt: changedAt ?? this.changedAt,
+      ownerId: ownerId ?? this.ownerId,
+      fridgeId: fridgeId ?? this.fridgeId,
     );
   }
 
@@ -984,6 +1236,12 @@ class PendingChangesCompanion extends UpdateCompanion<PendingChange> {
     if (changedAt.present) {
       map['changed_at'] = Variable<DateTime>(changedAt.value);
     }
+    if (ownerId.present) {
+      map['owner_id'] = Variable<String>(ownerId.value);
+    }
+    if (fridgeId.present) {
+      map['fridge_id'] = Variable<String>(fridgeId.value);
+    }
     return map;
   }
 
@@ -993,7 +1251,9 @@ class PendingChangesCompanion extends UpdateCompanion<PendingChange> {
           ..write('seq: $seq, ')
           ..write('itemId: $itemId, ')
           ..write('kind: $kind, ')
-          ..write('changedAt: $changedAt')
+          ..write('changedAt: $changedAt, ')
+          ..write('ownerId: $ownerId, ')
+          ..write('fridgeId: $fridgeId')
           ..write(')'))
         .toString();
   }
@@ -1234,6 +1494,9 @@ typedef $$FoodItemsTableCreateCompanionBuilder = FoodItemsCompanion Function({
   required DateTime bestBefore,
   Value<DateTime?> openedOn,
   Value<DateTime?> openedExpiresOn,
+  Value<DateTime?> addedOn,
+  Value<String?> fridgeId,
+  Value<String?> ownerId,
   Value<bool> onServer,
   Value<int> rowid,
 });
@@ -1248,6 +1511,9 @@ typedef $$FoodItemsTableUpdateCompanionBuilder = FoodItemsCompanion Function({
   Value<DateTime> bestBefore,
   Value<DateTime?> openedOn,
   Value<DateTime?> openedExpiresOn,
+  Value<DateTime?> addedOn,
+  Value<String?> fridgeId,
+  Value<String?> ownerId,
   Value<bool> onServer,
   Value<int> rowid,
 });
@@ -1310,6 +1576,21 @@ class $$FoodItemsTableFilterComposer
 
   ColumnFilters<DateTime> get openedExpiresOn => $composableBuilder(
     column: $table.openedExpiresOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get addedOn => $composableBuilder(
+    column: $table.addedOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fridgeId => $composableBuilder(
+    column: $table.fridgeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1378,6 +1659,21 @@ class $$FoodItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get addedOn => $composableBuilder(
+    column: $table.addedOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fridgeId => $composableBuilder(
+    column: $table.fridgeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get onServer => $composableBuilder(
     column: $table.onServer,
     builder: (column) => ColumnOrderings(column),
@@ -1431,6 +1727,15 @@ class $$FoodItemsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<DateTime> get addedOn =>
+      $composableBuilder(column: $table.addedOn, builder: (column) => column);
+
+  GeneratedColumn<String> get fridgeId =>
+      $composableBuilder(column: $table.fridgeId, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
   GeneratedColumn<bool> get onServer =>
       $composableBuilder(column: $table.onServer, builder: (column) => column);
 }
@@ -1476,6 +1781,9 @@ class $$FoodItemsTableTableManager
                 Value<DateTime> bestBefore = const Value.absent(),
                 Value<DateTime?> openedOn = const Value.absent(),
                 Value<DateTime?> openedExpiresOn = const Value.absent(),
+                Value<DateTime?> addedOn = const Value.absent(),
+                Value<String?> fridgeId = const Value.absent(),
+                Value<String?> ownerId = const Value.absent(),
                 Value<bool> onServer = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FoodItemsCompanion(
@@ -1489,6 +1797,9 @@ class $$FoodItemsTableTableManager
                 bestBefore: bestBefore,
                 openedOn: openedOn,
                 openedExpiresOn: openedExpiresOn,
+                addedOn: addedOn,
+                fridgeId: fridgeId,
+                ownerId: ownerId,
                 onServer: onServer,
                 rowid: rowid,
               ),
@@ -1504,6 +1815,9 @@ class $$FoodItemsTableTableManager
                 required DateTime bestBefore,
                 Value<DateTime?> openedOn = const Value.absent(),
                 Value<DateTime?> openedExpiresOn = const Value.absent(),
+                Value<DateTime?> addedOn = const Value.absent(),
+                Value<String?> fridgeId = const Value.absent(),
+                Value<String?> ownerId = const Value.absent(),
                 Value<bool> onServer = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FoodItemsCompanion.insert(
@@ -1517,6 +1831,9 @@ class $$FoodItemsTableTableManager
                 bestBefore: bestBefore,
                 openedOn: openedOn,
                 openedExpiresOn: openedExpiresOn,
+                addedOn: addedOn,
+                fridgeId: fridgeId,
+                ownerId: ownerId,
                 onServer: onServer,
                 rowid: rowid,
               ),
@@ -1560,6 +1877,8 @@ typedef $$PendingChangesTableCreateCompanionBuilder =
       required String itemId,
       required ChangeKind kind,
       required DateTime changedAt,
+      Value<String?> ownerId,
+      Value<String?> fridgeId,
     });
 typedef $$PendingChangesTableUpdateCompanionBuilder =
     PendingChangesCompanion Function({
@@ -1567,6 +1886,8 @@ typedef $$PendingChangesTableUpdateCompanionBuilder =
       Value<String> itemId,
       Value<ChangeKind> kind,
       Value<DateTime> changedAt,
+      Value<String?> ownerId,
+      Value<String?> fridgeId,
     });
 
 class $$PendingChangesTableFilterComposer
@@ -1596,6 +1917,16 @@ class $$PendingChangesTableFilterComposer
 
   ColumnFilters<DateTime> get changedAt => $composableBuilder(
     column: $table.changedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fridgeId => $composableBuilder(
+    column: $table.fridgeId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1628,6 +1959,16 @@ class $$PendingChangesTableOrderingComposer
     column: $table.changedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get ownerId => $composableBuilder(
+    column: $table.ownerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fridgeId => $composableBuilder(
+    column: $table.fridgeId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PendingChangesTableAnnotationComposer
@@ -1650,6 +1991,12 @@ class $$PendingChangesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get changedAt =>
       $composableBuilder(column: $table.changedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerId =>
+      $composableBuilder(column: $table.ownerId, builder: (column) => column);
+
+  GeneratedColumn<String> get fridgeId =>
+      $composableBuilder(column: $table.fridgeId, builder: (column) => column);
 }
 
 class $$PendingChangesTableTableManager
@@ -1689,11 +2036,15 @@ class $$PendingChangesTableTableManager
                 Value<String> itemId = const Value.absent(),
                 Value<ChangeKind> kind = const Value.absent(),
                 Value<DateTime> changedAt = const Value.absent(),
+                Value<String?> ownerId = const Value.absent(),
+                Value<String?> fridgeId = const Value.absent(),
               }) => PendingChangesCompanion(
                 seq: seq,
                 itemId: itemId,
                 kind: kind,
                 changedAt: changedAt,
+                ownerId: ownerId,
+                fridgeId: fridgeId,
               ),
           createCompanionCallback:
               ({
@@ -1701,11 +2052,15 @@ class $$PendingChangesTableTableManager
                 required String itemId,
                 required ChangeKind kind,
                 required DateTime changedAt,
+                Value<String?> ownerId = const Value.absent(),
+                Value<String?> fridgeId = const Value.absent(),
               }) => PendingChangesCompanion.insert(
                 seq: seq,
                 itemId: itemId,
                 kind: kind,
                 changedAt: changedAt,
+                ownerId: ownerId,
+                fridgeId: fridgeId,
               ),
           withReferenceMapper: (p0) => p0
               .map(

@@ -352,10 +352,10 @@ void main() {
       tester,
     ) async {
       await pumpDashboard(tester, hints: FakeHintStorage(), settle: false);
-      await tester.pump();
-      await tester.pump();
-
-      await tester.pump(const Duration(milliseconds: 1000));
+      // In steps, as the food takes a few frames to read.
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       expect(
         find.byIcon(LucideIcons.trash),
         findsOneWidget,

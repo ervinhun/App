@@ -56,6 +56,7 @@ Map<String, Object?> _fridge(
 void main() {
   late _FakeBackend backend;
   late BackendItemsRemote remote;
+  String? selected;
 
   const milk = ProductType(
     id: 'type-milk',
@@ -74,6 +75,7 @@ void main() {
   };
 
   setUp(() {
+    selected = null;
     backend = _FakeBackend()
       ..answers.addAll({
         'GET /api/fridges': [_fridge('f', isOwner: true)],
@@ -84,7 +86,11 @@ void main() {
         'PUT /api/fridges/f/items/a/sync': item,
       });
     final dio = Dio(BaseOptions(baseUrl: ''))..httpClientAdapter = backend;
-    remote = BackendItemsRemote(dio, () async => [milk]);
+    remote = BackendItemsRemote(
+      dio,
+      () async => [milk],
+      selectedFridge: () => selected,
+    );
   });
 
   Map<String, dynamic> saved() =>
@@ -206,6 +212,18 @@ void main() {
         await chosen([_fridge('a', canPut: false), _fridge('b', day: 5)]),
         'b',
       );
+    });
+
+    test('is the one the user picked', () async {
+      selected = 'a';
+
+      expect(await chosen([_fridge('a'), _fridge('b', isOwner: true)]), 'a');
+    });
+
+    test('is the usual one once the user may no longer see theirs', () async {
+      selected = 'gone';
+
+      expect(await chosen([_fridge('a'), _fridge('b', isOwner: true)]), 'b');
     });
 
     test('is made if they have none', () async {

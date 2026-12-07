@@ -215,7 +215,7 @@ class SyncController extends Notifier<SyncStatus> {
 
   Future<void> _push(ItemsRemote remote, String userId) async {
     while (true) {
-      final change = await _store.nextChange();
+      final change = await _store.nextChange(userId);
       _checkUser(userId);
       if (change == null) return;
       try {
@@ -254,7 +254,7 @@ class SyncController extends Notifier<SyncStatus> {
     try {
       final items = await remote.fetchAll();
       _checkUser(userId);
-      await _store.applyServerItems(items);
+      await _store.applyServerItems(userId, items);
       return true;
     } on ApiException catch (e) {
       if (_isTemporary(e)) throw _TryLater(offline: e.statusCode == null);
