@@ -10,16 +10,20 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'food_store_test.dart' show food;
 
-/// A store whose saves fail, as when the phone is out of space.
+/// A store whose saves fail, as when the phone is out of space, or at once,
+/// as without a database.
 class _FailingStore extends FoodStore {
   _FailingStore(super.db);
 
   bool failSaves = false;
+  bool failAtOnce = false;
 
   @override
-  Future<void> save(FoodItem item, DateTime changedAt) async {
-    if (failSaves) throw StateError('disk full');
-    return super.save(item, changedAt);
+  Future<void> save(FoodItem item, DateTime changedAt) {
+    if (failAtOnce) throw StateError('no database');
+    return failSaves
+        ? Future.error(StateError('disk full'))
+        : super.save(item, changedAt);
   }
 }
 
@@ -64,6 +68,17 @@ void main() {
   test('a change that fails to save goes, to match the phone', () async {
     store.failSaves = true;
 
+    c.read(foodItemsProvider.notifier).add(food('eggs'));
+    expect(shown(), {'milk', 'eggs'});
+
+    await settle();
+    expect(shown(), {'milk'});
+  });
+
+  test('a store that fails at once lets the screen carry on', () async {
+    store.failAtOnce = true;
+
+    // Throwing here would stop the add screen closing.
     c.read(foodItemsProvider.notifier).add(food('eggs'));
     expect(shown(), {'milk', 'eggs'});
 
