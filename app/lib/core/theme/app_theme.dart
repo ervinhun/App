@@ -11,5 +11,15 @@ abstract final class AppTheme {
     ),
     scaffoldBackgroundColor: AppColors.canvas,
     fontFamily: 'Nunito',
+    // Every sheet (see showAppSheet).
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: AppColors.canvas,
+      showDragHandle: true,
+      dragHandleColor: AppColors.textSecondary,
+      dragHandleSize: Size(40, 4),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+    ),
   );
 }
