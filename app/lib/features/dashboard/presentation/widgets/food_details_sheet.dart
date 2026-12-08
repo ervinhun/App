@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/domain/food_item.dart';
-import 'package:app/features/fridges/domain/fridge_space.dart';
 
 /// A tapped food card: its details, and what can be done with it. The sheet
 /// closes before an action runs, so the Dashboard can offer Undo.

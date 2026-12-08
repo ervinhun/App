@@ -445,6 +445,19 @@ void main() {
       expect(find.text('Pantry'), findsNothing);
     });
 
+    testWidgets('cancelling a join goes back to the list', (tester) async {
+      await pumpDashboard(tester);
+      await tester.tap(find.text('Home').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Join with an invite code'));
+      await tester.pumpAndSettle();
+
+      await tester.tapAt(const Offset(10, 10)); // Outside the sheet.
+      await tester.pumpAndSettle();
+      expect(find.text('Join a fridge space'), findsNothing);
+      expect(find.text('Join with an invite code'), findsOneWidget);
+    });
+
     testWidgets('without one: join, after a wrong code', (tester) async {
       final api = FakeFridgesApi([])
         ..joinError = ApiException('No fridge has this invite code.');
@@ -581,6 +594,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Mark opened'), findsOneWidget);
+    // Eggs keep in the fridge and freezer, not in the pantry.
+    expect(find.text('Move to Pantry'), findsNothing);
 
     await tester.tap(find.text('Move to Freezer'));
     await tester.pumpAndSettle();
@@ -593,6 +608,15 @@ void main() {
 
     // Opened food can't be opened again.
     await tester.tap(find.text('Whole milk'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mark opened'), findsNothing);
+  });
+
+  testWidgets('frozen food is not opened', (tester) async {
+    await pumpDashboard(tester);
+    await tester.tap(find.text('Freezer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Frozen peas'));
     await tester.pumpAndSettle();
     expect(find.text('Mark opened'), findsNothing);
   });

@@ -40,7 +40,3 @@ class FridgeSpace {
     return names.length == 1 ? names.single : storage.label;
   }
 }
-
-extension StorageLocationLabel on StorageLocation {
-  String get label => '${name[0].toUpperCase()}${name.substring(1)}';
-}

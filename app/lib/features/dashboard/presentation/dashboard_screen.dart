@@ -21,7 +21,6 @@ import 'package:app/features/food/data/product_catalog_api.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
 import 'package:app/features/fridges/data/fridge_spaces_controller.dart';
-import 'package:app/features/fridges/domain/fridge_space.dart';
 import 'package:app/features/fridges/presentation/fridge_space_sheets.dart';
 
 /// The "My food" tab: what's in the current fridge, soonest to expire first.
@@ -93,24 +92,32 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       );
   }
 
-  void _showUndo(String message, VoidCallback undo) => _showSnackBar(
-    Text(message),
-    action: SnackBarAction(label: 'Undo', onPressed: undo),
-  );
+  /// Offers to put the food back as it was [before] the change just made.
+  void _showUndo(String message, List<FoodItem> before) {
+    final food = _food;
+    _showSnackBar(
+      Text(message),
+      action: SnackBarAction(
+        label: 'Undo',
+        onPressed: () => food.undoTo(before),
+      ),
+    );
+  }
+
+  List<FoodItem> get _foodNow => ref.read(spaceFoodProvider(_spaceId));
 
   void _markOpened(FoodItem item, DateTime today) {
-    final before = _food.markOpened(item.id, today);
-    final eatBy = ref
-        .read(spaceFoodProvider(_spaceId))
-        .firstWhere((i) => i.id == item.id)
-        .expiresOn;
+    final before = _foodNow;
+    final opened = item.opened(today);
+    _food.replace(opened);
     _showUndo(
-      '${item.name} opened · eat by ${DateFormat('d MMM').format(eatBy)}',
-      () => _food.replace(before),
+      '${item.name} opened · eat by ${DateFormat('d MMM').format(opened.expiresOn)}',
+      before,
     );
   }
 
   Future<void> _addManually() async {
+    final before = _foodNow;
     final item = await context.push<FoodItem>(
       Uri(
         path: Routes.addFood,
@@ -123,54 +130,55 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       _storage = item.storage;
       _filter = FoodFilter.all;
     });
-    _showUndo('${item.name} added', () => _food.remove(item.id));
+    _showUndo('${item.name} added', before);
   }
 
   void _remove(FoodItem item) {
-    final (removed, index) = _food.remove(item.id);
-    _showUndo('${item.name} removed', () => _food.restore(removed, index));
+    final before = _food.removeWhere((i) => i.id == item.id);
+    _showUndo('${item.name} removed', before);
   }
 
-  void _details(FoodItem item, DateTime today) => showFoodDetails(
-    context,
-    item: item,
-    today: today,
-    moveTo: [
-      for (final s
-          in ref.read(fridgeSpacesProvider).requireValue.current!.storages)
-        if (s != item.storage) s,
-    ],
-    onOpened: item.isOpened ? null : () => _markOpened(item, today),
-    onMoved: (to) async {
-      // How long its kind of food keeps there, from today; unknown keeps the date.
-      final types = await ref
-          .read(productTypesProvider.future)
-          .catchError((_) => <ProductType>[]);
-      final days = types
-          .where(
-            (t) =>
-                t.name == item.productType &&
-                t.category == item.productCategory,
-          )
-          .firstOrNull
-          ?.expiryDaysIn(to);
-      if (!mounted) return;
-      _food.replace(
-        item.movedTo(
-          to,
-          keepsUntil: days == null
-              ? null
-              : DateTime(today.year, today.month, today.day + days),
-        ),
-      );
-      _showUndo('${item.name} moved to ${to.label}', () => _food.replace(item));
-    },
-    onRemoved: () => _remove(item),
-  );
+  Future<void> _details(FoodItem item, DateTime today) async {
+    // How long its kind of food keeps in each storage, from today. It can only
+    // be moved where that is known.
+    final types = await ref
+        .read(productTypesProvider.future)
+        .catchError((_) => <ProductType>[]);
+    final type = types
+        .where(
+          (t) =>
+              t.name == item.productType && t.category == item.productCategory,
+        )
+        .firstOrNull;
+    if (!mounted) return;
+    await showFoodDetails(
+      context,
+      item: item,
+      today: today,
+      moveTo: [
+        for (final s
+            in ref.read(fridgeSpacesProvider).requireValue.current!.storages)
+          if (s != item.storage && type?.expiryDaysIn(s) != null) s,
+      ],
+      onOpened: item.canBeOpened ? () => _markOpened(item, today) : null,
+      onMoved: (to) {
+        final before = _foodNow;
+        final days = type!.expiryDaysIn(to)!;
+        _food.replace(
+          item.movedTo(
+            to,
+            keepsUntil: DateTime(today.year, today.month, today.day + days),
+          ),
+        );
+        _showUndo('${item.name} moved to ${to.label}', before);
+      },
+      onRemoved: () => _remove(item),
+    );
+  }
 
   void _removeAll(List<FoodItem> items) {
     final before = _food.removeWhere(items.contains);
-    _showUndo('${items.length} removed', () => _food.undoTo(before));
+    _showUndo('${items.length} removed', before);
   }
 
   Future<void> _switchSpace() async {

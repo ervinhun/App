@@ -87,7 +87,8 @@ Future<FridgeSpace?> showFridgeSpaceSwitcher(BuildContext context) =>
             Future<FridgeSpace?> Function(BuildContext) show,
           ) async {
             final space = await show(context);
-            if (context.mounted) Navigator.pop(context, space);
+            // Cancelled: back to this list rather than closing it too.
+            if (space != null && context.mounted) Navigator.pop(context, space);
           }
 
           return ListView(

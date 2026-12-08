@@ -4,6 +4,10 @@ import 'package:app/features/food/domain/food_icons.dart';
 
 enum StorageLocation { fridge, freezer, pantry }
 
+extension StorageLocationLabel on StorageLocation {
+  String get label => '${name[0].toUpperCase()}${name.substring(1)}';
+}
+
 /// The app's own food groups, for the filter chips and card colours.
 enum FoodCategory {
   meat,
@@ -84,6 +88,9 @@ class FoodItem {
       FoodIcons.forType(category: productCategory, type: productType);
 
   bool get isOpened => openedOn != null;
+
+  /// Frozen food isn't opened; it's moved out of the freezer first.
+  bool get canBeOpened => !isOpened && storage != StorageLocation.freezer;
 
   DateTime get expiresOn => openedExpiresOn ?? bestBefore;
 

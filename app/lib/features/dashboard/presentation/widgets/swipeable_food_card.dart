@@ -134,7 +134,7 @@ class _SwipeableFoodCardState extends State<SwipeableFoodCard>
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
-    final canOpen = !item.isOpened;
+    final canOpen = item.canBeOpened;
     FoodCard card({required bool atRest}) => FoodCard(
       item: item,
       today: widget.today,
