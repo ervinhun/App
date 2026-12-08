@@ -177,13 +177,15 @@ class FoodSearchField extends StatelessWidget {
 /// Lets the user pick how to order the list, which applies at once through
 /// [onOrderChanged], and a product category to show, from those with the most
 /// food in [counts]. Returns the category once they tap Show, null for all of
-/// them; nothing if they close the sheet without it.
+/// them; nothing if they close the sheet without it. Reset applies at once
+/// too, through [onReset], sort and category both.
 Future<({String? category})?> showFoodFilterSheet(
   BuildContext context, {
   required FoodOrder order,
   required String? category,
   required Map<String, int> counts,
   required ValueChanged<FoodOrder> onOrderChanged,
+  required VoidCallback onReset,
 }) => showAppSheet<({String? category})>(
   context,
   builder: (_) => _FilterSheet(
@@ -191,6 +193,7 @@ Future<({String? category})?> showFoodFilterSheet(
     category: category,
     counts: counts,
     onOrderChanged: onOrderChanged,
+    onReset: onReset,
   ),
 );
 
@@ -200,12 +203,14 @@ class _FilterSheet extends StatefulWidget {
     required this.category,
     required this.counts,
     required this.onOrderChanged,
+    required this.onReset,
   });
 
   final FoodOrder order;
   final String? category;
   final Map<String, int> counts;
   final ValueChanged<FoodOrder> onOrderChanged;
+  final VoidCallback onReset;
 
   @override
   State<_FilterSheet> createState() => _FilterSheetState();
@@ -249,8 +254,11 @@ class _FilterSheetState extends State<_FilterSheet> {
                 onPressed: _isDefault
                     ? null
                     : () {
-                        _setOrder(defaultFoodOrder);
-                        setState(() => _category = null);
+                        setState(() {
+                          _order = defaultFoodOrder;
+                          _category = null;
+                        });
+                        widget.onReset();
                       },
                 icon: const Icon(LucideIcons.rotateCcw, size: 16),
                 label: const Text('Reset'),

@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 
 import 'package:app/core/router/add_food_requests.dart';
 import 'package:app/core/router/app_router.dart';
+import 'package:app/core/router/expiring_requests.dart';
 import 'package:app/core/sync/sync_controller.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
@@ -39,6 +40,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   /// Whether the top card has already nudged to teach swiping, this session.
   bool _peeked = false;
+
+  /// Set when a reminder is tapped before the food has been read.
+  bool _expiringAsked = false;
 
   FoodItemsController get _food => ref.read(foodItemsProvider.notifier);
 
@@ -114,10 +118,33 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       onOrderChanged: (order) {
         if (mounted) setState(() => _order = order);
       },
+      onReset: () {
+        if (!mounted) return;
+        setState(() {
+          _order = defaultFoodOrder;
+          _category = null;
+        });
+      },
     );
     if (choice case (:final category) when mounted) {
       setState(() => _category = category);
     }
+  }
+
+  /// From a tapped reminder: the storage with the soonest food, sorted
+  /// soonest first, in every category. Waits for the food if it isn't read yet.
+  void _showExpiring() {
+    final items = ref.read(foodItemsProvider).value;
+    _expiringAsked = items == null;
+    if (items == null) return;
+    final soonest = items.isEmpty
+        ? null
+        : items.reduce((a, b) => b.expiresOn.isBefore(a.expiresOn) ? b : a);
+    setState(() {
+      if (soonest != null) _storage = soonest.storage;
+      _category = null;
+      _order = defaultFoodOrder;
+    });
   }
 
   void _remove(FoodItem item) {
@@ -132,6 +159,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final showSwipeHint = ref.watch(swipeHintProvider).value ?? false;
     // From the Add button in the navigation bar.
     ref.listen(addFoodRequestsProvider, (_, _) => _addManually());
+    // From tapping an expiry reminder.
+    ref.listen(expiringRequestsProvider, (_, _) => _showExpiring());
+    ref.listen(foodItemsProvider, (_, next) {
+      if (_expiringAsked && next.hasValue) _showExpiring();
+    });
     ref.listen(syncControllerProvider, (previous, next) {
       if (next.rejected > (previous?.rejected ?? 0)) {
         _showSnackBar(
@@ -152,7 +184,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     });
 
     // Until the food on the phone has been read, rather than an empty list.
-    if (!food.hasValue && !food.hasError) return const LoadingScreen();
+    // In the same messenger, so messages from meanwhile still show.
+    if (!food.hasValue && !food.hasError) {
+      return ScaffoldMessenger(key: _messenger, child: const LoadingScreen());
+    }
     final items = food.value ?? const <FoodItem>[];
 
     final inStorage = [

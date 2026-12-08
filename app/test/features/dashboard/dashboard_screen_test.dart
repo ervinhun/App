@@ -2,6 +2,7 @@ import 'package:app/core/auth/token_storage.dart';
 import 'package:app/core/storage/hint_storage.dart';
 import 'package:app/core/sync/connectivity.dart';
 import 'package:app/core/api/api_client.dart';
+import 'package:app/core/router/expiring_requests.dart';
 import 'package:app/core/widgets/loading_screen.dart';
 import 'package:app/features/auth/data/google_auth.dart';
 import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
@@ -303,6 +304,47 @@ void main() {
       'Whole milk',
     ]);
     expect(byName, orderedEquals([...byName]..sort()));
+  });
+
+  testWidgets('Reset applies at once, the category too', (tester) async {
+    await pumpDashboard(tester);
+    await openFilters(tester);
+    await choose(tester, ['Name', 'Dairy & Eggs']);
+    expect(find.text('Chicken breasts'), findsNothing);
+
+    await openFilters(tester);
+    await tester.tap(find.text('Reset'));
+    await tester.pump();
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chicken breasts'), findsOneWidget);
+    expect(filtersButton(tester), filtering(false));
+  });
+
+  testWidgets('a tapped reminder shows the storage with the soonest food', (
+    tester,
+  ) async {
+    await pumpDashboard(tester);
+    await tester.tap(find.text('Freezer'));
+    await tester.pumpAndSettle();
+    await openFilters(tester);
+    await choose(tester, ['Name']);
+
+    // What NotificationsBootstrap does when a reminder is tapped.
+    ProviderScope.containerOf(tester.element(find.byType(DashboardScreen)))
+        .read(expiringRequestsProvider.notifier)
+        .request();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Frozen peas'), findsNothing);
+    final byExpiry = topsOf(tester, [
+      'Chicken breasts',
+      'Whole milk',
+      'Free-range eggs',
+    ]);
+    expect(byExpiry, orderedEquals([...byExpiry]..sort()));
+    expect(filtersButton(tester), filtering(false));
   });
 
   test('offers the six categories with the most food, and the chosen one', () {
