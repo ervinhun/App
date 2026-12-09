@@ -40,6 +40,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fridges => 'Fridges';
 
   @override
+  String get barcodeDatabases => 'Barcode databases';
+
+  @override
   String get language => 'Language';
 
   @override
@@ -248,4 +251,89 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationsAllowSystem =>
       'Notifications are off in the system settings.';
+
+  @override
+  String get scanTitle => 'Scan a barcode';
+
+  @override
+  String get scanConsentTitle => 'Product data from Open Food Facts';
+
+  @override
+  String get scanConsentBody =>
+      'Barcodes are looked up in a database from Open Food Facts (openfoodfacts.org). When a product is not in a database on your phone, the barcode is sent to their website. We do not share your account or fridge data with them, but like any website they can see your internet address.';
+
+  @override
+  String get scanConsentAccept => 'I understand';
+
+  @override
+  String get scanNotProduct => 'That is not a product barcode.';
+
+  @override
+  String scanNotFound(String code) {
+    return 'Product $code was not found.';
+  }
+
+  @override
+  String get scanOffline =>
+      'Not in your downloaded databases, and Open Food Facts could not be reached.';
+
+  @override
+  String scanFailed(String code) {
+    return 'Could not look up $code.';
+  }
+
+  @override
+  String get scanAttribution =>
+      'Contains data from Open Food Facts (openfoodfacts.org), available under the Open Database License (ODbL).';
+
+  @override
+  String get cameraDenied =>
+      'Camera access is needed to scan barcodes. Allow it for FridgeFriend in your phone settings.';
+
+  @override
+  String get cameraFailed => 'The camera could not be started.';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get databasesIntro =>
+      'Download the countries you shop in to scan products without internet. Anything not found is looked up on Open Food Facts.';
+
+  @override
+  String databaseDeleteConfirm(String name) {
+    return 'Delete the $name database? Scanning falls back to the internet for its products.';
+  }
+
+  @override
+  String get tapToRetry => 'Tap to retry';
+
+  @override
+  String get databaseDownloaded => 'Downloaded';
+
+  @override
+  String get databaseUpdateAvailable => 'Update available';
+
+  @override
+  String get databaseUpdate => 'Update';
+
+  @override
+  String get databaseDownload => 'Download';
+
+  @override
+  String databaseProducts(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString products';
+  }
+
+  @override
+  String databaseUpdated(String date) {
+    return 'updated $date';
+  }
+
+  @override
+  String get databaseInvalid => 'The downloaded database is not valid.';
 }

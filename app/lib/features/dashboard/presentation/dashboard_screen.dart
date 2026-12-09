@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'package:app/core/featureflags/feature_flags.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
@@ -15,6 +16,7 @@ import 'package:app/features/dashboard/presentation/widgets/swipe_hint_banner.da
 import 'package:app/features/dashboard/presentation/widgets/swipeable_food_card.dart';
 import 'package:app/features/food/data/food_items_controller.dart';
 import 'package:app/features/food/domain/food_item.dart';
+import 'package:app/features/scanning/domain/scanned_product.dart';
 
 /// The "My food" tab: what's in the current fridge, soonest to expire first.
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -35,6 +37,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   /// Whether the top card has already nudged to teach swiping, this session.
   bool _peeked = false;
+  bool _scanOpen = false;
 
   @override
   void didUpdateWidget(DashboardScreen old) {
@@ -83,12 +86,25 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Future<void> _addManually() async {
+  /// Long press on the add button: scan first, then add what was found.
+  Future<void> _scanAndAdd() async {
+    // A second long press must not stack two scan screens on one camera.
+    if (_scanOpen) return;
+    _scanOpen = true;
+    final product = await context
+        .push<ScannedProduct>(Routes.scan)
+        .whenComplete(() => _scanOpen = false);
+    if (product == null || !mounted) return;
+    await _addManually(product);
+  }
+
+  Future<void> _addManually([ScannedProduct? scanned]) async {
     final item = await context.push<FoodItem>(
       Uri(
         path: Routes.addFood,
         queryParameters: {'storage': _storage.name},
       ).toString(),
+      extra: scanned,
     );
     if (item == null || !mounted) return;
     // Show where it went, even if a filter would have hidden it.
@@ -147,6 +163,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         bottomNavigationBar: _AddFoodButtons(
           onScan: () => _notYet('Scanning'),
           onAddManual: _addManually,
+          // Scanning is a feature flag (by country), for signed-in users.
+          onAddByScan:
+              user != null &&
+                  (ref.watch(featureEnabledProvider('barcodeScanning')).value ??
+                      false)
+              ? _scanAndAdd
+              : null,
         ),
         body: AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle.dark,
@@ -312,10 +335,17 @@ class _FoodGroup extends StatelessWidget {
 }
 
 class _AddFoodButtons extends StatelessWidget {
-  const _AddFoodButtons({required this.onScan, required this.onAddManual});
+  const _AddFoodButtons({
+    required this.onScan,
+    required this.onAddManual,
+    this.onAddByScan,
+  });
 
   final VoidCallback onScan;
   final VoidCallback onAddManual;
+
+  /// Long press on Add manual; null when scanning isn't available.
+  final VoidCallback? onAddByScan;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -347,6 +377,7 @@ class _AddFoodButtons extends StatelessWidget {
             icon: LucideIcons.plus,
             filled: false,
             onTap: onAddManual,
+            onLongPress: onAddByScan,
           ),
         ),
       ],
@@ -360,12 +391,14 @@ class _AddButton extends StatelessWidget {
     required this.icon,
     required this.filled,
     required this.onTap,
+    this.onLongPress,
   });
 
   final String label;
   final IconData icon;
   final bool filled;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -390,6 +423,7 @@ class _AddButton extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: SizedBox(
           height: 52,
           child: Row(

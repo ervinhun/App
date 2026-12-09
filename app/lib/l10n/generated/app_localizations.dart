@@ -160,6 +160,12 @@ abstract class AppLocalizations {
   /// **'Fridges'**
   String get fridges;
 
+  /// No description provided for @barcodeDatabases.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode databases'**
+  String get barcodeDatabases;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:
@@ -519,6 +525,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications are off in the system settings.'**
   String get notificationsAllowSystem;
+
+  /// No description provided for @scanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a barcode'**
+  String get scanTitle;
+
+  /// No description provided for @scanConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product data from Open Food Facts'**
+  String get scanConsentTitle;
+
+  /// No description provided for @scanConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcodes are looked up in a database from Open Food Facts (openfoodfacts.org). When a product is not in a database on your phone, the barcode is sent to their website. We do not share your account or fridge data with them, but like any website they can see your internet address.'**
+  String get scanConsentBody;
+
+  /// No description provided for @scanConsentAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand'**
+  String get scanConsentAccept;
+
+  /// No description provided for @scanNotProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a product barcode.'**
+  String get scanNotProduct;
+
+  /// No description provided for @scanNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Product {code} was not found.'**
+  String scanNotFound(String code);
+
+  /// No description provided for @scanOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your downloaded databases, and Open Food Facts could not be reached.'**
+  String get scanOffline;
+
+  /// No description provided for @scanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not look up {code}.'**
+  String scanFailed(String code);
+
+  /// No description provided for @scanAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains data from Open Food Facts (openfoodfacts.org), available under the Open Database License (ODbL).'**
+  String get scanAttribution;
+
+  /// No description provided for @cameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is needed to scan barcodes. Allow it for FridgeFriend in your phone settings.'**
+  String get cameraDenied;
+
+  /// No description provided for @cameraFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera could not be started.'**
+  String get cameraFailed;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
+  /// No description provided for @databasesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the countries you shop in to scan products without internet. Anything not found is looked up on Open Food Facts.'**
+  String get databasesIntro;
+
+  /// No description provided for @databaseDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the {name} database? Scanning falls back to the internet for its products.'**
+  String databaseDeleteConfirm(String name);
+
+  /// No description provided for @tapToRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to retry'**
+  String get tapToRetry;
+
+  /// No description provided for @databaseDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get databaseDownloaded;
+
+  /// No description provided for @databaseUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get databaseUpdateAvailable;
+
+  /// No description provided for @databaseUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get databaseUpdate;
+
+  /// No description provided for @databaseDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get databaseDownload;
+
+  /// No description provided for @databaseProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products'**
+  String databaseProducts(int count);
+
+  /// No description provided for @databaseUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'updated {date}'**
+  String databaseUpdated(String date);
+
+  /// No description provided for @databaseInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded database is not valid.'**
+  String get databaseInvalid;
 }
 
 class _AppLocalizationsDelegate

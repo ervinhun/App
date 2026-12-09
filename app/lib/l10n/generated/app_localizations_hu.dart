@@ -40,6 +40,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get fridges => 'Hűtők';
 
   @override
+  String get barcodeDatabases => 'Vonalkód-adatbázisok';
+
+  @override
   String get language => 'Nyelv';
 
   @override
@@ -249,4 +252,89 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get notificationsAllowSystem =>
       'Az értesítések ki vannak kapcsolva a rendszerbeállításokban.';
+
+  @override
+  String get scanTitle => 'Vonalkód beolvasása';
+
+  @override
+  String get scanConsentTitle => 'Termékadatok az Open Food Factsből';
+
+  @override
+  String get scanConsentBody =>
+      'A vonalkódokat az Open Food Facts (openfoodfacts.org) adatbázisában keressük. Ha egy termék nincs a telefonodon lévő adatbázisban, a vonalkód az ő weboldalukra kerül. A fiókod és a hűtőd adatait nem osztjuk meg velük, de mint minden weboldal, ők is látják az internetcímedet.';
+
+  @override
+  String get scanConsentAccept => 'Értem';
+
+  @override
+  String get scanNotProduct => 'Ez nem termék-vonalkód.';
+
+  @override
+  String scanNotFound(String code) {
+    return 'A(z) $code termék nem található.';
+  }
+
+  @override
+  String get scanOffline =>
+      'Nincs a letöltött adatbázisokban, és az Open Food Facts nem érhető el.';
+
+  @override
+  String scanFailed(String code) {
+    return 'A(z) $code keresése nem sikerült.';
+  }
+
+  @override
+  String get scanAttribution =>
+      'Az Open Food Facts (openfoodfacts.org) adatait tartalmazza, az Open Database License (ODbL) alapján.';
+
+  @override
+  String get cameraDenied =>
+      'A vonalkódok beolvasásához kamera-hozzáférés kell. Engedélyezd a FridgeFriendnek a telefon beállításaiban.';
+
+  @override
+  String get cameraFailed => 'A kamerát nem sikerült elindítani.';
+
+  @override
+  String get openSettings => 'Beállítások megnyitása';
+
+  @override
+  String get databasesIntro =>
+      'Töltsd le azokat az országokat, ahol vásárolsz, hogy internet nélkül is beolvashasd a termékeket. Ami nem található, azt az Open Food Factsben keressük.';
+
+  @override
+  String databaseDeleteConfirm(String name) {
+    return 'Törlöd a(z) $name adatbázist? A termékeit a beolvasás ezután az interneten keresi.';
+  }
+
+  @override
+  String get tapToRetry => 'Koppints az újrapróbáláshoz';
+
+  @override
+  String get databaseDownloaded => 'Letöltve';
+
+  @override
+  String get databaseUpdateAvailable => 'Frissítés érhető el';
+
+  @override
+  String get databaseUpdate => 'Frissítés';
+
+  @override
+  String get databaseDownload => 'Letöltés';
+
+  @override
+  String databaseProducts(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString termék';
+  }
+
+  @override
+  String databaseUpdated(String date) {
+    return 'frissítve: $date';
+  }
+
+  @override
+  String get databaseInvalid => 'A letöltött adatbázis érvénytelen.';
 }
