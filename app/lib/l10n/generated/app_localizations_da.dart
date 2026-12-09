@@ -40,6 +40,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get fridges => 'Køleskabe';
 
   @override
+  String get barcodeDatabases => 'Stregkodedatabaser';
+
+  @override
   String get language => 'Sprog';
 
   @override
@@ -249,4 +252,89 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get notificationsAllowSystem =>
       'Notifikationer er slået fra i systemindstillingerne.';
+
+  @override
+  String get scanTitle => 'Scan en stregkode';
+
+  @override
+  String get scanConsentTitle => 'Produktdata fra Open Food Facts';
+
+  @override
+  String get scanConsentBody =>
+      'Stregkoder slås op i en database fra Open Food Facts (openfoodfacts.org). Hvis et produkt ikke findes i en database på din telefon, sendes stregkoden til deres hjemmeside. Vi deler ikke din konto eller dine køleskabsdata med dem, men som alle hjemmesider kan de se din internetadresse.';
+
+  @override
+  String get scanConsentAccept => 'Jeg forstår';
+
+  @override
+  String get scanNotProduct => 'Det er ikke en produktstregkode.';
+
+  @override
+  String scanNotFound(String code) {
+    return 'Produktet $code blev ikke fundet.';
+  }
+
+  @override
+  String get scanOffline =>
+      'Findes ikke i dine downloadede databaser, og Open Food Facts kunne ikke nås.';
+
+  @override
+  String scanFailed(String code) {
+    return 'Kunne ikke slå $code op.';
+  }
+
+  @override
+  String get scanAttribution =>
+      'Indeholder data fra Open Food Facts (openfoodfacts.org), tilgængelig under Open Database License (ODbL).';
+
+  @override
+  String get cameraDenied =>
+      'Der kræves kameraadgang for at scanne stregkoder. Tillad det for FridgeFriend i telefonens indstillinger.';
+
+  @override
+  String get cameraFailed => 'Kameraet kunne ikke startes.';
+
+  @override
+  String get openSettings => 'Åbn indstillinger';
+
+  @override
+  String get databasesIntro =>
+      'Download de lande, du handler i, for at scanne produkter uden internet. Det, der ikke findes, slås op på Open Food Facts.';
+
+  @override
+  String databaseDeleteConfirm(String name) {
+    return 'Slet databasen for $name? Scanning bruger internettet til dens produkter.';
+  }
+
+  @override
+  String get tapToRetry => 'Tryk for at prøve igen';
+
+  @override
+  String get databaseDownloaded => 'Downloadet';
+
+  @override
+  String get databaseUpdateAvailable => 'Opdatering tilgængelig';
+
+  @override
+  String get databaseUpdate => 'Opdater';
+
+  @override
+  String get databaseDownload => 'Download';
+
+  @override
+  String databaseProducts(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString produkter';
+  }
+
+  @override
+  String databaseUpdated(String date) {
+    return 'opdateret $date';
+  }
+
+  @override
+  String get databaseInvalid => 'Den downloadede database er ikke gyldig.';
 }

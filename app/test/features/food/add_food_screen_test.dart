@@ -1,5 +1,6 @@
 import 'package:app/core/api/api_client.dart';
 import 'package:app/core/auth/token_storage.dart';
+import 'package:app/core/featureflags/feature_flags.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/storage/hint_storage.dart';
 import 'package:app/features/auth/data/google_auth.dart';
@@ -9,8 +10,10 @@ import 'package:app/features/food/data/sample_food.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
 import 'package:app/features/food/presentation/add_food_screen.dart';
+import 'package:app/features/scanning/domain/scanned_product.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:app/l10n/generated/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -53,6 +56,7 @@ void main() {
   Future<void> pumpApp(
     WidgetTester tester, {
     Future<List<ProductType>> Function()? loadTypes,
+    bool scanning = false,
   }) async {
     tester.view.physicalSize = const Size(430, 1600);
     tester.view.devicePixelRatio = 1;
@@ -64,10 +68,35 @@ void main() {
         GoRoute(
           path: Routes.addFood,
           builder: (_, state) => AddFoodScreen(
+            initialProduct: switch (state.extra) {
+              final ScannedProduct p => p,
+              _ => null,
+            },
             storage:
                 StorageLocation.values
                     .asNameMap()[state.uri.queryParameters['storage']] ??
                 StorageLocation.fridge,
+          ),
+        ),
+        // Stands in for the camera: scans a barcode of milk.
+        GoRoute(
+          path: Routes.scan,
+          builder: (_, _) => Builder(
+            builder: (context) => TextButton(
+              onPressed: () => context.pop(
+                const ScannedProduct(
+                  name: 'Oat drink',
+                  quantity: '1 l',
+                  type: ProductType(
+                    id: 'milk',
+                    name: 'Milk',
+                    category: 'Dairy & Eggs',
+                    defaultExpiryDays: 7,
+                  ),
+                ),
+              ),
+              child: const Text('Fake scan'),
+            ),
           ),
         ),
       ],
@@ -86,11 +115,18 @@ void main() {
             FakeHintStorage(swipeDone: true),
           ),
           initialFoodProvider.overrideWithValue(const []),
+          featureEnabledProvider.overrideWith(
+            (ref, feature) => feature == 'barcodeScanning' && scanning,
+          ),
           productTypesProvider.overrideWith(
             (ref) => loadTypes?.call() ?? Future.value(types),
           ),
         ],
-        child: MaterialApp.router(routerConfig: router),
+        child: MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -108,6 +144,51 @@ void main() {
     await tester.tap(find.text('Scan'));
     await tester.pump();
     expect(find.text('Scanning is coming soon.'), findsOneWidget);
+  });
+
+  testWidgets('the scan icon needs the feature flag', (tester) async {
+    await pumpApp(tester);
+    await openAddFood(tester);
+    expect(find.byTooltip('Scan a barcode'), findsNothing);
+  });
+
+  testWidgets('a scanned product fills in the form', (tester) async {
+    await pumpApp(tester, scanning: true);
+    await openAddFood(tester);
+
+    await tester.tap(find.byTooltip('Scan a barcode'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fake scan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Oat drink'), findsOneWidget);
+    expect(find.text('1 l'), findsOneWidget);
+    expect(find.text('Milk'), findsOneWidget);
+  });
+
+  testWidgets('long press on Add manual scans first, then fills the form', (
+    tester,
+  ) async {
+    await pumpApp(tester, scanning: true);
+
+    await tester.longPress(find.text('Add manual'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fake scan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add to fridge'), findsOneWidget);
+    expect(find.text('Oat drink'), findsOneWidget);
+    expect(find.text('Milk'), findsOneWidget);
+  });
+
+  testWidgets('long press only adds manually while scanning is off', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.longPress(find.text('Add manual'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fake scan'), findsNothing);
+    expect(find.text('Add to fridge'), findsOneWidget);
   });
 
   testWidgets('starts on the storage tab the user was looking at', (

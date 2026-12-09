@@ -5,18 +5,30 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'package:app/core/featureflags/feature_flags.dart';
+import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_colors.dart';
+import 'package:app/features/auth/presentation/auth_controller.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/data/food_items_controller.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
 import 'package:app/features/food/presentation/widgets/product_type_picker.dart';
+import 'package:app/features/scanning/domain/scanned_product.dart';
+import 'package:app/l10n/generated/app_localizations.dart';
 
 /// "Add manual": type in something that wasn't scanned.
 ///
 /// Pops with the new [FoodItem] once it's been added.
 class AddFoodScreen extends ConsumerStatefulWidget {
-  const AddFoodScreen({super.key, this.storage = StorageLocation.fridge});
+  const AddFoodScreen({
+    super.key,
+    this.storage = StorageLocation.fridge,
+    this.initialProduct,
+  });
+
+  /// A product the user scanned before coming here.
+  final ScannedProduct? initialProduct;
 
   /// Where it goes unless the user picks somewhere else.
   final StorageLocation storage;
@@ -36,6 +48,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
   /// Whether the user picked the date, rather than taking the suggestion.
   bool _datePicked = false;
   bool _showTypeError = false;
+  bool _scanOpen = false;
 
   /// Why the type was cleared, after the user moved it somewhere it isn't
   /// kept.
@@ -48,6 +61,13 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
   DateTime _daysFromToday(int days) {
     final now = DateTime.now();
     return DateTime(now.year, now.month, now.day + days);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final scanned = widget.initialProduct;
+    if (scanned != null) _fill(scanned);
   }
 
   @override
@@ -119,6 +139,39 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
     });
   }
 
+  /// Fills in the name, amount and type of a scanned barcode.
+  Future<void> _scan() async {
+    // A double tap must not stack two scan screens on one camera.
+    if (_scanOpen) return;
+    _scanOpen = true;
+    final product = await context
+        .push<ScannedProduct>(Routes.scan)
+        .whenComplete(() => _scanOpen = false);
+    if (product == null || !mounted) return;
+    setState(() => _fill(product));
+  }
+
+  void _fill(ScannedProduct product) {
+    _name.text = product.name;
+    // Replaces the amount too: it belonged to the product before.
+    _amount.text = product.quantity;
+    final type = product.type;
+    if (type != null && type.keepsIn(_storage)) {
+      _type = type;
+      _showTypeError = false;
+      _typeNote = null;
+      _suggestDate();
+    } else {
+      // The old type belongs to another product.
+      _type = null;
+      if (!_datePicked) _bestBefore = null;
+      _typeNote = type == null
+          ? null
+          : "${type.name} isn't usually kept in the ${_storage.name}. "
+                'Choose what it is again.';
+    }
+  }
+
   void _save() {
     final type = _type;
     final valid = _formKey.currentState!.validate();
@@ -146,23 +199,42 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
   @override
   Widget build(BuildContext context) {
     final bestBefore = _bestBefore;
+    // Scanning is a feature flag (by country), and only for signed-in users.
+    final canScan =
+        ref.watch(authControllerProvider).value != null &&
+        (ref.watch(featureEnabledProvider('barcodeScanning')).value ?? false);
     return Scaffold(
       body: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark,
+        value: Theme.of(context).brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
         child: SafeArea(
           child: Form(
             key: _formKey,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 14, 24, 28),
               children: [
-                _BackLink(onTap: () => context.pop()),
+                Row(
+                  children: [
+                    Expanded(child: _BackLink(onTap: () => context.pop())),
+                    if (canScan)
+                      IconButton(
+                        tooltip: AppLocalizations.of(context).scanTitle,
+                        icon: Icon(
+                          LucideIcons.scanBarcode,
+                          color: context._brand,
+                        ),
+                        onPressed: _scan,
+                      ),
+                  ],
+                ),
                 const SizedBox(height: 7),
                 Text(
                   'Add food by hand.',
                   style: AppText.nunito(
                     32,
                     FontWeight.w900,
-                    AppColors.textPrimary,
+                    context._text,
                     height: 1.12,
                   ).copyWith(letterSpacing: -0.8),
                 ),
@@ -172,7 +244,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                   style: AppText.nunito(
                     13,
                     FontWeight.w400,
-                    AppColors.textPrimary,
+                    context._text,
                     height: 1.45,
                   ),
                 ),
@@ -251,18 +323,10 @@ class _BackLink extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 5,
           children: [
-            const Icon(
-              LucideIcons.arrowLeft,
-              size: 14,
-              color: AppColors.brandPrimary,
-            ),
+            Icon(LucideIcons.arrowLeft, size: 14, color: context._brand),
             Text(
               'Back to my food',
-              style: AppText.nunito(
-                12,
-                FontWeight.w800,
-                AppColors.brandPrimary,
-              ),
+              style: AppText.nunito(12, FontWeight.w800, context._brand),
             ),
           ],
         ),
@@ -281,7 +345,7 @@ class _FormCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
-      color: AppColors.surface,
+      color: context._surface,
       borderRadius: BorderRadius.circular(24),
       boxShadow: const [
         BoxShadow(
@@ -321,10 +385,7 @@ class _Field extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          label,
-          style: AppText.nunito(11, FontWeight.w800, AppColors.textPrimary),
-        ),
+        Text(label, style: AppText.nunito(11, FontWeight.w800, context._text)),
         const SizedBox(height: 6),
         child,
         if (error != null) ...[
@@ -337,7 +398,7 @@ class _Field extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             note,
-            style: AppText.nunito(11, FontWeight.w600, AppColors.brandPrimary),
+            style: AppText.nunito(11, FontWeight.w600, context._brand),
           ),
         ],
       ],
@@ -345,13 +406,14 @@ class _Field extends StatelessWidget {
   }
 }
 
-BoxDecoration _outlined({bool error = false}) => BoxDecoration(
-  color: AppColors.surface,
-  border: Border.all(
-    color: error ? AppColors.statusSoon : AppColors.textSecondary,
-  ),
-  borderRadius: BorderRadius.circular(12),
-);
+BoxDecoration _outlined(BuildContext context, {bool error = false}) =>
+    BoxDecoration(
+      color: context._surface,
+      border: Border.all(
+        color: error ? AppColors.statusSoon : context._textSoft,
+      ),
+      borderRadius: BorderRadius.circular(12),
+    );
 
 class _TypeField extends StatelessWidget {
   const _TypeField({required this.type, required this.onTap});
@@ -370,24 +432,20 @@ class _TypeField extends StatelessWidget {
         child: Ink(
           height: 50,
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: _outlined(),
+          decoration: _outlined(context),
           child: Row(
             spacing: 8,
             children: [
               if (type == null) ...[
                 const SizedBox(width: 3),
-                const Icon(
-                  LucideIcons.search,
-                  size: 16,
-                  color: AppColors.brandAccent,
-                ),
+                Icon(LucideIcons.search, size: 16, color: context._accent),
                 Expanded(
                   child: Text(
                     'Choose a type',
                     style: AppText.nunito(
                       13,
                       FontWeight.w400,
-                      AppColors.textSecondary,
+                      context._textSoft,
                     ),
                   ),
                 ),
@@ -405,7 +463,7 @@ class _TypeField extends StatelessWidget {
                         style: AppText.nunito(
                           13,
                           FontWeight.w900,
-                          AppColors.textPrimary,
+                          context._text,
                         ),
                       ),
                       if (type.category.isNotEmpty)
@@ -416,18 +474,14 @@ class _TypeField extends StatelessWidget {
                           style: AppText.nunito(
                             11,
                             FontWeight.w400,
-                            AppColors.textPrimary,
+                            context._text,
                           ),
                         ),
                     ],
                   ),
                 ),
               ],
-              const Icon(
-                LucideIcons.chevronDown,
-                size: 14,
-                color: AppColors.brandAccent,
-              ),
+              Icon(LucideIcons.chevronDown, size: 14, color: context._accent),
               const SizedBox(width: 3),
             ],
           ),
@@ -461,22 +515,22 @@ class _TextInput extends StatelessWidget {
       validator: validator,
       textCapitalization: textCapitalization,
       textInputAction: TextInputAction.next,
-      cursorColor: AppColors.brandAccent,
-      style: AppText.nunito(15, FontWeight.w900, AppColors.textPrimary),
+      cursorColor: context._accent,
+      style: AppText.nunito(15, FontWeight.w900, context._text),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: AppText.nunito(13, FontWeight.w400, AppColors.textSecondary),
+        hintStyle: AppText.nunito(13, FontWeight.w400, context._textSoft),
         errorStyle: AppText.nunito(11, FontWeight.w600, AppColors.statusSoon),
         isDense: true,
         filled: true,
-        fillColor: AppColors.surface,
+        fillColor: context._surface,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,
           vertical: 12,
         ),
-        border: border(AppColors.textSecondary),
-        enabledBorder: border(AppColors.textSecondary),
-        focusedBorder: border(AppColors.brandAccent),
+        border: border(context._textSoft),
+        enabledBorder: border(context._textSoft),
+        focusedBorder: border(context._accent),
         errorBorder: border(AppColors.statusSoon),
         focusedErrorBorder: border(AppColors.statusSoon),
       ),
@@ -505,9 +559,7 @@ class _StorageChoices extends StatelessWidget {
             selected: storage == selected,
             button: true,
             child: Material(
-              color: storage == selected
-                  ? AppColors.brandPrimary
-                  : AppColors.surfaceBlue,
+              color: storage == selected ? context._brand : context._pillIdle,
               shape: const StadiumBorder(),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -520,9 +572,7 @@ class _StorageChoices extends StatelessWidget {
                     style: AppText.nunito(
                       14,
                       FontWeight.w800,
-                      storage == selected
-                          ? AppColors.surface
-                          : AppColors.textPrimary,
+                      storage == selected ? context._surface : context._text,
                       height: 20 / 14,
                     ),
                   ),
@@ -559,15 +609,11 @@ class _DateField extends StatelessWidget {
         child: Ink(
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: _outlined(),
+          decoration: _outlined(context),
           child: Row(
             spacing: 8,
             children: [
-              const Icon(
-                LucideIcons.calendar,
-                size: 16,
-                color: AppColors.brandAccent,
-              ),
+              Icon(LucideIcons.calendar, size: 16, color: context._accent),
               Expanded(
                 child: date == null
                     ? Text(
@@ -575,7 +621,7 @@ class _DateField extends StatelessWidget {
                         style: AppText.nunito(
                           13,
                           FontWeight.w400,
-                          AppColors.textSecondary,
+                          context._textSoft,
                         ),
                       )
                     : Text(
@@ -583,18 +629,14 @@ class _DateField extends StatelessWidget {
                         style: AppText.nunito(
                           15,
                           FontWeight.w900,
-                          AppColors.textPrimary,
+                          context._text,
                         ),
                       ),
               ),
               if (suggested)
                 Text(
                   'suggested',
-                  style: AppText.nunito(
-                    11,
-                    FontWeight.w400,
-                    AppColors.textSecondary,
-                  ),
+                  style: AppText.nunito(11, FontWeight.w400, context._textSoft),
                 ),
             ],
           ),
@@ -612,7 +654,7 @@ class _PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.brandPrimary,
+    color: context._brand,
     borderRadius: BorderRadius.circular(16),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
@@ -623,14 +665,27 @@ class _PrimaryButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 8,
           children: [
-            const Icon(LucideIcons.check, size: 16, color: AppColors.surface),
+            Icon(LucideIcons.check, size: 16, color: context._surface),
             Text(
               label,
-              style: AppText.nunito(14, FontWeight.w900, AppColors.surface),
+              style: AppText.nunito(14, FontWeight.w900, context._surface),
             ),
           ],
         ),
       ),
     ),
   );
+}
+
+/// The form's colours from the theme, so it reads in the dark theme too.
+extension on BuildContext {
+  ColorScheme get _scheme => Theme.of(this).colorScheme;
+  bool get _isDark => Theme.of(this).brightness == Brightness.dark;
+  Color get _text => _scheme.onSurface;
+  Color get _textSoft => _scheme.onSurfaceVariant;
+  Color get _surface => _scheme.surface;
+  Color get _brand => _scheme.primary;
+  Color get _accent => _isDark ? _scheme.primary : AppColors.brandAccent;
+  Color get _pillIdle =>
+      _isDark ? AppColors.darkSurfaceBlue : AppColors.surfaceBlue;
 }

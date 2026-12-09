@@ -10,6 +10,7 @@
   "userSettings": "User settings",
   "devices": "Devices",
   "fridges": "Fridges",
+  "barcodeDatabases": "Barcode databases",
   "language": "Language",
   "theme": "Theme",
   "privacyPolicy": "Privacy policy",
@@ -125,5 +126,63 @@
   },
   "limitAccess": "Limit access until…",
   "removeAccessLimit": "Remove time limit",
-  "notificationsAllowSystem": "Notifications are off in the system settings."
+  "notificationsAllowSystem": "Notifications are off in the system settings.",
+  "scanTitle": "Scan a barcode",
+  "scanConsentTitle": "Product data from Open Food Facts",
+  "scanConsentBody": "Barcodes are looked up in a database from Open Food Facts (openfoodfacts.org). When a product is not in a database on your phone, the barcode is sent to their website. We do not share your account or fridge data with them, but like any website they can see your internet address.",
+  "scanConsentAccept": "I understand",
+  "scanNotProduct": "That is not a product barcode.",
+  "scanNotFound": "Product {code} was not found.",
+  "@scanNotFound": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scanOffline": "Not in your downloaded databases, and Open Food Facts could not be reached.",
+  "scanFailed": "Could not look up {code}.",
+  "@scanFailed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scanAttribution": "Contains data from Open Food Facts (openfoodfacts.org), available under the Open Database License (ODbL).",
+  "cameraDenied": "Camera access is needed to scan barcodes. Allow it for FridgeFriend in your phone settings.",
+  "cameraFailed": "The camera could not be started.",
+  "openSettings": "Open settings",
+  "databasesIntro": "Download the countries you shop in to scan products without internet. Anything not found is looked up on Open Food Facts.",
+  "databaseDeleteConfirm": "Delete the {name} database? Scanning falls back to the internet for its products.",
+  "@databaseDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tapToRetry": "Tap to retry",
+  "databaseDownloaded": "Downloaded",
+  "databaseUpdateAvailable": "Update available",
+  "databaseUpdate": "Update",
+  "databaseDownload": "Download",
+  "databaseProducts": "{count} products",
+  "@databaseProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "databaseUpdated": "updated {date}",
+  "@databaseUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "databaseInvalid": "The downloaded database is not valid."
 }

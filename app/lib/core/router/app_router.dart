@@ -11,6 +11,8 @@ import 'package:app/features/dashboard/presentation/widgets/food_filters.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/presentation/add_food_screen.dart';
 import 'package:app/features/fridges/presentation/fridges_screen.dart';
+import 'package:app/features/scanning/domain/scanned_product.dart';
+import 'package:app/features/scanning/presentation/scan_screen.dart';
 import 'package:app/features/notifications/presentation/notifications_bootstrap.dart';
 
 abstract final class Routes {
@@ -23,8 +25,12 @@ abstract final class Routes {
   static const expiring = '/?filter=expiring';
   static const management = '/management';
 
-  /// Takes `?storage=fridge|freezer|pantry` for where it goes by default.
+  /// Takes `?storage=fridge|freezer|pantry` for where it goes by default, and
+  /// a `ScannedProduct` as `extra` to start filled in.
   static const addFood = '/add-food';
+
+  /// Pops with a `ScannedProduct`.
+  static const scan = '/scan';
 }
 
 /// Sends signed-out users to the login screen and signed-in users away from it.
@@ -73,12 +79,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.addFood,
         builder: (_, state) => AddFoodScreen(
+          initialProduct: switch (state.extra) {
+            final ScannedProduct p => p,
+            _ => null,
+          },
           storage:
               StorageLocation.values
                   .asNameMap()[state.uri.queryParameters['storage']] ??
               StorageLocation.fridge,
         ),
       ),
+      GoRoute(path: Routes.scan, builder: (_, _) => const ScanScreen()),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) =>
             NotificationsBootstrap(child: HomeShell(shell: shell)),
