@@ -14,7 +14,12 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fridgefriend/app_locale")
             .setMethodCallHandler { call, result ->
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                val supported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                if (call.method == "isSupported") {
+                    result.success(supported)
+                    return@setMethodCallHandler
+                }
+                if (!supported) {
                     result.success(null) // no per-app language before Android 13
                     return@setMethodCallHandler
                 }

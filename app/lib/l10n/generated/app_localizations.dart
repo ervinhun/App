@@ -154,12 +154,6 @@ abstract class AppLocalizations {
   /// **'Devices'**
   String get devices;
 
-  /// No description provided for @fridges.
-  ///
-  /// In en, this message translates to:
-  /// **'Fridges'**
-  String get fridges;
-
   /// No description provided for @barcodeDatabases.
   ///
   /// In en, this message translates to:
@@ -298,30 +292,6 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get delete;
 
-  /// No description provided for @remove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove'**
-  String get remove;
-
-  /// No description provided for @leave.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave'**
-  String get leave;
-
-  /// No description provided for @create.
-  ///
-  /// In en, this message translates to:
-  /// **'Create'**
-  String get create;
-
-  /// No description provided for @join.
-  ///
-  /// In en, this message translates to:
-  /// **'Join'**
-  String get join;
-
   /// No description provided for @thisDevice.
   ///
   /// In en, this message translates to:
@@ -351,120 +321,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No signed-in devices.'**
   String get noDevices;
-
-  /// No description provided for @createFridge.
-  ///
-  /// In en, this message translates to:
-  /// **'Create a fridge'**
-  String get createFridge;
-
-  /// No description provided for @joinFridge.
-  ///
-  /// In en, this message translates to:
-  /// **'Join with invite code'**
-  String get joinFridge;
-
-  /// No description provided for @fridgeName.
-  ///
-  /// In en, this message translates to:
-  /// **'Fridge name'**
-  String get fridgeName;
-
-  /// No description provided for @inviteCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Invite code'**
-  String get inviteCode;
-
-  /// No description provided for @copyCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy code'**
-  String get copyCode;
-
-  /// No description provided for @codeCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Code copied'**
-  String get codeCopied;
-
-  /// No description provided for @regenerateCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Generate a new code'**
-  String get regenerateCode;
-
-  /// No description provided for @members.
-  ///
-  /// In en, this message translates to:
-  /// **'Members'**
-  String get members;
-
-  /// No description provided for @owner.
-  ///
-  /// In en, this message translates to:
-  /// **'Owner'**
-  String get owner;
-
-  /// No description provided for @canPut.
-  ///
-  /// In en, this message translates to:
-  /// **'Can add food'**
-  String get canPut;
-
-  /// No description provided for @canUse.
-  ///
-  /// In en, this message translates to:
-  /// **'Can use food'**
-  String get canUse;
-
-  /// No description provided for @removeMemberConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove {name} from this fridge?'**
-  String removeMemberConfirm(String name);
-
-  /// No description provided for @leaveFridge.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave fridge'**
-  String get leaveFridge;
-
-  /// No description provided for @leaveFridgeConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave {fridge}?'**
-  String leaveFridgeConfirm(String fridge);
-
-  /// No description provided for @deleteFridge.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete fridge'**
-  String get deleteFridge;
-
-  /// No description provided for @deleteFridgeConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete {fridge} and everything in it?'**
-  String deleteFridgeConfirm(String fridge);
-
-  /// No description provided for @renameFridge.
-  ///
-  /// In en, this message translates to:
-  /// **'Rename fridge'**
-  String get renameFridge;
-
-  /// No description provided for @noFridges.
-  ///
-  /// In en, this message translates to:
-  /// **'You have no fridges yet.'**
-  String get noFridges;
-
-  /// No description provided for @memberCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 member} other{{count} members}}'**
-  String memberCount(int count);
 
   /// No description provided for @retry.
   ///
@@ -501,24 +357,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send test notification'**
   String get sendTestNotification;
-
-  /// No description provided for @accessUntil.
-  ///
-  /// In en, this message translates to:
-  /// **'Access until {date}'**
-  String accessUntil(String date);
-
-  /// No description provided for @limitAccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Limit access until…'**
-  String get limitAccess;
-
-  /// No description provided for @removeAccessLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove time limit'**
-  String get removeAccessLimit;
 
   /// No description provided for @notificationsAllowSystem.
   ///

@@ -37,9 +37,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get devices => 'Eszközök';
 
   @override
-  String get fridges => 'Hűtők';
-
-  @override
   String get barcodeDatabases => 'Vonalkód-adatbázisok';
 
   @override
@@ -111,18 +108,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get delete => 'Törlés';
 
   @override
-  String get remove => 'Eltávolítás';
-
-  @override
-  String get leave => 'Kilépés';
-
-  @override
-  String get create => 'Létrehozás';
-
-  @override
-  String get join => 'Csatlakozás';
-
-  @override
   String get thisDevice => 'Ez az eszköz';
 
   @override
@@ -140,77 +125,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get noDevices => 'Nincs bejelentkezett eszköz.';
-
-  @override
-  String get createFridge => 'Hűtő létrehozása';
-
-  @override
-  String get joinFridge => 'Csatlakozás meghívóval';
-
-  @override
-  String get fridgeName => 'Hűtő neve';
-
-  @override
-  String get inviteCode => 'Meghívókód';
-
-  @override
-  String get copyCode => 'Kód másolása';
-
-  @override
-  String get codeCopied => 'Kód kimásolva';
-
-  @override
-  String get regenerateCode => 'Új kód generálása';
-
-  @override
-  String get members => 'Tagok';
-
-  @override
-  String get owner => 'Tulajdonos';
-
-  @override
-  String get canPut => 'Ételt adhat hozzá';
-
-  @override
-  String get canUse => 'Ételt használhat';
-
-  @override
-  String removeMemberConfirm(String name) {
-    return 'Eltávolítod a hűtőből: $name?';
-  }
-
-  @override
-  String get leaveFridge => 'Kilépés a hűtőből';
-
-  @override
-  String leaveFridgeConfirm(String fridge) {
-    return 'Kilépsz innen: $fridge?';
-  }
-
-  @override
-  String get deleteFridge => 'Hűtő törlése';
-
-  @override
-  String deleteFridgeConfirm(String fridge) {
-    return 'Törlöd ezt: $fridge, a tartalmával együtt?';
-  }
-
-  @override
-  String get renameFridge => 'Hűtő átnevezése';
-
-  @override
-  String get noFridges => 'Még nincs hűtőd.';
-
-  @override
-  String memberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count tag',
-      one: '1 tag',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get retry => 'Újra';
@@ -237,17 +151,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get sendTestNotification => 'Teszt értesítés küldése';
-
-  @override
-  String accessUntil(String date) {
-    return 'Hozzáférés eddig: $date';
-  }
-
-  @override
-  String get limitAccess => 'Hozzáférés korlátozása eddig…';
-
-  @override
-  String get removeAccessLimit => 'Időkorlát törlése';
 
   @override
   String get notificationsAllowSystem =>

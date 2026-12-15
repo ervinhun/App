@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -316,6 +317,17 @@ void lookupTests() {
       ).find('5449000000996');
       expect(p?.name, 'Web');
       expect(p?.quantity, '');
+      expect(p?.type, isNull);
+    });
+
+    test('a hanging catalogue does not hold up a local hit', () async {
+      final p = await ProductLookup(
+        _FakeStore(local),
+        _FakeOff(null),
+        () => Completer<List<ProductType>>().future,
+        typesTimeout: const Duration(milliseconds: 50),
+      ).find('5449000000996');
+      expect(p?.name, 'Local');
       expect(p?.type, isNull);
     });
 

@@ -9,7 +9,6 @@
   "generalSection": "General",
   "userSettings": "User settings",
   "devices": "Devices",
-  "fridges": "Fridges",
   "barcodeDatabases": "Barcode databases",
   "language": "Language",
   "theme": "Theme",
@@ -33,10 +32,6 @@
   "save": "Save",
   "cancel": "Cancel",
   "delete": "Delete",
-  "remove": "Remove",
-  "leave": "Leave",
-  "create": "Create",
-  "join": "Join",
   "thisDevice": "This device",
   "lastActive": "Last active {date}",
   "@lastActive": {
@@ -56,53 +51,6 @@
     }
   },
   "noDevices": "No signed-in devices.",
-  "createFridge": "Create a fridge",
-  "joinFridge": "Join with invite code",
-  "fridgeName": "Fridge name",
-  "inviteCode": "Invite code",
-  "copyCode": "Copy code",
-  "codeCopied": "Code copied",
-  "regenerateCode": "Generate a new code",
-  "members": "Members",
-  "owner": "Owner",
-  "canPut": "Can add food",
-  "canUse": "Can use food",
-  "removeMemberConfirm": "Remove {name} from this fridge?",
-  "@removeMemberConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "leaveFridge": "Leave fridge",
-  "leaveFridgeConfirm": "Leave {fridge}?",
-  "@leaveFridgeConfirm": {
-    "placeholders": {
-      "fridge": {
-        "type": "String"
-      }
-    }
-  },
-  "deleteFridge": "Delete fridge",
-  "deleteFridgeConfirm": "Delete {fridge} and everything in it?",
-  "@deleteFridgeConfirm": {
-    "placeholders": {
-      "fridge": {
-        "type": "String"
-      }
-    }
-  },
-  "renameFridge": "Rename fridge",
-  "noFridges": "You have no fridges yet.",
-  "memberCount": "{count, plural, =1{1 member} other{{count} members}}",
-  "@memberCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "retry": "Try again",
   "notifications": "Notifications",
   "firstWarning": "First warning",
@@ -116,16 +64,6 @@
     }
   },
   "sendTestNotification": "Send test notification",
-  "accessUntil": "Access until {date}",
-  "@accessUntil": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "limitAccess": "Limit access until…",
-  "removeAccessLimit": "Remove time limit",
   "notificationsAllowSystem": "Notifications are off in the system settings.",
   "scanTitle": "Scan a barcode",
   "scanConsentTitle": "Product data from Open Food Facts",

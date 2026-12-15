@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,6 +42,38 @@ void main() {
       expect(
         (await container.read(settingsControllerProvider.future)).locale,
         isNull,
+      );
+    },
+  );
+
+  test(
+    'Android 12 and older keep the language in shared preferences',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('fridgefriend/app_locale'),
+            (call) async => call.method == 'isSupported' ? false : null,
+          );
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+              const MethodChannel('fridgefriend/app_locale'),
+              null,
+            ),
+      );
+
+      var container = ProviderContainer();
+      addTearDown(container.dispose);
+      await container.read(settingsControllerProvider.future);
+      await container
+          .read(settingsControllerProvider.notifier)
+          .setLocale(const Locale('da'));
+
+      container = ProviderContainer();
+      expect(
+        (await container.read(settingsControllerProvider.future)).locale,
+        const Locale('da'),
       );
     },
   );

@@ -17,6 +17,7 @@ import 'package:app/features/dashboard/presentation/widgets/swipeable_food_card.
 import 'package:app/features/food/data/food_items_controller.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/scanning/domain/scanned_product.dart';
+import 'package:app/features/scanning/presentation/scan_flow.dart';
 
 /// The "My food" tab: what's in the current fridge, soonest to expire first.
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -37,7 +38,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   /// Whether the top card has already nudged to teach swiping, this session.
   bool _peeked = false;
-  bool _scanOpen = false;
 
   @override
   void didUpdateWidget(DashboardScreen old) {
@@ -88,12 +88,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   /// Long press on the add button: scan first, then add what was found.
   Future<void> _scanAndAdd() async {
-    // A second long press must not stack two scan screens on one camera.
-    if (_scanOpen) return;
-    _scanOpen = true;
-    final product = await context
-        .push<ScannedProduct>(Routes.scan)
-        .whenComplete(() => _scanOpen = false);
+    final product = await scanProduct(context);
     if (product == null || !mounted) return;
     await _addManually(product);
   }

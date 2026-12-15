@@ -103,6 +103,13 @@ class _BarcodeDatabasesPageState extends ConsumerState<BarcodeDatabasesPage> {
           padding: const EdgeInsets.only(bottom: 16),
           child: Text(l10n.databasesIntro),
         ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Text(
+            l10n.scanAttribution,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
         if (available.hasError)
           SettingsTile(
             icon: LucideIcons.refreshCw,

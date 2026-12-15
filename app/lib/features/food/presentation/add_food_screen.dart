@@ -6,7 +6,6 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/featureflags/feature_flags.dart';
-import 'package:app/core/router/app_router.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/features/auth/presentation/auth_controller.dart';
 import 'package:app/core/theme/app_text.dart';
@@ -15,6 +14,7 @@ import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
 import 'package:app/features/food/presentation/widgets/product_type_picker.dart';
 import 'package:app/features/scanning/domain/scanned_product.dart';
+import 'package:app/features/scanning/presentation/scan_flow.dart';
 import 'package:app/l10n/generated/app_localizations.dart';
 
 /// "Add manual": type in something that wasn't scanned.
@@ -48,7 +48,6 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
   /// Whether the user picked the date, rather than taking the suggestion.
   bool _datePicked = false;
   bool _showTypeError = false;
-  bool _scanOpen = false;
 
   /// Why the type was cleared, after the user moved it somewhere it isn't
   /// kept.
@@ -141,12 +140,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
 
   /// Fills in the name, amount and type of a scanned barcode.
   Future<void> _scan() async {
-    // A double tap must not stack two scan screens on one camera.
-    if (_scanOpen) return;
-    _scanOpen = true;
-    final product = await context
-        .push<ScannedProduct>(Routes.scan)
-        .whenComplete(() => _scanOpen = false);
+    final product = await scanProduct(context);
     if (product == null || !mounted) return;
     setState(() => _fill(product));
   }

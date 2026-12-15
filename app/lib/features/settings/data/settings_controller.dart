@@ -12,12 +12,21 @@ class SettingsController extends AsyncNotifier<AppSettings> {
   static const _localeKey = 'locale';
 
   /// Android 13+ has a per-app language in the system settings. It is the
-  /// source of truth there, so the two never disagree. iOS has no way to set
-  /// it from the app, so the app keeps its own choice; with none ("System
-  /// default") it follows what the user set in Settings > FridgeFriend.
+  /// source of truth there, so the two never disagree. iOS and Android 12 and
+  /// older have no way to set it from the app, so the app keeps its own
+  /// choice; with none ("System default") it follows the device language.
   static const _systemLocale = MethodChannel('fridgefriend/app_locale');
-  static bool get _usesSystemLocale =>
-      defaultTargetPlatform == TargetPlatform.android;
+  bool _usesSystemLocale = false;
+
+  Future<bool> _checkSystemLocale() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return false;
+    try {
+      return await _systemLocale.invokeMethod<bool>('isSupported') ?? false;
+    } on MissingPluginException {
+      // No native side (tests): treat it as supported, as before.
+      return true;
+    }
+  }
 
   final _prefs = SharedPreferencesAsync();
 
@@ -45,6 +54,7 @@ class SettingsController extends AsyncNotifier<AppSettings> {
     WidgetsBinding.instance.addObserver(observer);
     ref.onDispose(() => WidgetsBinding.instance.removeObserver(observer));
 
+    _usesSystemLocale = await _checkSystemLocale();
     final theme = await _prefs.getString(_themeKey);
     final locale = await _readLocale();
     return AppSettings(
