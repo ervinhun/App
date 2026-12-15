@@ -13,7 +13,6 @@ import 'package:app/features/settings/domain/app_settings.dart';
 import 'package:app/features/settings/presentation/account_page.dart';
 import 'package:app/features/settings/presentation/choice_page.dart';
 import 'package:app/features/settings/presentation/devices_page.dart';
-import 'package:app/features/settings/presentation/fridges_settings_page.dart';
 import 'package:app/features/settings/presentation/notifications_page.dart';
 import 'package:app/features/settings/presentation/widgets/settings_widgets.dart';
 import 'package:app/l10n/generated/app_localizations.dart';
@@ -95,13 +94,6 @@ class SettingsHome extends ConsumerWidget {
               title: l10n.devices,
               showChevron: true,
               onTap: () => pushSettingsPage(context, const DevicesPage()),
-            ),
-            SettingsTile(
-              icon: LucideIcons.refrigerator,
-              title: l10n.fridges,
-              showChevron: true,
-              onTap: () =>
-                  pushSettingsPage(context, const FridgesSettingsPage()),
             ),
           ],
         ),

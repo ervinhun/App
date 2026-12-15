@@ -37,9 +37,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devices => 'Devices';
 
   @override
-  String get fridges => 'Fridges';
-
-  @override
   String get language => 'Language';
 
   @override
@@ -107,18 +104,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete => 'Delete';
 
   @override
-  String get remove => 'Remove';
-
-  @override
-  String get leave => 'Leave';
-
-  @override
-  String get create => 'Create';
-
-  @override
-  String get join => 'Join';
-
-  @override
   String get thisDevice => 'This device';
 
   @override
@@ -136,77 +121,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noDevices => 'No signed-in devices.';
-
-  @override
-  String get createFridge => 'Create a fridge';
-
-  @override
-  String get joinFridge => 'Join with invite code';
-
-  @override
-  String get fridgeName => 'Fridge name';
-
-  @override
-  String get inviteCode => 'Invite code';
-
-  @override
-  String get copyCode => 'Copy code';
-
-  @override
-  String get codeCopied => 'Code copied';
-
-  @override
-  String get regenerateCode => 'Generate a new code';
-
-  @override
-  String get members => 'Members';
-
-  @override
-  String get owner => 'Owner';
-
-  @override
-  String get canPut => 'Can add food';
-
-  @override
-  String get canUse => 'Can use food';
-
-  @override
-  String removeMemberConfirm(String name) {
-    return 'Remove $name from this fridge?';
-  }
-
-  @override
-  String get leaveFridge => 'Leave fridge';
-
-  @override
-  String leaveFridgeConfirm(String fridge) {
-    return 'Leave $fridge?';
-  }
-
-  @override
-  String get deleteFridge => 'Delete fridge';
-
-  @override
-  String deleteFridgeConfirm(String fridge) {
-    return 'Delete $fridge and everything in it?';
-  }
-
-  @override
-  String get renameFridge => 'Rename fridge';
-
-  @override
-  String get noFridges => 'You have no fridges yet.';
-
-  @override
-  String memberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count members',
-      one: '1 member',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get retry => 'Try again';
@@ -233,17 +147,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sendTestNotification => 'Send test notification';
-
-  @override
-  String accessUntil(String date) {
-    return 'Access until $date';
-  }
-
-  @override
-  String get limitAccess => 'Limit access until…';
-
-  @override
-  String get removeAccessLimit => 'Remove time limit';
 
   @override
   String get notificationsAllowSystem =>

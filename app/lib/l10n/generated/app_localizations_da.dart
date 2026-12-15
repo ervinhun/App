@@ -37,9 +37,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get devices => 'Enheder';
 
   @override
-  String get fridges => 'Køleskabe';
-
-  @override
   String get language => 'Sprog';
 
   @override
@@ -108,18 +105,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get delete => 'Slet';
 
   @override
-  String get remove => 'Fjern';
-
-  @override
-  String get leave => 'Forlad';
-
-  @override
-  String get create => 'Opret';
-
-  @override
-  String get join => 'Deltag';
-
-  @override
   String get thisDevice => 'Denne enhed';
 
   @override
@@ -137,77 +122,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get noDevices => 'Ingen loggede enheder.';
-
-  @override
-  String get createFridge => 'Opret et køleskab';
-
-  @override
-  String get joinFridge => 'Deltag med invitationskode';
-
-  @override
-  String get fridgeName => 'Køleskabets navn';
-
-  @override
-  String get inviteCode => 'Invitationskode';
-
-  @override
-  String get copyCode => 'Kopiér kode';
-
-  @override
-  String get codeCopied => 'Kode kopieret';
-
-  @override
-  String get regenerateCode => 'Generér ny kode';
-
-  @override
-  String get members => 'Medlemmer';
-
-  @override
-  String get owner => 'Ejer';
-
-  @override
-  String get canPut => 'Kan tilføje mad';
-
-  @override
-  String get canUse => 'Kan bruge mad';
-
-  @override
-  String removeMemberConfirm(String name) {
-    return 'Fjern $name fra dette køleskab?';
-  }
-
-  @override
-  String get leaveFridge => 'Forlad køleskab';
-
-  @override
-  String leaveFridgeConfirm(String fridge) {
-    return 'Forlad $fridge?';
-  }
-
-  @override
-  String get deleteFridge => 'Slet køleskab';
-
-  @override
-  String deleteFridgeConfirm(String fridge) {
-    return 'Slet $fridge og alt indhold?';
-  }
-
-  @override
-  String get renameFridge => 'Omdøb køleskab';
-
-  @override
-  String get noFridges => 'Du har ingen køleskabe endnu.';
-
-  @override
-  String memberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count medlemmer',
-      one: '1 medlem',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get retry => 'Prøv igen';
@@ -234,17 +148,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get sendTestNotification => 'Send testnotifikation';
-
-  @override
-  String accessUntil(String date) {
-    return 'Adgang til $date';
-  }
-
-  @override
-  String get limitAccess => 'Begræns adgang til…';
-
-  @override
-  String get removeAccessLimit => 'Fjern tidsbegrænsning';
 
   @override
   String get notificationsAllowSystem =>
