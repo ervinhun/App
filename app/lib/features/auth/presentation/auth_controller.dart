@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:app/core/api/api_client.dart';
 import 'package:app/core/api/generated/export.dart';
 import 'package:app/core/auth/token_storage.dart';
+import 'package:app/core/device/phone_model.dart';
 import 'package:app/features/auth/data/apple_auth.dart';
 import 'package:app/features/auth/data/google_auth.dart';
 
@@ -19,6 +20,8 @@ class AuthController extends AsyncNotifier<UserDto?> {
 
   /// Sent with every sign-in and stored on the backend's session.
   String get _platform => defaultTargetPlatform.name.toLowerCase();
+
+  Future<String?> get _phoneModel => ref.read(phoneModelProvider.future);
 
   @override
   Future<UserDto?> build() async {
@@ -44,6 +47,7 @@ class AuthController extends AsyncNotifier<UserDto?> {
             body: LoginRequest(
               email: email.trim(),
               password: password,
+              phoneModel: await _phoneModel,
               platform: _platform,
             ),
           ),
@@ -62,6 +66,7 @@ class AuthController extends AsyncNotifier<UserDto?> {
           email: email.trim(),
           password: password,
           displayName: displayName.trim(),
+          phoneModel: await _phoneModel,
           platform: _platform,
         ),
       ),
@@ -80,6 +85,7 @@ class AuthController extends AsyncNotifier<UserDto?> {
             provider: 'google',
             idToken: credential.idToken,
             displayName: credential.displayName,
+            phoneModel: await _phoneModel,
             platform: _platform,
           ),
         ),
@@ -100,6 +106,7 @@ class AuthController extends AsyncNotifier<UserDto?> {
             provider: 'apple',
             idToken: credential.idToken,
             displayName: credential.displayName,
+            phoneModel: await _phoneModel,
             platform: _platform,
           ),
         ),
