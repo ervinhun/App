@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
@@ -38,7 +39,12 @@ Future<void> showFoodDetails(
               contentPadding: EdgeInsets.zero,
               leading: Icon(item.icon, size: 32, color: AppColors.brandPrimary),
               title: Text(item.name, style: AppText.title),
-              subtitle: Text('${item.amount} · ${item.storage.label}'),
+              subtitle: Text(
+                [
+                  item.amount,
+                  item.storage.label,
+                ].where((s) => s.isNotEmpty).join(' · '),
+              ),
             ),
             for (final (label, value) in [
               ('Type', item.productType),
@@ -63,22 +69,33 @@ Future<void> showFoodDetails(
               ),
             const SizedBox(height: 10),
             Wrap(
+              alignment: WrapAlignment.center,
               spacing: 8,
               runSpacing: 8,
               children: [
                 if (onOpened != null)
-                  FilledButton(
+                  FilledButton.icon(
                     onPressed: () => close(onOpened),
-                    child: const Text('Mark opened'),
+                    icon: const Icon(LucideIcons.lockOpen),
+                    label: const Text('Mark opened'),
                   ),
                 for (final to in moveTo)
-                  OutlinedButton(
+                  OutlinedButton.icon(
                     onPressed: () => close(() => onMoved(to)),
-                    child: Text('Move to ${to.label}'),
+                    icon: Icon(switch (to) {
+                      StorageLocation.fridge => LucideIcons.refrigerator,
+                      StorageLocation.freezer => LucideIcons.snowflake,
+                      StorageLocation.pantry => LucideIcons.archive,
+                    }),
+                    label: Text('Move to ${to.label}'),
                   ),
-                TextButton(
+                TextButton.icon(
                   onPressed: () => close(onRemoved),
-                  child: const Text('Remove'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.statusSoon,
+                  ),
+                  icon: const Icon(LucideIcons.trash),
+                  label: const Text('Remove'),
                 ),
               ],
             ),

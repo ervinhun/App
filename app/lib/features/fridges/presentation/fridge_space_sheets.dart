@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/api/api_client.dart';
 import 'package:app/core/theme/app_colors.dart';
@@ -96,24 +97,32 @@ Future<FridgeSpace?> showFridgeSpaceSwitcher(BuildContext context) =>
             children: [
               for (final space in spaces.all)
                 ListTile(
+                  leading: const Icon(LucideIcons.refrigerator),
                   title: Text(space.name),
                   subtitle: Text(space.isOwner ? 'Owner' : 'Member'),
+                  trailing: space.id == spaces.current?.id
+                      ? const Icon(LucideIcons.check)
+                      : null,
                   selected: space.id == spaces.current?.id,
                   onTap: () {
                     ref.read(fridgeSpacesProvider.notifier).select(space.id);
                     Navigator.pop(context);
                   },
                 ),
+              const Divider(),
               if (spaces.current?.inviteCode != null)
                 ListTile(
+                  leading: const Icon(LucideIcons.userPlus),
                   title: Text('Invite people to ${spaces.current!.name}'),
                   onTap: () => _showInvite(context),
                 ),
               ListTile(
+                leading: const Icon(LucideIcons.plus),
                 title: const Text('Create a fridge space'),
                 onTap: () => add(showCreateFridgeSpace),
               ),
               ListTile(
+                leading: const Icon(LucideIcons.keyRound),
                 title: const Text('Join with an invite code'),
                 onTap: () => add(showJoinFridgeSpace),
               ),
@@ -298,8 +307,13 @@ Future<FridgeSpace?> _showForm(
                   autofocus: true,
                   onSubmitted: (_) => send(),
                   decoration: InputDecoration(
-                    labelText: label,
+                    hintText: label,
                     errorText: error,
+                    filled: true,
+                    fillColor: AppColors.surface,
+                    border: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(12)),
+                    ),
                   ),
                 ),
                 ?extra,
