@@ -3,8 +3,10 @@ import 'package:app/core/auth/token_storage.dart';
 import 'package:app/core/storage/hint_storage.dart';
 import 'package:app/features/auth/data/google_auth.dart';
 import 'package:app/features/auth/data/guest_mode.dart';
+import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:app/features/food/data/food_items_controller.dart';
 import 'package:app/features/food/data/product_catalog_api.dart';
+import 'package:app/features/food/presentation/add_food_screen.dart';
 import 'package:app/features/notifications/data/background_refresh.dart';
 import 'package:app/features/notifications/data/notification_api.dart';
 import 'package:app/features/notifications/data/notification_service.dart';
@@ -52,6 +54,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> openSettings(WidgetTester tester) async {
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+  }
+
   setUp(() {
     tokens = FakeTokenStorage();
     api = FakeAuthClient();
@@ -73,8 +80,9 @@ void main() {
     tokens.token = 'jwt';
     await pumpApp(tester);
 
-    expect(find.text('First dibs'), findsOneWidget);
-    expect(find.textContaining('HELLO, ANNA!'), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
+    await openSettings(tester);
+    expect(find.text('Signed in as Anna'), findsOneWidget);
   }, variant: android);
 
   testWidgets('offline with a stored session: goes straight to home', (
@@ -86,22 +94,22 @@ void main() {
     api.meResult = ApiException("Can't reach the server.");
     await pumpApp(tester);
 
-    expect(find.text('First dibs'), findsOneWidget);
-    expect(find.textContaining('HELLO, ANNA!'), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
+    await openSettings(tester);
+    expect(find.text('Signed in as Anna'), findsOneWidget);
   }, variant: android);
 
-  testWidgets('Continue as guest opens the app; You offers signing in', (
+  testWidgets('Continue as guest opens the app; Settings offers signing in', (
     tester,
   ) async {
     await pumpApp(tester);
 
     await tester.tap(find.text('Continue as guest'));
     await tester.pumpAndSettle();
-    expect(find.text('First dibs'), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
     expect(guests.guest, isTrue);
 
-    await tester.tap(find.text('You'));
-    await tester.pumpAndSettle();
+    await openSettings(tester);
     expect(find.textContaining('as a guest'), findsOneWidget);
 
     await tester.tap(find.text('Sign in or create an account'));
@@ -114,7 +122,7 @@ void main() {
     guests.guest = true;
     await pumpApp(tester);
 
-    expect(find.text('First dibs'), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
   }, variant: android);
 
   testWidgets('Continue with Google signs in, sign out returns to login', (
@@ -124,10 +132,9 @@ void main() {
 
     await tester.tap(find.text('Continue with Google'));
     await tester.pumpAndSettle();
-    expect(find.text('First dibs'), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
 
-    await tester.tap(find.text('You'));
-    await tester.pumpAndSettle();
+    await openSettings(tester);
     expect(find.text('Signed in as Anna'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Sign out'));
@@ -142,8 +149,7 @@ void main() {
     await pumpApp(tester);
     expect(find.text('Chicken breasts'), findsOneWidget);
 
-    await tester.tap(find.text('You'));
-    await tester.pumpAndSettle();
+    await openSettings(tester);
     await tester.tap(find.byTooltip('Sign out'));
     await tester.pumpAndSettle();
     expect(tokens.token, isNull);
@@ -151,6 +157,60 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Chicken breasts'), findsOneWidget);
+  }, variant: android);
+
+  testWidgets('the Add button opens Add food, from any tab', (tester) async {
+    tokens.token = 'jwt';
+    await pumpApp(tester);
+
+    await openSettings(tester);
+    await tester.tap(find.byTooltip('Add food'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddFoodScreen), findsOneWidget);
+    expect(find.text('Add to fridge'), findsOneWidget);
+  }, variant: android);
+
+  testWidgets('messages float above the navigation bar', (tester) async {
+    tokens.token = 'jwt';
+    await pumpApp(tester);
+
+    await tester.drag(find.text('Chicken breasts'), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Chicken breasts removed'), findsOneWidget);
+    expect(
+      // The card itself: the SnackBar widget spans its margins too.
+      tester
+          .getRect(
+            find
+                .descendant(
+                  of: find.byType(SnackBar),
+                  matching: find.byType(Material),
+                )
+                .first,
+          )
+          .bottom,
+      lessThanOrEqualTo(tester.getRect(find.byTooltip('Add food')).top),
+    );
+  }, variant: android);
+
+  testWidgets('the navigation bar keeps clear of Android\'s buttons', (
+    tester,
+  ) async {
+    // Android's three-button bar: 48 logical pixels at the bottom.
+    const inset = FakeViewPadding(bottom: 48 * 3);
+    tester.view
+      ..devicePixelRatio = 3
+      ..padding = inset
+      ..viewPadding = inset;
+    addTearDown(tester.view.reset);
+    tokens.token = 'jwt';
+    await pumpApp(tester);
+
+    final screenBottom = tester.view.physicalSize.height / 3;
+    expect(
+      tester.getRect(find.byTooltip('Add food')).bottom,
+      screenBottom - 48 - 12,
+    );
   }, variant: android);
 
   /// A guest adds food, then signs in with Google, and is asked about it.
@@ -164,8 +224,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Oat milk'), findsOneWidget);
 
-    await tester.tap(find.text('You'));
-    await tester.pumpAndSettle();
+    await openSettings(tester);
     await tester.tap(find.text('Sign in or create an account'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue with Google'));

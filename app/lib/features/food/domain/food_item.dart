@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:app/features/food/domain/food_icons.dart';
+import 'package:app/features/food/domain/food_images.dart';
 
 enum StorageLocation { fridge, freezer, pantry }
 
@@ -91,6 +92,9 @@ class FoodItem {
 
   IconData get icon =>
       FoodIcons.forType(category: productCategory, type: productType);
+
+  String get imagePath =>
+      FoodImages.path(category: productCategory, type: productType);
 
   bool get isOpened => openedOn != null;
 

@@ -96,6 +96,8 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/food/
+    - assets/images/categories/
     - assets/data/
 
   # Variable fonts from Google Fonts (OFL, licences next to the files). Weights
