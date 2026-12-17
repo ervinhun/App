@@ -9,6 +9,7 @@ import 'package:app/core/featureflags/feature_flags.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/features/auth/presentation/auth_controller.dart';
 import 'package:app/core/theme/app_text.dart';
+import 'package:app/core/utils/ids.dart';
 import 'package:app/features/food/data/food_items_controller.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
@@ -173,7 +174,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
     if (!valid || type == null) return;
 
     final item = FoodItem(
-      id: 'local-${DateTime.now().microsecondsSinceEpoch}',
+      id: newId(),
       name: _name.text.trim(),
       amount: _amount.text.trim(),
       category: type.group,
@@ -210,7 +211,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
               children: [
                 Row(
                   children: [
-                    Expanded(child: _BackLink(onTap: () => context.pop())),
+                    Expanded(child: _BackButton(onTap: () => context.pop())),
                     if (canScan)
                       IconButton(
                         tooltip: AppLocalizations.of(context).scanTitle,
@@ -300,31 +301,24 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
   }
 }
 
-class _BackLink extends StatelessWidget {
-  const _BackLink({required this.onTap});
+/// Back to My food: just the arrow, with a full-size tap target.
+class _BackButton extends StatelessWidget {
+  const _BackButton({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.centerLeft,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 5,
-          children: [
-            Icon(LucideIcons.arrowLeft, size: 14, color: context._brand),
-            Text(
-              'Back to my food',
-              style: AppText.nunito(12, FontWeight.w800, context._brand),
-            ),
-          ],
-        ),
-      ),
+    child: IconButton(
+      onPressed: onTap,
+      tooltip: 'Back',
+      icon: const Icon(LucideIcons.arrowLeft, size: 24),
+      color: AppColors.brandPrimary,
+      // Lines the arrow up with the title below.
+      style: IconButton.styleFrom(padding: EdgeInsets.zero),
+      constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+      alignment: Alignment.centerLeft,
     ),
   );
 }
