@@ -10,6 +10,8 @@ import 'package:app/features/auth/data/guest_mode.dart';
 import 'package:app/features/auth/presentation/auth_controller.dart';
 import 'package:app/features/notifications/presentation/notifications_controller.dart';
 import 'package:app/features/notifications/presentation/notifications_off_dialog.dart';
+import 'package:app/features/settings/presentation/settings_home.dart';
+import 'package:app/l10n/generated/app_localizations.dart';
 
 /// The Settings tab: the account, and fridge management, which is a
 /// placeholder with a button that sends a test notification for now.
@@ -94,6 +96,16 @@ class SettingsScreen extends ConsumerWidget {
                 false)
               const Text('createContainer is on'),
           ],
+          const SizedBox(height: 12),
+          // The app's settings (language, theme, devices, privacy policy).
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: () => showSettings(context),
+              icon: const Icon(LucideIcons.settings),
+              label: Text(AppLocalizations.of(context).settings),
+            ),
+          ),
           const SizedBox(height: 28),
           const _Heading('Your fridges'),
           const Text('Fridge management is coming soon.'),

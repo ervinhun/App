@@ -55,8 +55,17 @@ class FakeTokenStorage extends TokenStorage {
     this.refreshToken = refreshToken;
   }
 
+  String? signInMethod;
+
+  @override
+  Future<String?> readSignInMethod() async => signInMethod;
+
+  @override
+  Future<void> writeSignInMethod(String method) async => signInMethod = method;
+
   @override
   Future<void> clear() async {
+    signInMethod = null;
     token = null;
     refreshToken = null;
     user = null;
