@@ -1,8 +1,10 @@
 {
   "@@locale": "en",
   "appTitle": "FridgeFriend",
+  "loading": "Loading…",
   "commonTryAgain": "Try again",
   "commonUndo": "Undo",
+  "commonBack": "Back",
   "errorsGeneric": "Something went wrong. Please try again.",
   "errorsOffline": "Can't reach the server. Check your connection and try again.",
   "errorsStatus": "Something went wrong ({status}).",
@@ -23,8 +25,8 @@
     }
   },
   "navMyFood": "My food",
-  "navManagement": "Management",
-  "navYou": "You",
+  "navSettings": "Settings",
+  "navAddFood": "Add food",
   "authSignOut": "Sign out",
   "loginName": "Name",
   "loginNameRequired": "Enter your name",
@@ -38,67 +40,53 @@
   "loginCreateAccount": "Create account",
   "loginSwitchToSignIn": "Have an account? Sign in",
   "loginSwitchToRegister": "New here? Create an account",
-  "loginOr": "or",
   "loginContinueWithGoogle": "Continue with Google",
   "loginContinueWithApple": "Continue with Apple",
-  "profileTitle": "You",
-  "profileSignedInAs": "Signed in as {name}",
-  "@profileSignedInAs": {
+  "loginContinueWithEmail": "Continue with email",
+  "loginContinueAsGuest": "Continue as guest",
+  "loginOtherWays": "Other ways to sign in",
+  "loginTagline": "Less waste. More ease.",
+  "loginTermsPrivacy": "Terms · Privacy",
+  "settingsTitle": "Settings",
+  "settingsAccount": "Account",
+  "settingsGuestBody": "You're using FridgeFriend as a guest. Your food is saved on this phone only. Sign in to keep it safe and share your fridge: your food comes with you.",
+  "settingsSignInOrCreate": "Sign in or create an account",
+  "settingsSignedInAs": "Signed in as {name}",
+  "@settingsSignedInAs": {
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
-  "profileCreateContainerOn": "createContainer is on",
-  "fridgesTitle": "Your fridges",
-  "fridgesComingSoon": "Fridge management is coming soon.",
-  "fridgesSendTest": "Send test notification",
-  "fridgesTestSent": "Sent: {body}",
-  "@fridgesTestSent": {
+  "settingsCreateContainerOn": "createContainer is on",
+  "settingsFridges": "Your fridges",
+  "settingsFridgesComingSoon": "Fridge management is coming soon.",
+  "settingsSendTest": "Send test notification",
+  "settingsTestSent": "Sent: {body}",
+  "@settingsTestSent": {
     "placeholders": {
       "body": {
         "type": "String"
       }
     }
   },
-  "fridgesTest1Enabled": "Feature test1 is enabled",
-  "fridgesTest1Dialog": "This is enabled",
+  "settingsTest1Enabled": "Feature test1 is enabled",
+  "settingsTest1Dialog": "This is enabled",
   "notificationsOffTitle": "Notifications are off",
   "notificationsOffBody": "You won't be told about food that is about to expire until you turn notifications on for FridgeFriend.",
   "notificationsOffNotNow": "Not now",
   "notificationsOffOpenSettings": "Open settings",
-  "dashboardGreeting": "{date} · Hello, {name}!",
-  "@dashboardGreeting": {
-    "placeholders": {
-      "date": {
-        "type": "DateTime",
-        "format": "MMMEd"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "dashboardUserNameFallback": "there",
+  "guestFoodTitle": "Add food to your account?",
+  "guestFoodBody": "You have food saved on this phone. Would you like to add it to your account?",
+  "guestFoodAddToAccount": "Add to account",
+  "guestFoodKeepOnPhone": "Keep on this phone",
   "dashboardNotificationsUnread": "Notifications, unread",
   "dashboardSearchFood": "Search food",
   "dashboardGridView": "Grid view",
   "dashboardListView": "List view",
-  "dashboardFilter": "{filter, select, all{All} expiring{Expiring} dairy{Dairy} veg{Veg} meat{Meat} fish{Fish} other{}}",
-  "@dashboardFilter": {
-    "description": "A dashboard filter chip, by FoodFilter name.",
-    "placeholders": {
-      "filter": {
-        "type": "String"
-      }
-    }
-  },
-  "dashboardFirstDibs": "First dibs",
   "dashboardEmptyStorage": "Nothing in here yet.",
   "dashboardNoMatches": "No food matches.",
-  "dashboardScan": "Scan",
-  "dashboardAddManual": "Add manual",
   "dashboardComingSoon": "{feature} is coming soon.",
   "@dashboardComingSoon": {
     "placeholders": {
@@ -107,10 +95,8 @@
       }
     }
   },
-  "dashboardFeatureScanning": "Scanning",
   "dashboardFeatureSwitchingFridges": "Switching fridges",
   "dashboardFeatureNotifications": "Notifications",
-  "dashboardFeatureMoreFilters": "More filters",
   "dashboardOpenedUndo": "{name} opened · eat by {date}",
   "@dashboardOpenedUndo": {
     "placeholders": {
@@ -139,9 +125,61 @@
       }
     }
   },
+  "dashboardSyncRejected": "Some changes couldn't be saved: someone else removed that food, or you can no longer change this fridge.",
+  "dashboardSyncFailed": "Couldn't refresh your food. What's on this phone is kept, and it's tried again later.",
+  "offlineBanner": "You're offline. Changes are saved on this phone and sync when you're back online.",
+  "offlineChangesWaiting": "{count, plural, one{{count} change is waiting.} other{{count} changes are waiting.}}",
+  "@offlineChangesWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardSwipeHintTitle": "Tip:",
   "dashboardSwipeHintBody": "swipe a card → to mark it opened, or ← to remove it.",
   "dashboardSwipeHintClose": "Close tip",
+  "filtersTitle": "Sort & filter",
+  "filtersButton": "Sort and filter",
+  "filtersReset": "Reset",
+  "filtersSortBy": "Sort by",
+  "filtersShow": "Show",
+  "filtersShowCount": "{count, plural, one{Show {count} food} other{Show {count} foods}}",
+  "@filtersShowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filtersTapToReverse": "Tap again to reverse",
+  "sortLabel": "{sort, select, expiry{Expiry date} added{Recently added} name{Name} other{}}",
+  "@sortLabel": {
+    "description": "A way to sort the food, by FoodSort name.",
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "sortDetail": "{sort, select, expiry{Soonest first} added{Newest first} name{A to Z} other{}}",
+  "@sortDetail": {
+    "description": "Which way round a FoodSort is, by its name.",
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "sortDetailReversed": "{sort, select, expiry{Latest first} added{Oldest first} name{Z to A} other{}}",
+  "@sortDetailReversed": {
+    "description": "The other way round from sortDetail.",
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
   "foodUnopened": "Unopened",
   "foodOpenedOn": "Opened {date}",
   "@foodOpenedOn": {
@@ -164,7 +202,6 @@
   },
   "foodMarkOpened": "Mark opened",
   "foodRemove": "Remove",
-  "addFoodBack": "Back to my food",
   "addFoodTitle": "Add food by hand.",
   "addFoodSubtitle": "Pick what it is and we'll suggest when it needs eating.",
   "addFoodWhereDoesItGo": "Where does it go?",

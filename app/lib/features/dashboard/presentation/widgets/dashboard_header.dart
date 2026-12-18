@@ -6,65 +6,38 @@ import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/l10n/l10n.dart';
 
-/// The logo, fridge switcher and notifications, then the greeting and title.
+/// The logo, fridge switcher and notifications.
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({
     super.key,
     required this.fridgeName,
-    required this.userName,
-    required this.today,
     required this.hasUnread,
     required this.onSwitchFridge,
     required this.onNotifications,
   });
 
   final String fridgeName;
-  final String userName;
-  final DateTime today;
   final bool hasUnread;
   final VoidCallback onSwitchFridge;
   final VoidCallback onNotifications;
 
   @override
-  Widget build(BuildContext context) {
-    final greeting = context.l10n.dashboardGreeting(today, userName);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            // Shrinks rather than overflows on narrow screens or large text.
-            const Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: _Brand(),
-              ),
-            ),
-            const SizedBox(width: 8),
-            _FridgeSwitcher(name: fridgeName, onTap: onSwitchFridge),
-            const SizedBox(width: 8),
-            _NotificationsButton(hasUnread: hasUnread, onTap: onNotifications),
-          ],
+  Widget build(BuildContext context) => Row(
+    children: [
+      // Shrinks rather than overflows on narrow screens or large text.
+      const Expanded(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: _Brand(),
         ),
-        const SizedBox(height: 18),
-        Text(
-          greeting.toUpperCase(),
-          style: AppText.nunito(10, FontWeight.w600, AppColors.statusUpcoming),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          fridgeName,
-          style: AppText.nunito(
-            34,
-            FontWeight.w800,
-            AppColors.textPrimary,
-            height: 1.08,
-          ),
-        ),
-      ],
-    );
-  }
+      ),
+      const SizedBox(width: 8),
+      _FridgeSwitcher(name: fridgeName, onTap: onSwitchFridge),
+      const SizedBox(width: 8),
+      _NotificationsButton(hasUnread: hasUnread, onTap: onNotifications),
+    ],
+  );
 }
 
 class _Brand extends StatelessWidget {

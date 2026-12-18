@@ -72,10 +72,6 @@ class _SwipeableFoodCardState extends State<SwipeableFoodCard>
   /// Whether the current swipe has gone far enough to act when released.
   bool _armed = false;
 
-  /// Whether the card is off its resting place, being dragged or springing
-  /// back. Its urgency edge would look odd against the swipe colour then.
-  bool _moving = false;
-
   @override
   void initState() {
     super.initState();
@@ -103,13 +99,9 @@ class _SwipeableFoodCardState extends State<SwipeableFoodCard>
   }
 
   void _onUpdate(DismissUpdateDetails details) {
-    final moving = details.progress > 0;
-    if (details.reached == _armed && moving == _moving) return;
-    if (details.reached && !_armed) HapticFeedback.mediumImpact();
-    setState(() {
-      _armed = details.reached;
-      _moving = moving;
-    });
+    if (details.reached == _armed) return;
+    if (details.reached) HapticFeedback.mediumImpact();
+    setState(() => _armed = details.reached);
   }
 
   Future<bool> _confirm(DismissDirection direction) async {
@@ -132,11 +124,10 @@ class _SwipeableFoodCardState extends State<SwipeableFoodCard>
   Widget build(BuildContext context) {
     final item = widget.item;
     final canOpen = !item.isOpened;
-    FoodCard card({required bool atRest}) => FoodCard(
+    final card = FoodCard(
       item: item,
       today: widget.today,
       compact: widget.compact,
-      showStatusEdge: atRest,
     );
 
     // One rounded outline for the card and what's behind it: the card's
@@ -187,7 +178,7 @@ class _SwipeableFoodCardState extends State<SwipeableFoodCard>
               animation: _peekOffset,
               builder: (context, _) {
                 final dx = _peekOffset.value;
-                if (dx == 0) return card(atRest: !_moving);
+                if (dx == 0) return card;
                 return Stack(
                   children: [
                     Positioned.fill(
@@ -195,10 +186,7 @@ class _SwipeableFoodCardState extends State<SwipeableFoodCard>
                           ? const _SwipeBackground.open(armed: false)
                           : const _SwipeBackground.remove(armed: false),
                     ),
-                    Transform.translate(
-                      offset: Offset(dx, 0),
-                      child: card(atRest: false),
-                    ),
+                    Transform.translate(offset: Offset(dx, 0), child: card),
                   ],
                 );
               },

@@ -100,6 +100,12 @@ abstract class AppLocalizations {
   /// **'FridgeFriend'**
   String get appTitle;
 
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get loading;
+
   /// No description provided for @commonTryAgain.
   ///
   /// In en, this message translates to:
@@ -111,6 +117,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get commonUndo;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get commonBack;
 
   /// No description provided for @errorsGeneric.
   ///
@@ -142,17 +154,17 @@ abstract class AppLocalizations {
   /// **'My food'**
   String get navMyFood;
 
-  /// No description provided for @navManagement.
+  /// No description provided for @navSettings.
   ///
   /// In en, this message translates to:
-  /// **'Management'**
-  String get navManagement;
+  /// **'Settings'**
+  String get navSettings;
 
-  /// No description provided for @navYou.
+  /// No description provided for @navAddFood.
   ///
   /// In en, this message translates to:
-  /// **'You'**
-  String get navYou;
+  /// **'Add food'**
+  String get navAddFood;
 
   /// No description provided for @authSignOut.
   ///
@@ -232,12 +244,6 @@ abstract class AppLocalizations {
   /// **'New here? Create an account'**
   String get loginSwitchToRegister;
 
-  /// No description provided for @loginOr.
-  ///
-  /// In en, this message translates to:
-  /// **'or'**
-  String get loginOr;
-
   /// No description provided for @loginContinueWithGoogle.
   ///
   /// In en, this message translates to:
@@ -250,59 +256,107 @@ abstract class AppLocalizations {
   /// **'Continue with Apple'**
   String get loginContinueWithApple;
 
-  /// No description provided for @profileTitle.
+  /// No description provided for @loginContinueWithEmail.
   ///
   /// In en, this message translates to:
-  /// **'You'**
-  String get profileTitle;
+  /// **'Continue with email'**
+  String get loginContinueWithEmail;
 
-  /// No description provided for @profileSignedInAs.
+  /// No description provided for @loginContinueAsGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue as guest'**
+  String get loginContinueAsGuest;
+
+  /// No description provided for @loginOtherWays.
+  ///
+  /// In en, this message translates to:
+  /// **'Other ways to sign in'**
+  String get loginOtherWays;
+
+  /// No description provided for @loginTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Less waste. More ease.'**
+  String get loginTagline;
+
+  /// No description provided for @loginTermsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms · Privacy'**
+  String get loginTermsPrivacy;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsAccount;
+
+  /// No description provided for @settingsGuestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re using FridgeFriend as a guest. Your food is saved on this phone only. Sign in to keep it safe and share your fridge: your food comes with you.'**
+  String get settingsGuestBody;
+
+  /// No description provided for @settingsSignInOrCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create an account'**
+  String get settingsSignInOrCreate;
+
+  /// No description provided for @settingsSignedInAs.
   ///
   /// In en, this message translates to:
   /// **'Signed in as {name}'**
-  String profileSignedInAs(String name);
+  String settingsSignedInAs(String name);
 
-  /// No description provided for @profileCreateContainerOn.
+  /// No description provided for @settingsCreateContainerOn.
   ///
   /// In en, this message translates to:
   /// **'createContainer is on'**
-  String get profileCreateContainerOn;
+  String get settingsCreateContainerOn;
 
-  /// No description provided for @fridgesTitle.
+  /// No description provided for @settingsFridges.
   ///
   /// In en, this message translates to:
   /// **'Your fridges'**
-  String get fridgesTitle;
+  String get settingsFridges;
 
-  /// No description provided for @fridgesComingSoon.
+  /// No description provided for @settingsFridgesComingSoon.
   ///
   /// In en, this message translates to:
   /// **'Fridge management is coming soon.'**
-  String get fridgesComingSoon;
+  String get settingsFridgesComingSoon;
 
-  /// No description provided for @fridgesSendTest.
+  /// No description provided for @settingsSendTest.
   ///
   /// In en, this message translates to:
   /// **'Send test notification'**
-  String get fridgesSendTest;
+  String get settingsSendTest;
 
-  /// No description provided for @fridgesTestSent.
+  /// No description provided for @settingsTestSent.
   ///
   /// In en, this message translates to:
   /// **'Sent: {body}'**
-  String fridgesTestSent(String body);
+  String settingsTestSent(String body);
 
-  /// No description provided for @fridgesTest1Enabled.
+  /// No description provided for @settingsTest1Enabled.
   ///
   /// In en, this message translates to:
   /// **'Feature test1 is enabled'**
-  String get fridgesTest1Enabled;
+  String get settingsTest1Enabled;
 
-  /// No description provided for @fridgesTest1Dialog.
+  /// No description provided for @settingsTest1Dialog.
   ///
   /// In en, this message translates to:
   /// **'This is enabled'**
-  String get fridgesTest1Dialog;
+  String get settingsTest1Dialog;
 
   /// No description provided for @notificationsOffTitle.
   ///
@@ -328,17 +382,29 @@ abstract class AppLocalizations {
   /// **'Open settings'**
   String get notificationsOffOpenSettings;
 
-  /// No description provided for @dashboardGreeting.
+  /// No description provided for @guestFoodTitle.
   ///
   /// In en, this message translates to:
-  /// **'{date} · Hello, {name}!'**
-  String dashboardGreeting(DateTime date, String name);
+  /// **'Add food to your account?'**
+  String get guestFoodTitle;
 
-  /// No description provided for @dashboardUserNameFallback.
+  /// No description provided for @guestFoodBody.
   ///
   /// In en, this message translates to:
-  /// **'there'**
-  String get dashboardUserNameFallback;
+  /// **'You have food saved on this phone. Would you like to add it to your account?'**
+  String get guestFoodBody;
+
+  /// No description provided for @guestFoodAddToAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to account'**
+  String get guestFoodAddToAccount;
+
+  /// No description provided for @guestFoodKeepOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep on this phone'**
+  String get guestFoodKeepOnPhone;
 
   /// No description provided for @dashboardNotificationsUnread.
   ///
@@ -364,18 +430,6 @@ abstract class AppLocalizations {
   /// **'List view'**
   String get dashboardListView;
 
-  /// A dashboard filter chip, by FoodFilter name.
-  ///
-  /// In en, this message translates to:
-  /// **'{filter, select, all{All} expiring{Expiring} dairy{Dairy} veg{Veg} meat{Meat} fish{Fish} other{}}'**
-  String dashboardFilter(String filter);
-
-  /// No description provided for @dashboardFirstDibs.
-  ///
-  /// In en, this message translates to:
-  /// **'First dibs'**
-  String get dashboardFirstDibs;
-
   /// No description provided for @dashboardEmptyStorage.
   ///
   /// In en, this message translates to:
@@ -388,29 +442,11 @@ abstract class AppLocalizations {
   /// **'No food matches.'**
   String get dashboardNoMatches;
 
-  /// No description provided for @dashboardScan.
-  ///
-  /// In en, this message translates to:
-  /// **'Scan'**
-  String get dashboardScan;
-
-  /// No description provided for @dashboardAddManual.
-  ///
-  /// In en, this message translates to:
-  /// **'Add manual'**
-  String get dashboardAddManual;
-
   /// No description provided for @dashboardComingSoon.
   ///
   /// In en, this message translates to:
   /// **'{feature} is coming soon.'**
   String dashboardComingSoon(String feature);
-
-  /// No description provided for @dashboardFeatureScanning.
-  ///
-  /// In en, this message translates to:
-  /// **'Scanning'**
-  String get dashboardFeatureScanning;
 
   /// No description provided for @dashboardFeatureSwitchingFridges.
   ///
@@ -423,12 +459,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications'**
   String get dashboardFeatureNotifications;
-
-  /// No description provided for @dashboardFeatureMoreFilters.
-  ///
-  /// In en, this message translates to:
-  /// **'More filters'**
-  String get dashboardFeatureMoreFilters;
 
   /// No description provided for @dashboardOpenedUndo.
   ///
@@ -448,6 +478,30 @@ abstract class AppLocalizations {
   /// **'{name} removed'**
   String dashboardRemovedUndo(String name);
 
+  /// No description provided for @dashboardSyncRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes couldn\'t be saved: someone else removed that food, or you can no longer change this fridge.'**
+  String get dashboardSyncRejected;
+
+  /// No description provided for @dashboardSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh your food. What\'s on this phone is kept, and it\'s tried again later.'**
+  String get dashboardSyncFailed;
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Changes are saved on this phone and sync when you\'re back online.'**
+  String get offlineBanner;
+
+  /// No description provided for @offlineChangesWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} change is waiting.} other{{count} changes are waiting.}}'**
+  String offlineChangesWaiting(int count);
+
   /// No description provided for @dashboardSwipeHintTitle.
   ///
   /// In en, this message translates to:
@@ -465,6 +519,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close tip'**
   String get dashboardSwipeHintClose;
+
+  /// No description provided for @filtersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort & filter'**
+  String get filtersTitle;
+
+  /// No description provided for @filtersButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort and filter'**
+  String get filtersButton;
+
+  /// No description provided for @filtersReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get filtersReset;
+
+  /// No description provided for @filtersSortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get filtersSortBy;
+
+  /// No description provided for @filtersShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get filtersShow;
+
+  /// No description provided for @filtersShowCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Show {count} food} other{Show {count} foods}}'**
+  String filtersShowCount(int count);
+
+  /// No description provided for @filtersTapToReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap again to reverse'**
+  String get filtersTapToReverse;
+
+  /// A way to sort the food, by FoodSort name.
+  ///
+  /// In en, this message translates to:
+  /// **'{sort, select, expiry{Expiry date} added{Recently added} name{Name} other{}}'**
+  String sortLabel(String sort);
+
+  /// Which way round a FoodSort is, by its name.
+  ///
+  /// In en, this message translates to:
+  /// **'{sort, select, expiry{Soonest first} added{Newest first} name{A to Z} other{}}'**
+  String sortDetail(String sort);
+
+  /// The other way round from sortDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{sort, select, expiry{Latest first} added{Oldest first} name{Z to A} other{}}'**
+  String sortDetailReversed(String sort);
 
   /// No description provided for @foodUnopened.
   ///
@@ -507,12 +621,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove'**
   String get foodRemove;
-
-  /// No description provided for @addFoodBack.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to my food'**
-  String get addFoodBack;
 
   /// No description provided for @addFoodTitle.
   ///

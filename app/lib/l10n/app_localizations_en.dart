@@ -13,10 +13,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'FridgeFriend';
 
   @override
+  String get loading => 'Loading…';
+
+  @override
   String get commonTryAgain => 'Try again';
 
   @override
   String get commonUndo => 'Undo';
+
+  @override
+  String get commonBack => 'Back';
 
   @override
   String get errorsGeneric => 'Something went wrong. Please try again.';
@@ -45,10 +51,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMyFood => 'My food';
 
   @override
-  String get navManagement => 'Management';
+  String get navSettings => 'Settings';
 
   @override
-  String get navYou => 'You';
+  String get navAddFood => 'Add food';
 
   @override
   String get authSignOut => 'Sign out';
@@ -90,44 +96,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginSwitchToRegister => 'New here? Create an account';
 
   @override
-  String get loginOr => 'or';
-
-  @override
   String get loginContinueWithGoogle => 'Continue with Google';
 
   @override
   String get loginContinueWithApple => 'Continue with Apple';
 
   @override
-  String get profileTitle => 'You';
+  String get loginContinueWithEmail => 'Continue with email';
 
   @override
-  String profileSignedInAs(String name) {
+  String get loginContinueAsGuest => 'Continue as guest';
+
+  @override
+  String get loginOtherWays => 'Other ways to sign in';
+
+  @override
+  String get loginTagline => 'Less waste. More ease.';
+
+  @override
+  String get loginTermsPrivacy => 'Terms · Privacy';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get settingsGuestBody =>
+      'You\'re using FridgeFriend as a guest. Your food is saved on this phone only. Sign in to keep it safe and share your fridge: your food comes with you.';
+
+  @override
+  String get settingsSignInOrCreate => 'Sign in or create an account';
+
+  @override
+  String settingsSignedInAs(String name) {
     return 'Signed in as $name';
   }
 
   @override
-  String get profileCreateContainerOn => 'createContainer is on';
+  String get settingsCreateContainerOn => 'createContainer is on';
 
   @override
-  String get fridgesTitle => 'Your fridges';
+  String get settingsFridges => 'Your fridges';
 
   @override
-  String get fridgesComingSoon => 'Fridge management is coming soon.';
+  String get settingsFridgesComingSoon => 'Fridge management is coming soon.';
 
   @override
-  String get fridgesSendTest => 'Send test notification';
+  String get settingsSendTest => 'Send test notification';
 
   @override
-  String fridgesTestSent(String body) {
+  String settingsTestSent(String body) {
     return 'Sent: $body';
   }
 
   @override
-  String get fridgesTest1Enabled => 'Feature test1 is enabled';
+  String get settingsTest1Enabled => 'Feature test1 is enabled';
 
   @override
-  String get fridgesTest1Dialog => 'This is enabled';
+  String get settingsTest1Dialog => 'This is enabled';
 
   @override
   String get notificationsOffTitle => 'Notifications are off';
@@ -143,15 +171,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsOffOpenSettings => 'Open settings';
 
   @override
-  String dashboardGreeting(DateTime date, String name) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMEd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return '$dateString · Hello, $name!';
-  }
+  String get guestFoodTitle => 'Add food to your account?';
 
   @override
-  String get dashboardUserNameFallback => 'there';
+  String get guestFoodBody =>
+      'You have food saved on this phone. Would you like to add it to your account?';
+
+  @override
+  String get guestFoodAddToAccount => 'Add to account';
+
+  @override
+  String get guestFoodKeepOnPhone => 'Keep on this phone';
 
   @override
   String get dashboardNotificationsUnread => 'Notifications, unread';
@@ -166,33 +196,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardListView => 'List view';
 
   @override
-  String dashboardFilter(String filter) {
-    String _temp0 = intl.Intl.selectLogic(filter, {
-      'all': 'All',
-      'expiring': 'Expiring',
-      'dairy': 'Dairy',
-      'veg': 'Veg',
-      'meat': 'Meat',
-      'fish': 'Fish',
-      'other': '',
-    });
-    return '$_temp0';
-  }
-
-  @override
-  String get dashboardFirstDibs => 'First dibs';
-
-  @override
   String get dashboardEmptyStorage => 'Nothing in here yet.';
 
   @override
   String get dashboardNoMatches => 'No food matches.';
-
-  @override
-  String get dashboardScan => 'Scan';
-
-  @override
-  String get dashboardAddManual => 'Add manual';
 
   @override
   String dashboardComingSoon(String feature) {
@@ -200,16 +207,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dashboardFeatureScanning => 'Scanning';
-
-  @override
   String get dashboardFeatureSwitchingFridges => 'Switching fridges';
 
   @override
   String get dashboardFeatureNotifications => 'Notifications';
-
-  @override
-  String get dashboardFeatureMoreFilters => 'More filters';
 
   @override
   String dashboardOpenedUndo(String name, DateTime date) {
@@ -230,6 +231,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get dashboardSyncRejected =>
+      'Some changes couldn\'t be saved: someone else removed that food, or you can no longer change this fridge.';
+
+  @override
+  String get dashboardSyncFailed =>
+      'Couldn\'t refresh your food. What\'s on this phone is kept, and it\'s tried again later.';
+
+  @override
+  String get offlineBanner =>
+      'You\'re offline. Changes are saved on this phone and sync when you\'re back online.';
+
+  @override
+  String offlineChangesWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes are waiting.',
+      one: '$count change is waiting.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dashboardSwipeHintTitle => 'Tip:';
 
   @override
@@ -238,6 +262,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardSwipeHintClose => 'Close tip';
+
+  @override
+  String get filtersTitle => 'Sort & filter';
+
+  @override
+  String get filtersButton => 'Sort and filter';
+
+  @override
+  String get filtersReset => 'Reset';
+
+  @override
+  String get filtersSortBy => 'Sort by';
+
+  @override
+  String get filtersShow => 'Show';
+
+  @override
+  String filtersShowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count foods',
+      one: 'Show $count food',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filtersTapToReverse => 'Tap again to reverse';
+
+  @override
+  String sortLabel(String sort) {
+    String _temp0 = intl.Intl.selectLogic(sort, {
+      'expiry': 'Expiry date',
+      'added': 'Recently added',
+      'name': 'Name',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String sortDetail(String sort) {
+    String _temp0 = intl.Intl.selectLogic(sort, {
+      'expiry': 'Soonest first',
+      'added': 'Newest first',
+      'name': 'A to Z',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String sortDetailReversed(String sort) {
+    String _temp0 = intl.Intl.selectLogic(sort, {
+      'expiry': 'Latest first',
+      'added': 'Oldest first',
+      'name': 'Z to A',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get foodUnopened => 'Unopened';
@@ -272,9 +358,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get foodRemove => 'Remove';
-
-  @override
-  String get addFoodBack => 'Back to my food';
 
   @override
   String get addFoodTitle => 'Add food by hand.';
