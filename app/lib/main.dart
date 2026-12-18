@@ -8,9 +8,11 @@ import 'package:app/core/sync/sync_controller.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/features/food/data/food_items_controller.dart';
 import 'package:app/features/food/data/product_catalog_api.dart';
+import 'package:app/l10n/l10n.dart';
 
-void main() {
+Future<void> main() async {
   ApiConfig.validate();
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const ProviderScope(child: FridgeFriendApp()));
 }
 
@@ -29,7 +31,9 @@ class FridgeFriendApp extends ConsumerWidget {
     ref.listen(syncControllerProvider, (_, _) {});
     ref.watch(featureFlagRefreshProvider);
     return MaterialApp.router(
-      title: 'FridgeFriend',
+      onGenerateTitle: (context) => context.l10n.appTitle,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: AppTheme.light,
       routerConfig: ref.watch(routerProvider),
     );
