@@ -10,6 +10,7 @@ import 'package:app/features/food/data/sample_food.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
 import 'package:app/features/food/presentation/add_food_screen.dart';
+import 'package:app/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -94,7 +95,10 @@ void main() {
                 Stream.fromFuture(loadTypes?.call() ?? Future.value(types)),
           ),
         ],
-        child: MaterialApp.router(routerConfig: router),
+        child: MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          routerConfig: router,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -152,7 +156,7 @@ void main() {
     final now = DateTime.now();
     final suggested = DateTime(now.year, now.month, now.day + 7);
     expect(
-      find.text(DateFormat('EEE, d MMM y').format(suggested)),
+      find.text(DateFormat.yMMMEd('en').format(suggested)),
       findsOneWidget,
     );
     expect(find.text('suggested'), findsOneWidget);
@@ -266,7 +270,7 @@ void main() {
 
   String inDays(int days) {
     final now = DateTime.now();
-    return DateFormat('EEE, d MMM y')
+    return DateFormat.yMMMEd('en')
         .format(DateTime(now.year, now.month, now.day + days));
   }
 

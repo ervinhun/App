@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/data/guest_food_question.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// Asks, over [child], whether to add the food a guest added on this phone to
 /// the account just signed in to, when the sync controller wants to know.
@@ -93,7 +94,7 @@ class _GuestFoodDialog extends StatelessWidget {
               spacing: 10,
               children: [
                 Text(
-                  'Add food to your account?',
+                  context.l10n.guestFoodTitle,
                   textAlign: TextAlign.center,
                   style: AppText.nunito(
                     25,
@@ -103,8 +104,7 @@ class _GuestFoodDialog extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'You have food saved on this phone. Would you like to add it '
-                  'to your account?',
+                  context.l10n.guestFoodBody,
                   textAlign: TextAlign.center,
                   style: AppText.nunito(
                     15,
@@ -120,13 +120,13 @@ class _GuestFoodDialog extends StatelessWidget {
               spacing: 10,
               children: [
                 _DialogButton(
-                  label: 'Add to account',
+                  label: context.l10n.guestFoodAddToAccount,
                   color: AppColors.brandPrimary,
                   textColor: AppColors.surface,
                   onPressed: () => Navigator.pop(context, true),
                 ),
                 _DialogButton(
-                  label: 'Keep on this phone',
+                  label: context.l10n.guestFoodKeepOnPhone,
                   color: AppColors.surfaceBlue,
                   textColor: AppColors.textPrimary,
                   onPressed: () => Navigator.pop(context, false),

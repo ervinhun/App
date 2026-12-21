@@ -103,7 +103,7 @@ class NotificationsPage extends ConsumerWidget {
           fridges.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => SettingsTile(
-              title: ApiException.messageFor(e),
+              title: ApiException.messageFor(e, l10n),
               subtitle: l10n.retry,
               onTap: () => ref.invalidate(_fridgeSettingsProvider),
             ),

@@ -1,6 +1,7 @@
 import 'package:app/core/api/api_client.dart';
 import 'package:app/core/device/phone_model.dart';
 import 'package:app/core/auth/token_storage.dart';
+import 'package:app/core/featureflags/feature_flags.dart';
 import 'package:app/features/auth/data/google_auth.dart';
 import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:app/main.dart';
@@ -14,10 +15,12 @@ import '../fakes.dart';
 void main() {
   late FakeAuthClient api;
   late FakeGoogleAuth google;
+  late bool emailLogin;
 
   setUp(() {
     api = FakeAuthClient();
     google = FakeGoogleAuth();
+    emailLogin = true;
   });
 
   Future<void> pumpApp(WidgetTester tester) async {
@@ -30,6 +33,9 @@ void main() {
           signInClientProvider.overrideWithValue(api),
           phoneModelProvider.overrideWith((_) async => 'Pixel 8'),
           googleAuthProvider.overrideWithValue(google),
+          featureEnabledProvider.overrideWith(
+            (ref, feature) => feature == 'emailLogin' && emailLogin,
+          ),
         ],
         child: const FridgeFriendApp(),
       ),
@@ -71,6 +77,16 @@ void main() {
     await tester.enterText(field('Confirm password'), confirmation);
     await tap(tester, 'Create account');
   }
+
+  testWidgets('emailLogin off: no way to continue with email', (tester) async {
+    emailLogin = false;
+
+    await pumpApp(tester);
+
+    expect(find.text('Continue with email'), findsNothing);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Continue as guest'), findsOneWidget);
+  });
 
   testWidgets('shows the message of a backend error', (tester) async {
     api.signInError = ApiException('Invalid sign-in token.', statusCode: 401);

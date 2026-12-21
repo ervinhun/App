@@ -10,12 +10,13 @@ import 'package:app/core/router/app_router.dart';
 import 'package:app/core/sync/sync_controller.dart';
 import 'package:app/core/theme/app_theme.dart';
 import 'package:app/features/settings/data/settings_controller.dart';
-import 'package:app/l10n/generated/app_localizations.dart';
 import 'package:app/features/food/data/food_items_controller.dart';
 import 'package:app/features/food/data/product_catalog_api.dart';
+import 'package:app/l10n/l10n.dart';
 
-void main() {
+Future<void> main() async {
   ApiConfig.validate();
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const ProviderScope(child: FridgeFriendApp()));
 }
 
@@ -35,7 +36,7 @@ class FridgeFriendApp extends ConsumerWidget {
     ref.watch(featureFlagRefreshProvider);
     final settings = ref.watch(settingsControllerProvider).value;
     return MaterialApp.router(
-      title: 'FridgeFriend',
+      onGenerateTitle: (context) => context.l10n.appTitle,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: settings?.themeMode ?? ThemeMode.system,

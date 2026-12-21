@@ -100,6 +100,690 @@ abstract class AppLocalizations {
     Locale('hu'),
   ];
 
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FridgeFriend'**
+  String get appTitle;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get loading;
+
+  /// No description provided for @commonTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get commonTryAgain;
+
+  /// No description provided for @commonUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get commonUndo;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get commonBack;
+
+  /// No description provided for @errorsGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorsGeneric;
+
+  /// No description provided for @errorsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the server. Check your connection and try again.'**
+  String get errorsOffline;
+
+  /// No description provided for @errorsStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong ({status}).'**
+  String errorsStatus(int status);
+
+  /// A storage location, by StorageLocation name.
+  ///
+  /// In en, this message translates to:
+  /// **'{location, select, fridge{Fridge} freezer{Freezer} pantry{Pantry} other{}}'**
+  String storage(String location);
+
+  /// No description provided for @navMyFood.
+  ///
+  /// In en, this message translates to:
+  /// **'My food'**
+  String get navMyFood;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @navAddFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Add food'**
+  String get navAddFood;
+
+  /// No description provided for @authSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get authSignOut;
+
+  /// No description provided for @loginName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get loginName;
+
+  /// No description provided for @loginNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get loginNameRequired;
+
+  /// No description provided for @loginEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get loginEmail;
+
+  /// No description provided for @loginEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email'**
+  String get loginEmailInvalid;
+
+  /// No description provided for @loginPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get loginPassword;
+
+  /// No description provided for @loginPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get loginPasswordTooShort;
+
+  /// No description provided for @loginConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get loginConfirmPassword;
+
+  /// No description provided for @loginPasswordsDontMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords don\'t match'**
+  String get loginPasswordsDontMatch;
+
+  /// No description provided for @loginSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get loginSignIn;
+
+  /// No description provided for @loginCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get loginCreateAccount;
+
+  /// No description provided for @loginSwitchToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Have an account? Sign in'**
+  String get loginSwitchToSignIn;
+
+  /// No description provided for @loginSwitchToRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? Create an account'**
+  String get loginSwitchToRegister;
+
+  /// No description provided for @loginContinueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get loginContinueWithGoogle;
+
+  /// No description provided for @loginContinueWithApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get loginContinueWithApple;
+
+  /// No description provided for @loginContinueWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with email'**
+  String get loginContinueWithEmail;
+
+  /// No description provided for @loginContinueAsGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue as guest'**
+  String get loginContinueAsGuest;
+
+  /// No description provided for @loginOtherWays.
+  ///
+  /// In en, this message translates to:
+  /// **'Other ways to sign in'**
+  String get loginOtherWays;
+
+  /// No description provided for @loginTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Less waste. More ease.'**
+  String get loginTagline;
+
+  /// No description provided for @loginTermsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms · Privacy'**
+  String get loginTermsPrivacy;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsAccount;
+
+  /// No description provided for @settingsGuestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re using FridgeFriend as a guest. Your food is saved on this phone only. Sign in to keep it safe and share your fridge: your food comes with you.'**
+  String get settingsGuestBody;
+
+  /// No description provided for @settingsSignInOrCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create an account'**
+  String get settingsSignInOrCreate;
+
+  /// No description provided for @settingsSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {name}'**
+  String settingsSignedInAs(String name);
+
+  /// No description provided for @settingsCreateContainerOn.
+  ///
+  /// In en, this message translates to:
+  /// **'createContainer is on'**
+  String get settingsCreateContainerOn;
+
+  /// No description provided for @settingsFridges.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fridges'**
+  String get settingsFridges;
+
+  /// No description provided for @settingsFridgesComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Fridge management is coming soon.'**
+  String get settingsFridgesComingSoon;
+
+  /// No description provided for @settingsSendTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send test notification'**
+  String get settingsSendTest;
+
+  /// No description provided for @settingsTestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent: {body}'**
+  String settingsTestSent(String body);
+
+  /// No description provided for @settingsTest1Enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature test1 is enabled'**
+  String get settingsTest1Enabled;
+
+  /// No description provided for @settingsTest1Dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'This is enabled'**
+  String get settingsTest1Dialog;
+
+  /// No description provided for @notificationsOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off'**
+  String get notificationsOffTitle;
+
+  /// No description provided for @notificationsOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t be told about food that is about to expire until you turn notifications on for FridgeFriend.'**
+  String get notificationsOffBody;
+
+  /// No description provided for @notificationsOffNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notificationsOffNotNow;
+
+  /// No description provided for @notificationsOffOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get notificationsOffOpenSettings;
+
+  /// No description provided for @guestFoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add food to your account?'**
+  String get guestFoodTitle;
+
+  /// No description provided for @guestFoodBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have food saved on this phone. Would you like to add it to your account?'**
+  String get guestFoodBody;
+
+  /// No description provided for @guestFoodAddToAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to account'**
+  String get guestFoodAddToAccount;
+
+  /// No description provided for @guestFoodKeepOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep on this phone'**
+  String get guestFoodKeepOnPhone;
+
+  /// No description provided for @dashboardNotificationsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications, unread'**
+  String get dashboardNotificationsUnread;
+
+  /// No description provided for @dashboardSearchFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Search food'**
+  String get dashboardSearchFood;
+
+  /// No description provided for @dashboardGridView.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid view'**
+  String get dashboardGridView;
+
+  /// No description provided for @dashboardListView.
+  ///
+  /// In en, this message translates to:
+  /// **'List view'**
+  String get dashboardListView;
+
+  /// No description provided for @dashboardEmptyStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in here yet.'**
+  String get dashboardEmptyStorage;
+
+  /// No description provided for @dashboardNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No food matches.'**
+  String get dashboardNoMatches;
+
+  /// No description provided for @dashboardComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'{feature} is coming soon.'**
+  String dashboardComingSoon(String feature);
+
+  /// No description provided for @dashboardFeatureSwitchingFridges.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching fridges'**
+  String get dashboardFeatureSwitchingFridges;
+
+  /// No description provided for @dashboardFeatureNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get dashboardFeatureNotifications;
+
+  /// No description provided for @dashboardOpenedUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} opened · eat by {date}'**
+  String dashboardOpenedUndo(String name, DateTime date);
+
+  /// No description provided for @dashboardAddedUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added'**
+  String dashboardAddedUndo(String name);
+
+  /// No description provided for @dashboardRemovedUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed'**
+  String dashboardRemovedUndo(String name);
+
+  /// No description provided for @dashboardSyncRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes couldn\'t be saved: someone else removed that food, or you can no longer change this fridge.'**
+  String get dashboardSyncRejected;
+
+  /// No description provided for @dashboardSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh your food. What\'s on this phone is kept, and it\'s tried again later.'**
+  String get dashboardSyncFailed;
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Changes are saved on this phone and sync when you\'re back online.'**
+  String get offlineBanner;
+
+  /// No description provided for @offlineChangesWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} change is waiting.} other{{count} changes are waiting.}}'**
+  String offlineChangesWaiting(int count);
+
+  /// No description provided for @dashboardSwipeHintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip:'**
+  String get dashboardSwipeHintTitle;
+
+  /// No description provided for @dashboardSwipeHintBody.
+  ///
+  /// In en, this message translates to:
+  /// **'swipe a card → to mark it opened, or ← to remove it.'**
+  String get dashboardSwipeHintBody;
+
+  /// No description provided for @dashboardSwipeHintClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close tip'**
+  String get dashboardSwipeHintClose;
+
+  /// No description provided for @filtersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort & filter'**
+  String get filtersTitle;
+
+  /// No description provided for @filtersButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort and filter'**
+  String get filtersButton;
+
+  /// No description provided for @filtersReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get filtersReset;
+
+  /// No description provided for @filtersSortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get filtersSortBy;
+
+  /// No description provided for @filtersShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get filtersShow;
+
+  /// No description provided for @filtersShowCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Show {count} food} other{Show {count} foods}}'**
+  String filtersShowCount(int count);
+
+  /// No description provided for @filtersTapToReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap again to reverse'**
+  String get filtersTapToReverse;
+
+  /// A way to sort the food, by FoodSort name.
+  ///
+  /// In en, this message translates to:
+  /// **'{sort, select, expiry{Expiry date} added{Recently added} name{Name} other{}}'**
+  String sortLabel(String sort);
+
+  /// Which way round a FoodSort is, by its name.
+  ///
+  /// In en, this message translates to:
+  /// **'{sort, select, expiry{Soonest first} added{Newest first} name{A to Z} other{}}'**
+  String sortDetail(String sort);
+
+  /// The other way round from sortDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{sort, select, expiry{Latest first} added{Oldest first} name{Z to A} other{}}'**
+  String sortDetailReversed(String sort);
+
+  /// No description provided for @foodUnopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Unopened'**
+  String get foodUnopened;
+
+  /// No description provided for @foodOpenedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened {date}'**
+  String foodOpenedOn(DateTime date);
+
+  /// No description provided for @foodExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get foodExpired;
+
+  /// No description provided for @foodToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get foodToday;
+
+  /// No description provided for @foodDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} day} other{{count} days}}'**
+  String foodDaysLeft(int count);
+
+  /// No description provided for @foodMarkOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark opened'**
+  String get foodMarkOpened;
+
+  /// No description provided for @foodRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get foodRemove;
+
+  /// No description provided for @addFoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add food by hand.'**
+  String get addFoodTitle;
+
+  /// No description provided for @addFoodSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what it is and we\'ll suggest when it needs eating.'**
+  String get addFoodSubtitle;
+
+  /// No description provided for @addFoodWhereDoesItGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Where does it go?'**
+  String get addFoodWhereDoesItGo;
+
+  /// No description provided for @addFoodWhatIsIt.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it?'**
+  String get addFoodWhatIsIt;
+
+  /// No description provided for @addFoodTypeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what it is.'**
+  String get addFoodTypeRequired;
+
+  /// No description provided for @addFoodChooseType.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a type'**
+  String get addFoodChooseType;
+
+  /// Shown when the chosen food type does not suit the newly picked storage location.
+  ///
+  /// In en, this message translates to:
+  /// **'{storage, select, fridge{{type} isn\'t usually kept in the fridge. Choose what it is again.} freezer{{type} isn\'t usually kept in the freezer. Choose what it is again.} pantry{{type} isn\'t usually kept in the pantry. Choose what it is again.} other{}}'**
+  String addFoodTypeNotKeptIn(String storage, String type);
+
+  /// No description provided for @addFoodName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get addFoodName;
+
+  /// No description provided for @addFoodNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Greek yoghurt'**
+  String get addFoodNameHint;
+
+  /// No description provided for @addFoodNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Give it a name.'**
+  String get addFoodNameRequired;
+
+  /// No description provided for @addFoodAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (optional)'**
+  String get addFoodAmount;
+
+  /// No description provided for @addFoodAmountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 500 g'**
+  String get addFoodAmountHint;
+
+  /// No description provided for @addFoodBestBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Best before'**
+  String get addFoodBestBefore;
+
+  /// No description provided for @addFoodDatePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a type first, or pick a date'**
+  String get addFoodDatePlaceholder;
+
+  /// No description provided for @addFoodSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'suggested'**
+  String get addFoodSuggested;
+
+  /// No description provided for @addFoodAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{storage, select, fridge{Add to fridge} freezer{Add to freezer} pantry{Add to pantry} other{}}'**
+  String addFoodAddTo(String storage);
+
+  /// No description provided for @typePickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it?'**
+  String get typePickerTitle;
+
+  /// No description provided for @typePickerKeepsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{storage, select, fridge{Food that keeps in the fridge} freezer{Food that keeps in the freezer} pantry{Food that keeps in the pantry} other{}}'**
+  String typePickerKeepsIn(String storage);
+
+  /// No description provided for @typePickerSearchAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Search all types'**
+  String get typePickerSearchAll;
+
+  /// No description provided for @typePickerSearchOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Search other'**
+  String get typePickerSearchOther;
+
+  /// No description provided for @typePickerSearchCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Search {category}'**
+  String typePickerSearchCategory(String category);
+
+  /// No description provided for @typePickerAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get typePickerAllCategories;
+
+  /// No description provided for @typePickerOtherCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get typePickerOtherCategory;
+
+  /// No description provided for @typePickerTypeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} type} other{{count} types}}'**
+  String typePickerTypeCount(int count);
+
+  /// No description provided for @typePickerNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No types match.'**
+  String get typePickerNoMatches;
+
+  /// No description provided for @typePickerDaysShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} d'**
+  String typePickerDaysShort(int days);
+
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:
