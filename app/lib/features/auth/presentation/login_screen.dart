@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/api/api_client.dart';
+import 'package:app/core/featureflags/feature_flags.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/auth/data/apple_auth.dart';
@@ -14,7 +15,7 @@ import 'package:app/l10n/l10n.dart';
 
 /// "Continue with Google", "Continue with email" and "Continue as guest", as
 /// in the Figma Login screen, plus "Continue with Apple" on iOS. Email opens
-/// the sign-in and registration form.
+/// the sign-in and registration form, while the `emailLogin` flag is on.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -135,6 +136,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget _buildContent() {
     final l10n = context.l10n;
     final error = _error;
+    // Off (or FeatureHub unreachable) leaves Google, Apple and guest; the
+    // backend rejects email sign-in with the same flag.
+    final emailLogin =
+        ref.watch(featureEnabledProvider('emailLogin')).value ?? false;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -146,7 +151,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 14,
             children: [
-              if (_withEmail)
+              if (_withEmail && emailLogin)
                 _buildEmailForm()
               else ...[
                 _OutlinedButton(
@@ -168,10 +173,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     label: l10n.loginContinueWithApple,
                   ),
-                _FilledButton(
-                  label: l10n.loginContinueWithEmail,
-                  onPressed: _busy ? null : () => _showEmail(true),
-                ),
+                if (emailLogin)
+                  _FilledButton(
+                    label: l10n.loginContinueWithEmail,
+                    onPressed: _busy ? null : () => _showEmail(true),
+                  ),
               ],
               if (error != null)
                 Text(
