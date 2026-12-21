@@ -321,7 +321,12 @@ Future<bool> runAction(
     await action();
     return true;
   } catch (e) {
-    if (context.mounted) showSnack(context, ApiException.messageFor(e));
+    if (context.mounted) {
+      showSnack(
+        context,
+        ApiException.messageFor(e, AppLocalizations.of(context)),
+      );
+    }
     return false;
   }
 }

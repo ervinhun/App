@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// The logo, fridge switcher and notifications.
 class DashboardHeader extends StatelessWidget {
@@ -112,7 +113,9 @@ class _NotificationsButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: hasUnread ? 'Notifications, unread' : 'Notifications',
+    label: hasUnread
+        ? context.l10n.dashboardNotificationsUnread
+        : context.l10n.dashboardFeatureNotifications,
     child: _OutlinedPill(
       onTap: onTap,
       child: SizedBox.square(

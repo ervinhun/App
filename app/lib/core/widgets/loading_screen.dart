@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// The logo mark blinking over a sliding bar, while the app gets ready
 /// (Figma node 256:72).
@@ -56,7 +57,7 @@ class _LoadingScreenState extends State<LoadingScreen>
                 ExcludeSemantics(child: _SlidingBar(round: _round)),
                 const SizedBox(height: 14),
                 Text(
-                  'Loading…',
+                  context.l10n.loading,
                   textAlign: TextAlign.center,
                   style: AppText.nunito(
                     14,
@@ -131,7 +132,7 @@ class _BlinkingMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'FridgeFriend',
+    label: context.l10n.appTitle,
     child: SizedBox.square(
       dimension: 108.8,
       child: Padding(

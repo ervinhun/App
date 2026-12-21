@@ -7,42 +7,26 @@ import 'package:app/core/widgets/app_sheet.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/domain/food_images.dart';
 import 'package:app/features/food/domain/food_item.dart';
+import 'package:app/l10n/l10n.dart';
 
-/// What the list can be ordered by, each either way round.
+/// What the list can be ordered by, each either way round. Labelled by
+/// `sortLabel`, `sortDetail` and `sortDetailReversed`.
 enum FoodSort {
-  expiry(
-    'Expiry date',
-    'Soonest first',
-    'Latest first',
-    LucideIcons.calendarClock,
-  ),
-  added(
-    'Recently added',
-    'Newest first',
-    'Oldest first',
-    LucideIcons.calendarPlus,
-  ),
-  name(
-    'Name',
-    'A to Z',
-    'Z to A',
-    LucideIcons.arrowDownAZ,
-    LucideIcons.arrowDownZA,
-  );
+  expiry(LucideIcons.calendarClock),
+  added(LucideIcons.calendarPlus),
+  name(LucideIcons.arrowDownAZ, LucideIcons.arrowDownZA);
 
-  const FoodSort(
-    this.label,
-    this.detail,
-    this.reversedDetail,
-    this.icon, [
-    IconData? reversedIcon,
-  ]) : _reversedIcon = reversedIcon;
+  const FoodSort(this.icon, [IconData? reversedIcon])
+    : _reversedIcon = reversedIcon;
 
-  final String label;
+  // `this.name`: a bare `name` is the [FoodSort.name] value.
+  String label(AppLocalizations l10n) => l10n.sortLabel(this.name);
 
-  /// Which way round it is, e.g. "Soonest first", and [reversed] the other.
-  final String detail;
-  final String reversedDetail;
+  /// Which way round it is, e.g. "Soonest first", or the other way round.
+  String detail(AppLocalizations l10n, {bool reversed = false}) => reversed
+      ? l10n.sortDetailReversed(this.name)
+      : l10n.sortDetail(this.name);
+
   final IconData icon;
   final IconData? _reversedIcon;
 
@@ -69,7 +53,7 @@ typedef FoodOrder = ({FoodSort by, bool reversed});
 const defaultFoodOrder = (by: FoodSort.expiry, reversed: false);
 
 extension FoodOrderCompare on FoodOrder {
-  String get detail => reversed ? by.reversedDetail : by.detail;
+  String detail(AppLocalizations l10n) => by.detail(l10n, reversed: reversed);
 
   int compare(FoodItem a, FoodItem b) {
     if (by == FoodSort.added && (a.addedOn == null) != (b.addedOn == null)) {
@@ -105,7 +89,8 @@ List<String> topCategories(
 }
 
 /// A product category's name as shown: the empty one is "Other".
-String categoryLabel(String category) => category.isEmpty ? 'Other' : category;
+String categoryLabel(AppLocalizations l10n, String category) =>
+    category.isEmpty ? l10n.typePickerOtherCategory : category;
 
 enum FoodView { grid, list }
 
@@ -143,7 +128,7 @@ class FoodSearchField extends StatelessWidget {
           cursorColor: AppColors.brandAccent,
           style: AppText.nunito(13, FontWeight.w500, AppColors.textPrimary),
           decoration: InputDecoration(
-            hintText: 'Search food',
+            hintText: context.l10n.dashboardSearchFood,
             hintStyle: AppText.nunito(
               13,
               FontWeight.w500,
@@ -249,7 +234,7 @@ class _FilterSheetState extends State<_FilterSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SheetHeader(
-              title: 'Sort & filter',
+              title: context.l10n.filtersTitle,
               trailing: TextButton.icon(
                 onPressed: _isDefault
                     ? null
@@ -261,7 +246,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                         widget.onReset();
                       },
                 icon: const Icon(LucideIcons.rotateCcw, size: 16),
-                label: const Text('Reset'),
+                label: Text(context.l10n.filtersReset),
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.brandAccent,
                   textStyle: AppText.nunito(
@@ -273,7 +258,7 @@ class _FilterSheetState extends State<_FilterSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            const _SectionLabel('Sort by'),
+            _SectionLabel(context.l10n.filtersSortBy),
             DecoratedBox(
               decoration: BoxDecoration(
                 color: AppColors.surface,
@@ -311,7 +296,7 @@ class _FilterSheetState extends State<_FilterSheet> {
             ),
             if (categories.isNotEmpty) ...[
               const SizedBox(height: 22),
-              const _SectionLabel('Show'),
+              _SectionLabel(context.l10n.filtersShow),
               GridView.count(
                 crossAxisCount: 3,
                 shrinkWrap: true,
@@ -348,7 +333,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                   AppColors.surface,
                 ),
               ),
-              child: Text('Show $count ${count == 1 ? 'food' : 'foods'}'),
+              child: Text(context.l10n.filtersShowCount(count)),
             ),
           ],
         ),
@@ -400,7 +385,7 @@ class _SortOption extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     selected: selected,
-    hint: selected ? 'Tap again to reverse' : null,
+    hint: selected ? context.l10n.filtersTapToReverse : null,
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.vertical(
@@ -430,7 +415,7 @@ class _SortOption extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    sort.label,
+                    sort.label(context.l10n),
                     style: AppText.nunito(
                       14,
                       selected ? FontWeight.w800 : FontWeight.w600,
@@ -438,7 +423,7 @@ class _SortOption extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    order?.detail ?? sort.detail,
+                    order?.detail(context.l10n) ?? sort.detail(context.l10n),
                     style: AppText.nunito(
                       11,
                       FontWeight.w500,
@@ -529,7 +514,7 @@ class _CategoryTile extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  categoryLabel(category),
+                  categoryLabel(context.l10n, category),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.nunito(
@@ -582,7 +567,7 @@ class FiltersButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: 'Sort and filter',
+    message: context.l10n.filtersButton,
     child: Semantics(
       button: true,
       selected: active,
@@ -628,8 +613,12 @@ class ViewToggle extends StatelessWidget {
       spacing: 4,
       children: [
         for (final (option, icon, tooltip) in [
-          (FoodView.grid, LucideIcons.layoutGrid, 'Grid view'),
-          (FoodView.list, LucideIcons.list, 'List view'),
+          (
+            FoodView.grid,
+            LucideIcons.layoutGrid,
+            context.l10n.dashboardGridView,
+          ),
+          (FoodView.list, LucideIcons.list, context.l10n.dashboardListView),
         ])
           Tooltip(
             message: tooltip,
@@ -682,15 +671,15 @@ class StorageTabs extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     spacing: 6,
     children: [
-      for (final (location, icon, label) in [
-        (StorageLocation.fridge, LucideIcons.refrigerator, 'Fridge'),
-        (StorageLocation.freezer, LucideIcons.snowflake, 'Freezer'),
-        (StorageLocation.pantry, LucideIcons.archive, 'Pantry'),
+      for (final (location, icon) in [
+        (StorageLocation.fridge, LucideIcons.refrigerator),
+        (StorageLocation.freezer, LucideIcons.snowflake),
+        (StorageLocation.pantry, LucideIcons.archive),
       ])
         Expanded(
           child: _StorageTab(
             icon: icon,
-            label: label,
+            label: context.l10n.storage(location.name),
             count: counts[location] ?? 0,
             active: location == selected,
             onTap: () => onSelected(location),

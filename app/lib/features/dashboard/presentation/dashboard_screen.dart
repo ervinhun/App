@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import 'package:app/core/router/add_food_requests.dart';
 import 'package:app/core/router/app_router.dart';
@@ -20,6 +19,7 @@ import 'package:app/features/dashboard/presentation/widgets/swipe_hint_banner.da
 import 'package:app/features/dashboard/presentation/widgets/swipeable_food_card.dart';
 import 'package:app/features/food/data/food_items_controller.dart';
 import 'package:app/features/food/domain/food_item.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// The "My food" tab: what's in the current fridge, soonest to expire first.
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -48,7 +48,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   // Until these features exist, their buttons say so instead of doing nothing.
   void _notYet(String feature) =>
-      _showSnackBar(Text('$feature is coming soon.'));
+      _showSnackBar(Text(context.l10n.dashboardComingSoon(feature)));
 
   /// The Dashboard's own messenger, so messages float above the navigation
   /// bar rather than under it.
@@ -76,7 +76,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   void _showUndo(String message, VoidCallback undo) => _showSnackBar(
     Text(message),
-    action: SnackBarAction(label: 'Undo', onPressed: undo),
+    action: SnackBarAction(label: context.l10n.commonUndo, onPressed: undo),
   );
 
   void _markOpened(FoodItem item, DateTime today) {
@@ -87,7 +87,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         .firstWhere((i) => i.id == item.id)
         .expiresOn;
     _showUndo(
-      '${item.name} opened · eat by ${DateFormat('d MMM').format(eatBy)}',
+      context.l10n.dashboardOpenedUndo(item.name, eatBy),
       () => _food.replace(before),
     );
   }
@@ -105,7 +105,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       _storage = item.storage;
       _category = null;
     });
-    _showUndo('${item.name} added', () => _food.remove(item.id));
+    _showUndo(
+      context.l10n.dashboardAddedUndo(item.name),
+      () => _food.remove(item.id),
+    );
   }
 
   Future<void> _pickFilter(Map<String, int> counts) async {
@@ -149,7 +152,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   void _remove(FoodItem item) {
     final (removed, index) = _food.remove(item.id);
-    _showUndo('${item.name} removed', () => _food.restore(removed, index));
+    _showUndo(
+      context.l10n.dashboardRemovedUndo(item.name),
+      () => _food.restore(removed, index),
+    );
   }
 
   @override
@@ -166,20 +172,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     });
     ref.listen(syncControllerProvider, (previous, next) {
       if (next.rejected > (previous?.rejected ?? 0)) {
-        _showSnackBar(
-          const Text(
-            "Some changes couldn't be saved: someone else removed that food, "
-            'or you can no longer change this fridge.',
-          ),
-        );
+        _showSnackBar(Text(context.l10n.dashboardSyncRejected));
       }
       if (next.failed && !(previous?.failed ?? false)) {
-        _showSnackBar(
-          const Text(
-            "Couldn't refresh your food. What's on this phone is kept, and "
-            "it's tried again later.",
-          ),
-        );
+        _showSnackBar(Text(context.l10n.dashboardSyncFailed));
       }
     });
 
@@ -189,6 +185,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       return ScaffoldMessenger(key: _messenger, child: const LoadingScreen());
     }
     final items = food.value ?? const <FoodItem>[];
+    final l10n = context.l10n;
 
     final inStorage = [
       for (final item in items)
@@ -250,8 +247,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 DashboardHeader(
                   fridgeName: 'Home',
                   hasUnread: true,
-                  onSwitchFridge: () => _notYet('Switching fridges'),
-                  onNotifications: () => _notYet('Notifications'),
+                  onSwitchFridge: () =>
+                      _notYet(l10n.dashboardFeatureSwitchingFridges),
+                  onNotifications: () =>
+                      _notYet(l10n.dashboardFeatureNotifications),
                 ),
                 const SizedBox(height: 18),
                 FoodSearchField(
@@ -296,8 +295,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 24),
                     child: Text(
                       inStorage.isEmpty
-                          ? 'Nothing in here yet.'
-                          : 'No food matches.',
+                          ? l10n.dashboardEmptyStorage
+                          : l10n.dashboardNoMatches,
                       textAlign: TextAlign.center,
                       style: AppText.nunito(
                         14,

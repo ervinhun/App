@@ -59,7 +59,7 @@ class _BarcodeDatabasesPageState extends ConsumerState<BarcodeDatabasesPage> {
           context,
           e is FormatException
               ? AppLocalizations.of(context).databaseInvalid
-              : ApiException.messageFor(e),
+              : ApiException.messageFor(e, AppLocalizations.of(context)),
         );
       }
     }
@@ -113,7 +113,7 @@ class _BarcodeDatabasesPageState extends ConsumerState<BarcodeDatabasesPage> {
         if (available.hasError)
           SettingsTile(
             icon: LucideIcons.refreshCw,
-            title: ApiException.messageFor(available.error),
+            title: ApiException.messageFor(available.error, l10n),
             subtitle: l10n.tapToRetry,
             onTap: () => ref.invalidate(availableDatabasesProvider),
           )

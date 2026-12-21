@@ -1,6 +1,7 @@
 import 'package:app/core/api/api_client.dart';
 import 'package:app/core/device/phone_model.dart';
 import 'package:app/core/auth/token_storage.dart';
+import 'package:app/core/featureflags/feature_flags.dart';
 import 'package:app/core/storage/hint_storage.dart';
 import 'package:app/features/auth/data/google_auth.dart';
 import 'package:app/features/auth/data/guest_mode.dart';
@@ -50,6 +51,9 @@ void main() {
           remindersStorageProvider.overrideWithValue(FakeRemindersStorage()),
           notificationApiProvider.overrideWithValue(
             FakeNotificationApi(fails: true),
+          ),
+          featureEnabledProvider.overrideWith(
+            (ref, feature) => feature == 'emailLogin',
           ),
         ],
         child: const FridgeFriendApp(),

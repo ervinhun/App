@@ -6,6 +6,7 @@ import 'package:app/core/sync/connectivity.dart';
 import 'package:app/core/sync/sync_controller.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// Says when the app is offline, and that changes still count.
 class OfflineBanner extends ConsumerWidget {
@@ -17,11 +18,6 @@ class OfflineBanner extends ConsumerWidget {
     final network = ref.watch(networkAvailableProvider).value ?? true;
     if (network && sync.reachable) return const SizedBox.shrink();
 
-    final waiting = switch (sync.pending) {
-      0 => '',
-      1 => ' 1 change is waiting.',
-      final n => ' $n changes are waiting.',
-    };
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Container(
@@ -41,8 +37,11 @@ class OfflineBanner extends ConsumerWidget {
             ),
             Expanded(
               child: Text(
-                "You're offline. Changes are saved on this phone and sync "
-                "when you're back online.$waiting",
+                [
+                  context.l10n.offlineBanner,
+                  if (sync.pending > 0)
+                    context.l10n.offlineChangesWaiting(sync.pending),
+                ].join(' '),
                 style: AppText.nunito(
                   12,
                   FontWeight.w600,

@@ -103,7 +103,7 @@ void main() {
       await tester.tap(find.text('Try again'));
       await pumpABit(tester);
 
-      expect(find.text('Continue with email'), findsOneWidget);
+      expect(find.text('Continue with Google'), findsOneWidget);
       expect(tokens.token, isNull);
     });
   });
@@ -114,7 +114,7 @@ void main() {
     await tester.tap(find.text('Sign out'));
     await pumpABit(tester);
 
-    expect(find.text('Continue with email'), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
     expect(tokens.token, isNull);
     expect(tokens.refreshToken, isNull);
   });

@@ -40,7 +40,7 @@ class DevicesPage extends ConsumerWidget {
         sessions.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => SettingsTile(
-            title: ApiException.messageFor(e),
+            title: ApiException.messageFor(e, l10n),
             subtitle: l10n.retry,
             onTap: () => ref.invalidate(sessionsProvider),
           ),
