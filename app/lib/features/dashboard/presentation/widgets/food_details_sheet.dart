@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/domain/food_item.dart';
+import 'package:app/features/food/presentation/widgets/food_image.dart';
 
 /// A tapped food card: its details, and what can be done with it. The sheet
 /// closes before an action runs, so the Dashboard can offer Undo.
@@ -37,7 +38,18 @@ Future<void> showFoodDetails(
           children: [
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(item.icon, size: 32, color: AppColors.brandPrimary),
+              leading: SizedBox.square(
+                dimension: 48,
+                child: FoodImage(
+                  item.imagePath,
+                  semanticLabel: item.productType,
+                  fallback: Icon(
+                    item.icon,
+                    size: 32,
+                    color: AppColors.brandPrimary,
+                  ),
+                ),
+              ),
               title: Text(item.name, style: AppText.title),
               subtitle: Text(
                 [

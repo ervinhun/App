@@ -1,34 +1,37 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'package:app/core/router/add_food_requests.dart';
 import 'package:app/core/router/app_router.dart';
+import 'package:app/core/router/expiring_requests.dart';
+import 'package:app/core/sync/sync_controller.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
+import 'package:app/core/widgets/loading_screen.dart';
 import 'package:app/features/auth/presentation/auth_controller.dart';
 import 'package:app/features/dashboard/presentation/widgets/dashboard_header.dart';
 import 'package:app/features/dashboard/presentation/widgets/food_details_sheet.dart';
 import 'package:app/features/dashboard/presentation/widgets/food_filters.dart';
+import 'package:app/features/dashboard/presentation/widgets/offline_banner.dart';
 import 'package:app/features/dashboard/presentation/widgets/swipe_hint_banner.dart';
 import 'package:app/features/dashboard/presentation/widgets/swipeable_food_card.dart';
 import 'package:app/features/food/data/food_items_controller.dart';
+import 'package:app/features/food/data/items_remote.dart';
 import 'package:app/features/food/data/product_catalog_api.dart';
 import 'package:app/features/food/domain/food_item.dart';
-import 'package:app/features/food/domain/product_type.dart';
 import 'package:app/features/fridges/data/fridge_spaces_controller.dart';
+import 'package:app/features/fridges/domain/fridge_space.dart';
 import 'package:app/features/fridges/presentation/fridge_space_sheets.dart';
 
 /// The "My food" tab: what's in the current fridge, soonest to expire first.
 class DashboardScreen extends ConsumerStatefulWidget {
-  const DashboardScreen({super.key, this.initialFilter});
-
-  /// The filter to start on, and to switch to when it changes.
-  final FoodFilter? initialFilter;
+  const DashboardScreen({super.key});
 
   @override
   ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
@@ -36,19 +39,18 @@ class DashboardScreen extends ConsumerStatefulWidget {
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   String _query = '';
-  late FoodFilter _filter = widget.initialFilter ?? FoodFilter.all;
+
+  /// The product category shown; null for all of them.
+  String? _category;
+  FoodOrder _order = defaultFoodOrder;
   StorageLocation _storage = StorageLocation.fridge;
   FoodView _view = FoodView.list;
 
   /// Whether the top card has already nudged to teach swiping, this session.
   bool _peeked = false;
 
-  @override
-  void didUpdateWidget(DashboardScreen old) {
-    super.didUpdateWidget(old);
-    final filter = widget.initialFilter;
-    if (filter != null && filter != old.initialFilter) _filter = filter;
-  }
+  /// Set when a reminder is tapped before the food has been read.
+  bool _expiringAsked = false;
 
   // Redraws every minute, so "days left" is right after midnight too.
   late final Timer _clock;
@@ -65,59 +67,64 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     super.dispose();
   }
 
-  String get _spaceId =>
-      ref.read(fridgeSpacesProvider).requireValue.current!.id;
+  FoodItemsController get _food => ref.read(foodItemsProvider.notifier);
 
-  FoodItemsController get _food =>
-      ref.read(spaceFoodProvider(_spaceId).notifier);
+  /// The fridge space shown. Null for a guest, and while the spaces haven't
+  /// loaded, e.g. offline: then it's the food on the phone, in all storages.
+  FridgeSpace? get _space => ref.read(authControllerProvider).value == null
+      ? null
+      : ref.read(fridgeSpacesProvider).value?.current;
 
   // Until these features exist, their buttons say so instead of doing nothing.
   void _notYet(String feature) =>
       _showSnackBar(Text('$feature is coming soon.'));
 
-  /// The Dashboard's own messenger, so messages show above the sticky add
-  /// buttons rather than over them.
+  /// The Dashboard's own messenger, so messages float above the navigation
+  /// bar rather than under it.
   final _messenger = GlobalKey<ScaffoldMessengerState>();
 
   void _showSnackBar(Widget content, {SnackBarAction? action}) {
+    // This Scaffold keeps floating messages clear of the safe area only. The
+    // shell gives the navigation bar's height as bottom padding, safe area
+    // included, so lift them by the rest.
+    final media = MediaQuery.of(context);
+    final bar = media.padding.bottom - media.viewPadding.bottom;
     _messenger.currentState!
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: content,
           action: action,
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.fromLTRB(15, 5, 15, 10 + math.max(0, bar)),
           persist: false,
           duration: const Duration(seconds: 5),
         ),
       );
   }
 
-  /// Offers to put the food back as it was [before] the change just made.
-  void _showUndo(String message, List<FoodItem> before) {
-    final food = _food;
-    _showSnackBar(
-      Text(message),
-      action: SnackBarAction(
-        label: 'Undo',
-        onPressed: () => food.undoTo(before),
-      ),
-    );
-  }
-
-  List<FoodItem> get _foodNow => ref.read(spaceFoodProvider(_spaceId));
+  void _showUndo(String message, VoidCallback undo) => _showSnackBar(
+    Text(message),
+    action: SnackBarAction(label: 'Undo', onPressed: undo),
+  );
 
   void _markOpened(FoodItem item, DateTime today) {
-    final before = _foodNow;
-    final opened = item.opened(today);
-    _food.replace(opened);
+    final before = _food.markOpened(item.id, today);
+    final eatBy = ref
+        .read(foodItemsProvider)
+        .requireValue
+        .firstWhere((i) => i.id == item.id)
+        .expiresOn;
     _showUndo(
-      '${item.name} opened · eat by ${DateFormat('d MMM').format(opened.expiresOn)}',
-      before,
+      '${item.name} opened · eat by ${DateFormat('d MMM').format(eatBy)}',
+      () => _food.replace(before),
     );
   }
 
   Future<void> _addManually() async {
-    final before = _foodNow;
+    if (_space case final space? when !space.canPut || space.storages.isEmpty) {
+      return _showSnackBar(Text("You can't add food to ${space.name}."));
+    }
     final item = await context.push<FoodItem>(
       Uri(
         path: Routes.addFood,
@@ -128,41 +135,74 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     // Show where it went, even if a filter would have hidden it.
     setState(() {
       _storage = item.storage;
-      _filter = FoodFilter.all;
+      _category = null;
     });
-    _showUndo('${item.name} added', before);
+    _showUndo('${item.name} added', () => _food.remove(item.id));
+  }
+
+  Future<void> _pickFilter(Map<String, int> counts) async {
+    final choice = await showFoodFilterSheet(
+      context,
+      order: _order,
+      category: _category,
+      counts: counts,
+      // At once, behind the sheet.
+      onOrderChanged: (order) {
+        if (mounted) setState(() => _order = order);
+      },
+      onReset: () {
+        if (!mounted) return;
+        setState(() {
+          _order = defaultFoodOrder;
+          _category = null;
+        });
+      },
+    );
+    if (choice case (:final category) when mounted) {
+      setState(() => _category = category);
+    }
+  }
+
+  /// From a tapped reminder: the storage with the soonest food, sorted
+  /// soonest first, in every category. Waits for the food if it isn't read yet.
+  void _showExpiring() {
+    final items = ref.read(foodItemsProvider).value;
+    _expiringAsked = items == null;
+    if (items == null) return;
+    final soonest = items.isEmpty
+        ? null
+        : items.reduce((a, b) => b.expiresOn.isBefore(a.expiresOn) ? b : a);
+    setState(() {
+      if (soonest != null) _storage = soonest.storage;
+      _category = null;
+      _order = defaultFoodOrder;
+    });
   }
 
   void _remove(FoodItem item) {
-    final before = _food.removeWhere((i) => i.id == item.id);
-    _showUndo('${item.name} removed', before);
+    final (removed, index) = _food.remove(item.id);
+    _showUndo('${item.name} removed', () => _food.restore(removed, index));
   }
 
-  Future<void> _details(FoodItem item, DateTime today) async {
+  Future<void> _details(FoodItem item, DateTime today) {
     // How long its kind of food keeps in each storage, from today. It can only
     // be moved where that is known.
-    final types = await ref
-        .read(productTypesProvider.future)
-        .catchError((_) => <ProductType>[]);
-    final type = types
+    final type = (ref.read(productTypesProvider).value ?? const [])
         .where(
           (t) =>
               t.name == item.productType && t.category == item.productCategory,
         )
         .firstOrNull;
-    if (!mounted) return;
-    await showFoodDetails(
+    return showFoodDetails(
       context,
       item: item,
       today: today,
       moveTo: [
-        for (final s
-            in ref.read(fridgeSpacesProvider).requireValue.current!.storages)
+        for (final s in _space?.storages ?? StorageLocation.values)
           if (s != item.storage && type?.expiryDaysIn(s) != null) s,
       ],
       onOpened: item.canBeOpened ? () => _markOpened(item, today) : null,
       onMoved: (to) {
-        final before = _foodNow;
         final days = type!.expiryDaysIn(to)!;
         _food.replace(
           item.movedTo(
@@ -170,38 +210,104 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             keepsUntil: DateTime(today.year, today.month, today.day + days),
           ),
         );
-        _showUndo('${item.name} moved to ${to.label}', before);
+        _showUndo(
+          '${item.name} moved to ${to.label}',
+          () => _food.replace(item),
+        );
       },
       onRemoved: () => _remove(item),
     );
   }
 
   void _removeAll(List<FoodItem> items) {
-    final before = _food.removeWhere(items.contains);
-    _showUndo('${items.length} removed', before);
+    final removed = [for (final item in items) _food.remove(item.id)];
+    _showUndo('${items.length} removed', () {
+      // Last out, first back, so each goes back where it was.
+      for (final (item, index) in removed.reversed) {
+        _food.restore(item, index);
+      }
+    });
   }
 
   Future<void> _switchSpace() async {
-    _messenger.currentState!.hideCurrentSnackBar(); // Its Undo is for this one.
+    if (ref.read(authControllerProvider).value == null) {
+      return _showSnackBar(
+        const Text('Sign in to keep your food in fridge spaces you share.'),
+      );
+    }
+    if (!ref.read(fridgeSpacesProvider).hasValue) {
+      ref.invalidate(fridgeSpacesProvider);
+      return _showSnackBar(
+        const Text("Your fridge spaces couldn't be loaded. Trying again."),
+      );
+    }
+    _messenger.currentState?.hideCurrentSnackBar(); // Its Undo is for this one.
     final added = await showFridgeSpaceSwitcher(context);
     if (added != null) _showSnackBar(Text('Switched to ${added.name}'));
   }
 
   @override
   Widget build(BuildContext context) {
-    final space = ref.watch(fridgeSpacesProvider).value?.current;
-    if (space == null) return const NoFridgeSpace();
-    if (!space.storages.contains(_storage) && space.storages.isNotEmpty) {
-      _storage = space.storages.first;
-    }
-    final thresholds =
-        ref.watch(expiryThresholdsProvider(space.id)).value ??
-        defaultThresholds;
     final today = DateTime.now();
-    final items = ref.watch(spaceFoodProvider(space.id));
-    final user = ref.watch(authControllerProvider).value;
+    final food = ref.watch(foodItemsProvider);
     final showSwipeHint = ref.watch(swipeHintProvider).value ?? false;
-    final firstName = user?.displayName.trim().split(' ').first ?? '';
+    // Kept loaded, for where tapped food can be moved.
+    ref.watch(productTypesProvider);
+    final signedIn = ref.watch(authControllerProvider).value != null;
+    final spaces = signedIn ? ref.watch(fridgeSpacesProvider).value : null;
+    final space = spaces?.current;
+    if (signedIn) {
+      // Another space, or the spaces just loaded: its food comes from the
+      // backend.
+      ref.listen(selectedFridgeProvider, (previous, next) {
+        if (next != null && next != previous) {
+          unawaited(ref.read(syncControllerProvider.notifier).syncNow());
+        }
+      });
+    }
+    // From the Add button in the navigation bar.
+    ref.listen(addFoodRequestsProvider, (_, _) => _addManually());
+    // From tapping an expiry reminder.
+    ref.listen(expiringRequestsProvider, (_, _) => _showExpiring());
+    ref.listen(foodItemsProvider, (_, next) {
+      if (_expiringAsked && next.hasValue) _showExpiring();
+    });
+    ref.listen(syncControllerProvider, (previous, next) {
+      if (next.rejected > (previous?.rejected ?? 0)) {
+        _showSnackBar(
+          const Text(
+            "Some changes couldn't be saved: someone else removed that food, "
+            'or you can no longer change this fridge.',
+          ),
+        );
+      }
+      if (next.failed && !(previous?.failed ?? false)) {
+        _showSnackBar(
+          const Text(
+            "Couldn't refresh your food. What's on this phone is kept, and "
+            "it's tried again later.",
+          ),
+        );
+      }
+    });
+
+    // Signed in without any: make or join one first.
+    if (spaces != null && spaces.all.isEmpty) return const NoFridgeSpace();
+    // Until the food on the phone has been read, rather than an empty list.
+    // In the same messenger, so messages from meanwhile still show.
+    if (!food.hasValue && !food.hasError) {
+      return ScaffoldMessenger(key: _messenger, child: const LoadingScreen());
+    }
+    final items = food.value ?? const <FoodItem>[];
+    final storages = space?.storages ?? StorageLocation.values;
+    if (!storages.contains(_storage) && storages.isNotEmpty) {
+      _storage = storages.first;
+    }
+    final thresholds = space == null
+        ? defaultThresholds
+        : ref.watch(expiryThresholdsProvider(space.id)).value ??
+              defaultThresholds;
+    final canPut = space?.canPut ?? true;
 
     final inStorage = [
       for (final item in items)
@@ -210,22 +316,36 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final query = _query.trim().toLowerCase();
     final visible = [
       for (final item in inStorage)
-        if (_filter.matches(item, today, thresholds) &&
+        if ((_category == null || item.productCategory == _category) &&
             '${item.name}\n${item.productType}'.toLowerCase().contains(query))
           item,
-    ]..sort((a, b) => a.expiresOn.compareTo(b.expiresOn));
-    // "Soon" is within the space's expiry warning, as its notifications.
+    ]..sort(_order.compare);
+    // In sections only when sorted soonest first; otherwise one list. "First
+    // dibs" is within the space's expiry warning, as its notifications.
+    final byExpiry = _order == defaultFoodOrder;
     final expired = [...visible.where((i) => i.isExpired(today))];
-    final soon = [
-      for (final item in visible)
-        if (!item.isExpired(today) &&
-            item.urgency(today, thresholds) != ExpiryUrgency.later)
-          item,
-    ];
-    final later = [
-      for (final item in visible)
-        if (item.urgency(today, thresholds) == ExpiryUrgency.later) item,
-    ];
+    final groups = byExpiry
+        ? [
+            ('Expired', expired),
+            (
+              'First dibs',
+              [
+                for (final item in visible)
+                  if (!item.isExpired(today) &&
+                      item.urgency(today, thresholds) != ExpiryUrgency.later)
+                    item,
+              ],
+            ),
+            (
+              'Fine for a while',
+              [
+                for (final item in visible)
+                  if (item.urgency(today, thresholds) == ExpiryUrgency.later)
+                    item,
+              ],
+            ),
+          ]
+        : [(null, visible)];
 
     // Nudge the top card once, while the user hasn't swiped yet.
     String? peekId;
@@ -234,28 +354,36 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       _peeked = true;
     }
 
+    final categoryCounts = <String, int>{};
+    for (final item in inStorage) {
+      categoryCounts.update(
+        item.productCategory,
+        (count) => count + 1,
+        ifAbsent: () => 1,
+      );
+    }
+
     return ScaffoldMessenger(
       key: _messenger,
       child: Scaffold(
         backgroundColor: AppColors.canvas,
-        // Always in reach, while the list scrolls behind.
-        bottomNavigationBar: !space.canPut || space.storages.isEmpty
-            ? null
-            : _AddFoodButtons(
-                onScan: () => _notYet('Scanning'),
-                onAddManual: _addManually,
-              ),
         body: AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle.dark,
           child: SafeArea(
             bottom: false,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(22, 10, 22, 20),
+              // The list scrolls on under the floating navigation bar, whose
+              // height the shell adds to the bottom padding.
+              padding: EdgeInsets.fromLTRB(
+                22,
+                10,
+                22,
+                20 + MediaQuery.paddingOf(context).bottom,
+              ),
               children: [
+                const OfflineBanner(),
                 DashboardHeader(
-                  fridgeName: space.name,
-                  userName: firstName.isEmpty ? 'there' : firstName,
-                  today: today,
+                  fridgeName: space?.name ?? 'My food',
                   hasUnread: false, // No notifications exist yet.
                   onSwitchFridge: _switchSpace,
                   onNotifications: () => _notYet('Notifications'),
@@ -264,35 +392,34 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 FoodSearchField(
                   onChanged: (value) => setState(() => _query = value),
                 ),
-                const SizedBox(height: 10),
-                FoodFilterBar(
-                  selected: _filter,
-                  counts: {
-                    FoodFilter.all: inStorage.length,
-                    FoodFilter.expiring: inStorage
-                        .where(
-                          (i) =>
-                              FoodFilter.expiring.matches(i, today, thresholds),
-                        )
-                        .length,
-                  },
-                  view: _view,
-                  onSelected: (filter) => setState(() => _filter = filter),
-                  onViewChanged: (view) => setState(() => _view = view),
-                  onMoreFilters: () => _notYet('More filters'),
-                ),
                 const SizedBox(height: 18),
-                StorageTabs(
-                  storages: space.storages,
-                  labelFor: space.labelFor,
-                  selected: _storage,
-                  counts: {
-                    for (final location in StorageLocation.values)
-                      location: items
-                          .where((i) => i.storage == location)
-                          .length,
-                  },
-                  onSelected: (storage) => setState(() => _storage = storage),
+                Row(
+                  spacing: 6,
+                  children: [
+                    Expanded(
+                      child: StorageTabs(
+                        storages: storages,
+                        labelFor: space?.labelFor ?? (s) => s.label,
+                        selected: _storage,
+                        counts: {
+                          for (final location in StorageLocation.values)
+                            location: items
+                                .where((i) => i.storage == location)
+                                .length,
+                        },
+                        onSelected: (storage) =>
+                            setState(() => _storage = storage),
+                      ),
+                    ),
+                    ViewToggle(
+                      view: _view,
+                      onChanged: (view) => setState(() => _view = view),
+                    ),
+                    FiltersButton(
+                      active: _category != null || _order != defaultFoodOrder,
+                      onTap: () => _pickFilter(categoryCounts),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 18),
                 if (showSwipeHint && visible.isNotEmpty) ...[
@@ -316,30 +443,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       ),
                     ),
                   ),
-                if (inStorage.isEmpty && space.canPut)
-                  _AddButton(
-                    label: 'Add food here',
-                    icon: LucideIcons.plus,
-                    filled: false,
-                    onTap: _addManually,
-                  ),
-                for (final (i, (title, group)) in [
-                  ('Expired', expired),
-                  ('First dibs', soon),
-                  ('Fine for a while', later),
-                ].where((g) => g.$2.isNotEmpty).indexed) ...[
+                for (final (i, (title, group))
+                    in groups.where((g) => g.$2.isNotEmpty).indexed) ...[
                   if (i > 0) const SizedBox(height: 18),
-                  Row(
-                    children: [
-                      Expanded(child: Text(title, style: AppText.title)),
-                      if (title == 'Expired' && space.canPut)
-                        TextButton(
-                          onPressed: () => _removeAll(expired),
-                          child: const Text('Remove all'),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
+                  if (title != null) ...[
+                    Row(
+                      children: [
+                        Expanded(child: Text(title, style: AppText.title)),
+                        if (title == 'Expired' && canPut)
+                          TextButton(
+                            onPressed: () => _removeAll(expired),
+                            child: const Text('Remove all'),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   _FoodGroup(
                     items: group,
                     today: today,
@@ -429,110 +548,4 @@ class _FoodGroup extends StatelessWidget {
       ],
     );
   }
-}
-
-class _AddFoodButtons extends StatelessWidget {
-  const _AddFoodButtons({required this.onScan, required this.onAddManual});
-
-  final VoidCallback onScan;
-  final VoidCallback onAddManual;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(22, 12, 22, 12),
-    decoration: const BoxDecoration(
-      color: AppColors.canvas,
-      boxShadow: [
-        BoxShadow(
-          color: Color(0x120D4F6B),
-          offset: Offset(0, -2),
-          blurRadius: 12,
-        ),
-      ],
-    ),
-    child: Row(
-      spacing: 8,
-      children: [
-        Expanded(
-          child: _AddButton(
-            label: 'Scan',
-            icon: LucideIcons.scanBarcode,
-            filled: true,
-            onTap: onScan,
-          ),
-        ),
-        Expanded(
-          child: _AddButton(
-            label: 'Add manual',
-            icon: LucideIcons.plus,
-            filled: false,
-            onTap: onAddManual,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _AddButton extends StatelessWidget {
-  const _AddButton({
-    required this.label,
-    required this.icon,
-    required this.filled,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool filled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(16),
-      boxShadow: [
-        BoxShadow(
-          color: filled ? AppColors.shadowInk19 : AppColors.shadowInk8,
-          offset: const Offset(0, 4),
-          blurRadius: 12,
-        ),
-      ],
-    ),
-    child: Material(
-      color: filled ? AppColors.brandPrimary : AppColors.surfaceBlue,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: filled
-            ? BorderSide.none
-            : const BorderSide(color: AppColors.textSecondary),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          height: 52,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 8,
-            children: [
-              Icon(
-                icon,
-                size: 16,
-                color: filled ? AppColors.surface : AppColors.brandPrimary,
-              ),
-              Text(
-                label,
-                style: AppText.nunito(
-                  14,
-                  FontWeight.w800,
-                  filled ? AppColors.surface : AppColors.brandPrimary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }

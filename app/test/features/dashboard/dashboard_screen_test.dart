@@ -1,9 +1,15 @@
 import 'package:app/core/auth/token_storage.dart';
 import 'package:app/core/storage/hint_storage.dart';
+import 'package:app/core/sync/connectivity.dart';
 import 'package:app/core/api/api_client.dart';
+import 'package:app/core/router/add_food_requests.dart';
+import 'package:app/core/router/expiring_requests.dart';
+import 'package:app/core/widgets/loading_screen.dart';
 import 'package:app/features/auth/data/google_auth.dart';
 import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
+import 'package:app/features/food/data/items_remote.dart';
 import 'package:app/features/food/data/product_catalog_api.dart';
+import 'package:app/features/dashboard/presentation/widgets/food_filters.dart';
 import 'package:app/features/food/data/sample_food.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
@@ -13,6 +19,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/db/test_database.dart';
 import '../../core/storage/fake_hint_storage.dart';
 import '../auth/fakes.dart';
 import '../fridges/fakes.dart';
@@ -75,6 +82,7 @@ void main() {
     List<FoodItem>? food,
     FakeFridgesApi? fridges,
     FakeLastSpace? lastSpace,
+    bool online = true,
     bool settle = true,
   }) async {
     tester.view.physicalSize = const Size(430, 2000);
@@ -84,6 +92,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          inMemoryDatabase(),
           tokenStorageProvider.overrideWithValue(FakeTokenStorage('jwt')),
           authClientProvider.overrideWithValue(FakeAuthClient()),
           googleAuthProvider.overrideWithValue(FakeGoogleAuth()),
@@ -93,7 +102,7 @@ void main() {
             hints ?? FakeHintStorage(swipeDone: true),
           ),
           productTypesProvider.overrideWith(
-            (ref) async => const [
+            (ref) => Stream.value(const [
               ProductType(
                 id: 'eggs',
                 name: 'Eggs (in shell)',
@@ -102,8 +111,9 @@ void main() {
                 fridgeExpiryDays: 21,
                 freezerExpiryDays: 300,
               ),
-            ],
+            ]),
           ),
+          networkAvailableProvider.overrideWith((ref) => Stream.value(online)),
         ],
         child: const MaterialApp(home: DashboardScreen()),
       ),
@@ -111,14 +121,86 @@ void main() {
     if (settle) await tester.pumpAndSettle();
   }
 
+  Future<void> openFilters(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Sort and filter'));
+    await tester.pumpAndSettle();
+  }
+
+  /// Picks [options] in the open sheet, e.g. 'Dairy' or 'Name', then Show.
+  Future<void> choose(WidgetTester tester, List<String> options) async {
+    for (final option in options) {
+      await tester.tap(find.text(option));
+      await tester.pump();
+    }
+    await tester.tap(find.textContaining(RegExp(r'^Show \d')));
+    await tester.pumpAndSettle();
+  }
+
+  /// The count on a filter tile in the open sheet.
+  String countOn(WidgetTester tester, String filter) {
+    final tile = find.ancestor(
+      of: find.text(filter),
+      matching: find.byType(InkWell),
+    );
+    return tester
+        .widgetList<Text>(
+          find.descendant(of: tile, matching: find.byType(Text)),
+        )
+        .map((text) => text.data)
+        .firstWhere((data) => int.tryParse(data ?? '') != null)!;
+  }
+
+  SemanticsNode filtersButton(WidgetTester tester) => tester.getSemantics(
+    find.descendant(
+      of: find.byTooltip('Sort and filter'),
+      matching: find.byType(InkWell),
+    ),
+  );
+
+  /// Whether the button says the list is sorted or filtered differently.
+  Matcher filtering(bool on) => isSemantics(isButton: true, isSelected: on);
+
+  List<double> topsOf(WidgetTester tester, List<String> names) => [
+    for (final name in names) tester.getTopLeft(find.text(name)).dy,
+  ];
+
   // The expiry sticker on opened food, e.g. "8 Nov → 4 Nov".
   final stickers = find.textContaining('→');
   final tip = find.textContaining('swipe a card', findRichText: true);
 
+  testWidgets('shows the loading screen until the food is read', (
+    tester,
+  ) async {
+    await pumpDashboard(tester, settle: false);
+
+    expect(find.byType(LoadingScreen), findsOneWidget);
+    expect(find.text('Nothing in here yet.'), findsNothing);
+
+    await tester.pumpAndSettle();
+    expect(find.byType(LoadingScreen), findsNothing);
+    expect(find.text('Chicken breasts'), findsOneWidget);
+  });
+
+  testWidgets('offline, says changes still count', (tester) async {
+    await pumpDashboard(tester, online: false);
+
+    expect(find.textContaining("You're offline"), findsOneWidget);
+
+    // Marked opened: saved on the phone, waiting for the backend.
+    await tester.drag(find.text('Chicken breasts'), const Offset(300, 0));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1 change is waiting'), findsOneWidget);
+  });
+
+  testWidgets('online, shows no offline banner', (tester) async {
+    await pumpDashboard(tester);
+
+    expect(find.textContaining("You're offline"), findsNothing);
+  });
+
   testWidgets('lists the fridge, soonest to expire first', (tester) async {
     await pumpDashboard(tester);
 
-    expect(find.textContaining('HELLO, ANNA!'), findsOneWidget);
     expect(find.text('Frozen peas'), findsNothing);
     final names = ['Chicken breasts', 'Whole milk', 'Free-range eggs'];
     final tops = [for (final n in names) tester.getTopLeft(find.text(n)).dy];
@@ -126,26 +208,33 @@ void main() {
 
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('11 days'), findsOneWidget);
-    expect(find.text('All 3'), findsOneWidget);
-    expect(find.text('Expiring 2'), findsOneWidget);
+
+    await openFilters(tester);
+    expect(countOn(tester, 'Dairy & Eggs'), '2');
+    expect(countOn(tester, 'Poultry'), '1');
+    expect(find.text('Frozen'), findsNothing, reason: 'in the freezer');
+    expect(find.text('Show 3 foods'), findsOneWidget);
   });
 
-  testWidgets('filters by chip, search and storage', (tester) async {
+  testWidgets('filters from the sheet, by search and by storage', (
+    tester,
+  ) async {
     await pumpDashboard(tester);
+    expect(filtersButton(tester), filtering(false));
 
-    await tester.tap(find.text('Expiring 2'));
-    await tester.pumpAndSettle();
-    expect(find.text('Free-range eggs'), findsNothing);
-    expect(find.text('Whole milk'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('Dairy'));
-    await tester.tap(find.text('Dairy'));
-    await tester.pumpAndSettle();
+    await openFilters(tester);
+    await choose(tester, ['Dairy & Eggs']);
     expect(find.text('Chicken breasts'), findsNothing);
     expect(find.text('Whole milk'), findsOneWidget);
+    expect(find.text('Free-range eggs'), findsOneWidget);
+    expect(filtersButton(tester), filtering(true));
 
-    await tester.ensureVisible(find.text('All 3'));
-    await tester.tap(find.text('All 3'));
+    // Tapping the chosen category again shows everything.
+    await openFilters(tester);
+    expect(find.text('Show 2 foods'), findsOneWidget);
+    await choose(tester, ['Dairy & Eggs']);
+    expect(find.text('Chicken breasts'), findsOneWidget);
+    expect(filtersButton(tester), filtering(false));
     await tester.enterText(find.byType(TextField), 'EGG');
     await tester.pumpAndSettle();
     expect(find.text('Free-range eggs'), findsOneWidget);
@@ -156,7 +245,184 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Frozen peas'), findsOneWidget);
     expect(find.text('Whole milk'), findsNothing);
-    expect(find.text('All 1'), findsOneWidget);
+    await openFilters(tester);
+    expect(countOn(tester, 'Frozen'), '1');
+    expect(find.text('Dairy & Eggs'), findsNothing);
+  });
+
+  testWidgets('sorts by name, and Reset goes back to expiry', (tester) async {
+    await pumpDashboard(tester);
+    const byName = ['Chicken breasts', 'Free-range eggs', 'Whole milk'];
+
+    await openFilters(tester);
+    await choose(tester, ['Name']);
+    final tops = topsOf(tester, byName);
+    expect(tops, orderedEquals([...tops]..sort()));
+    expect(filtersButton(tester), filtering(true));
+
+    await openFilters(tester);
+    await choose(tester, ['Dairy & Eggs', 'Reset']);
+    expect(find.text('Free-range eggs'), findsOneWidget, reason: 'All again');
+    final byExpiry = topsOf(tester, [
+      'Chicken breasts',
+      'Whole milk',
+      'Free-range eggs',
+    ]);
+    expect(byExpiry, orderedEquals([...byExpiry]..sort()));
+    expect(filtersButton(tester), filtering(false));
+  });
+
+  testWidgets('tapping the chosen sort again reverses it', (tester) async {
+    await pumpDashboard(tester);
+
+    await openFilters(tester);
+    expect(find.text('Soonest first'), findsOneWidget);
+    await tester.tap(find.text('Expiry date'));
+    await tester.pump();
+    expect(find.text('Latest first'), findsOneWidget);
+    await choose(tester, []);
+
+    final tops = topsOf(tester, [
+      'Free-range eggs',
+      'Whole milk',
+      'Chicken breasts',
+    ]);
+    expect(tops, orderedEquals([...tops]..sort()));
+    expect(filtersButton(tester), filtering(true));
+
+    await openFilters(tester);
+    await tester.tap(find.text('Name'));
+    await tester.pump();
+    expect(find.byIcon(LucideIcons.arrowDownAZ), findsOneWidget);
+    await tester.tap(find.text('Name'));
+    await tester.pump();
+    expect(find.byIcon(LucideIcons.arrowDownZA), findsOneWidget);
+    expect(find.byIcon(LucideIcons.arrowDownAZ), findsNothing);
+    await choose(tester, []);
+    final zToA = topsOf(tester, [
+      'Whole milk',
+      'Free-range eggs',
+      'Chicken breasts',
+    ]);
+    expect(zToA, orderedEquals([...zToA]..sort()));
+  });
+
+  testWidgets('a sort applies at once; a category only with Show', (
+    tester,
+  ) async {
+    await pumpDashboard(tester);
+
+    await openFilters(tester);
+    await tester.tap(find.text('Name'));
+    await tester.tap(find.text('Dairy & Eggs'));
+    await tester.pump();
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+
+    final byName = topsOf(tester, [
+      'Chicken breasts',
+      'Free-range eggs',
+      'Whole milk',
+    ]);
+    expect(byName, orderedEquals([...byName]..sort()));
+  });
+
+  testWidgets('Reset applies at once, the category too', (tester) async {
+    await pumpDashboard(tester);
+    await openFilters(tester);
+    await choose(tester, ['Name', 'Dairy & Eggs']);
+    expect(find.text('Chicken breasts'), findsNothing);
+
+    await openFilters(tester);
+    await tester.tap(find.text('Reset'));
+    await tester.pump();
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chicken breasts'), findsOneWidget);
+    expect(filtersButton(tester), filtering(false));
+  });
+
+  testWidgets('a tapped reminder shows the storage with the soonest food', (
+    tester,
+  ) async {
+    await pumpDashboard(tester);
+    await tester.tap(find.text('Freezer'));
+    await tester.pumpAndSettle();
+    await openFilters(tester);
+    await choose(tester, ['Name']);
+
+    // What NotificationsBootstrap does when a reminder is tapped.
+    ProviderScope.containerOf(tester.element(find.byType(DashboardScreen)))
+        .read(expiringRequestsProvider.notifier)
+        .request();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Frozen peas'), findsNothing);
+    final byExpiry = topsOf(tester, [
+      'Chicken breasts',
+      'Whole milk',
+      'Free-range eggs',
+    ]);
+    expect(byExpiry, orderedEquals([...byExpiry]..sort()));
+    expect(filtersButton(tester), filtering(false));
+  });
+
+  test('offers the six categories with the most food, and the chosen one', () {
+    final counts = {
+      for (final (i, category) in 'ABCDEFGH'.split('').indexed) category: i,
+    };
+
+    expect(topCategories(counts), ['H', 'G', 'F', 'E', 'D', 'C']);
+    expect(topCategories(counts, selected: 'B'), [
+      'H',
+      'G',
+      'F',
+      'E',
+      'D',
+      'B',
+    ]);
+    // A has none.
+    expect(topCategories({'A': 0, 'B': 2}), ['B']);
+  });
+
+  test('recently added either way round keeps unknown dates last', () {
+    FoodItem added(String id, DateTime? on) => FoodItem(
+      id: id,
+      name: id,
+      amount: '',
+      category: FoodCategory.other,
+      productCategory: '',
+      productType: '',
+      storage: StorageLocation.fridge,
+      bestBefore: day(5),
+      addedOn: on,
+    );
+    final items = [
+      added('unknown', null),
+      added('old', day(-9)),
+      added('new', day(-1)),
+    ];
+    List<String> sorted(bool reversed) => [
+      for (final item in [
+        ...items,
+      ]..sort((by: FoodSort.added, reversed: reversed).compare))
+        item.id,
+    ];
+
+    expect(sorted(false), ['new', 'old', 'unknown']);
+    expect(sorted(true), ['old', 'new', 'unknown']);
+  });
+
+  testWidgets('the search field fills its height', (tester) async {
+    await pumpDashboard(tester);
+
+    // The filled, bordered box InputDecorator draws, not the space it is
+    // given: a dense field draws a thin box inside a tall one.
+    final box = find.byWidgetPredicate(
+      (widget) => widget.runtimeType.toString() == '_BorderContainer',
+    );
+    expect(tester.getSize(box).height, 44);
   });
 
   testWidgets('switches to the grid view', (tester) async {
@@ -172,42 +438,13 @@ void main() {
     expect(tester.getSize(find.text('Whole milk')).width, listWidth);
   });
 
-  testWidgets('long expiry values stay clear of the coloured edge', (
-    tester,
-  ) async {
+  testWidgets('long expiry values stay inside the card', (tester) async {
     await pumpDashboard(tester);
     await tester.tap(find.text('Freezer'));
     await tester.pumpAndSettle();
 
-    // 430 wide screen - 22 page padding - 4 coloured edge - 12 card padding.
-    expect(tester.getRect(find.text('120 days')).right, lessThanOrEqualTo(392));
-  });
-
-  testWidgets('Scan and Add manual stay on screen, messages above them', (
-    tester,
-  ) async {
-    await pumpDashboard(tester);
-    tester.view.physicalSize = const Size(430, 500);
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Scan'));
-    await tester.pumpAndSettle();
-    final buttons = tester.getRect(find.text('Scan'));
-    expect(
-      tester.getRect(find.byType(SnackBar)).bottom,
-      lessThanOrEqualTo(buttons.top),
-    );
-
-    final listTop = tester.getTopLeft(find.text('First dibs')).dy;
-    await tester.drag(find.byType(ListView), const Offset(0, -800));
-    await tester.pumpAndSettle();
-    expect(
-      tester.getTopLeft(find.text('First dibs')).dy,
-      lessThan(listTop),
-      reason: 'the list scrolled',
-    );
-    expect(tester.getRect(find.text('Scan')), buttons);
-    expect(tester.getRect(find.text('Add manual')).bottom, lessThan(500));
+    // 430 wide screen - 22 page padding - 12 card padding.
+    expect(tester.getRect(find.text('120 days')).right, lessThanOrEqualTo(396));
   });
 
   group('swiping', () {
@@ -249,13 +486,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Whole milk'), findsNothing);
-      expect(find.text('All 2'), findsOneWidget);
       expect(find.text('Whole milk removed'), findsOneWidget);
 
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
       expect(find.text('Whole milk'), findsOneWidget);
-      expect(find.text('All 3'), findsOneWidget);
     });
 
     testWidgets('the label shows only once letting go would act', (
@@ -335,11 +570,11 @@ void main() {
       tester,
     ) async {
       await pumpDashboard(tester, hints: FakeHintStorage(), settle: false);
-      for (var i = 0; i < 4; i++) {
-        await tester.pump(); // The fridge spaces load first.
+      await tester.pump(); // The fridge spaces load first.
+      // In steps, as the food takes a few frames to read.
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
       }
-
-      await tester.pump(const Duration(milliseconds: 1000));
       expect(
         find.byIcon(LucideIcons.trash),
         findsOneWidget,
@@ -394,38 +629,34 @@ void main() {
         fridges: FakeFridgesApi([fakeSpace(), office]),
         lastSpace: last,
       );
-      expect(find.text('Office'), findsNWidgets(2)); // Switcher and title.
+      expect(find.text('Office'), findsOneWidget);
       expect(find.text('Office fridge'), findsOneWidget); // Its own tabs.
       expect(find.text('Freezer'), findsNothing);
 
       await switchTo(tester, 'Office', 'Home');
-      expect(find.text('Home'), findsNWidgets(2));
+      expect(find.text('Home'), findsOneWidget);
       expect(find.text('Freezer'), findsOneWidget);
       expect(last.id, 'home');
     });
 
-    testWidgets('only the first has the sample food, each keeps its own', (
-      tester,
-    ) async {
+    testWidgets('the sync follows the space shown', (tester) async {
       await pumpDashboard(
         tester,
         fridges: FakeFridgesApi([office, fakeSpace()]),
       );
-      await tester.drag(find.text('Whole milk'), const Offset(-400, 0));
-      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(DashboardScreen)),
+      );
+      expect(container.read(selectedFridgeProvider), 'home');
 
       await switchTo(tester, 'Home', 'Office');
-      expect(find.text('Nothing in here yet.'), findsOneWidget);
-
-      await switchTo(tester, 'Office', 'Home');
-      expect(find.text('Chicken breasts'), findsOneWidget);
-      expect(find.text('Whole milk'), findsNothing);
+      expect(container.read(selectedFridgeProvider), 'office');
     });
 
     testWidgets('without one: create it, with what is in it', (tester) async {
       final api = FakeFridgesApi([]);
       await pumpDashboard(tester, fridges: api);
-      expect(find.text('Add manual'), findsNothing);
+      expect(find.text('Whole milk'), findsNothing);
 
       await tester.tap(find.text('Create a fridge space'));
       await tester.pumpAndSettle();
@@ -441,7 +672,7 @@ void main() {
         StorageLocation.fridge,
         StorageLocation.freezer,
       ]);
-      expect(find.text('Summer house'), findsNWidgets(2));
+      expect(find.text('Summer house'), findsOneWidget);
       expect(find.text('Pantry'), findsNothing);
     });
 
@@ -474,7 +705,7 @@ void main() {
       await tester.tap(find.text('Join'));
       await tester.pumpAndSettle();
       expect(api.joined, ['WRONG']);
-      expect(find.text('Office'), findsNWidgets(2));
+      expect(find.text('Office'), findsOneWidget);
     });
 
     testWidgets('owners see the invite code, and can make a new one', (
@@ -508,26 +739,32 @@ void main() {
       expect(find.textContaining('Invite people'), findsNothing);
     });
 
-    testWidgets('a failed load offers to try again', (tester) async {
-      final api = FakeFridgesApi()..loadError = ApiException('Offline.');
-      await pumpDashboard(tester, fridges: api);
-      expect(find.text('Offline.'), findsOneWidget);
-
-      api.loadError = null;
-      await tester.tap(find.text('Try again'));
-      await tester.pumpAndSettle();
-      expect(find.text('Add manual'), findsOneWidget);
-    });
-
-    testWidgets('no add buttons for members who may not put food in', (
+    testWidgets('a failed load still shows the food; the switcher retries', (
       tester,
     ) async {
+      final api = FakeFridgesApi()..loadError = ApiException('Offline.');
+      await pumpDashboard(tester, fridges: api);
+      expect(find.text('Whole milk'), findsOneWidget);
+      expect(find.text('My food'), findsOneWidget);
+
+      api.loadError = null;
+      await tester.tap(find.text('My food'));
+      await tester.pumpAndSettle();
+      expect(find.text('Home'), findsOneWidget);
+    });
+
+    testWidgets("members who may not put food in can't add it", (tester) async {
       await pumpDashboard(
         tester,
         fridges: FakeFridgesApi([fakeSpace(canPut: false)]),
       );
       expect(find.text('Whole milk'), findsOneWidget);
-      expect(find.text('Add manual'), findsNothing);
+
+      ProviderScope.containerOf(tester.element(find.byType(DashboardScreen)))
+          .read(addFoodRequestsProvider.notifier)
+          .request();
+      await tester.pumpAndSettle();
+      expect(find.text("You can't add food to Home."), findsOneWidget);
     });
   });
 
@@ -549,9 +786,6 @@ void main() {
     testWidgets('expired, first dibs, fine for a while; empty ones hidden', (
       tester,
     ) async {
-      await pumpDashboard(tester);
-      expect(find.text('Expired'), findsNothing);
-
       await pumpDashboard(tester, food: [...items, ...expired]);
       final order = [
         'Expired', 'Old ham', 'First dibs', 'Chicken breasts', //
@@ -581,7 +815,7 @@ void main() {
       await pumpDashboard(tester, fridges: api);
       // Within the 12 day warning, so the eggs need eating soon too.
       expect(find.text('Fine for a while'), findsNothing);
-      expect(find.text('Expiring 3'), findsOneWidget);
+      expect(find.text('First dibs'), findsOneWidget);
     });
   });
 
@@ -643,10 +877,10 @@ void main() {
     expect(find.text('Whole milk'), findsNothing);
   });
 
-  testWidgets('an empty storage offers to add food', (tester) async {
+  testWidgets('an empty storage says so', (tester) async {
     await pumpDashboard(tester);
     await tester.tap(find.text('Pantry'));
     await tester.pumpAndSettle();
-    expect(find.text('Add food here'), findsOneWidget);
+    expect(find.text('Nothing in here yet.'), findsOneWidget);
   });
 }
