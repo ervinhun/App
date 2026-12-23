@@ -123,7 +123,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   Future<void> _addManually() async {
     if (_space case final space? when !space.canPut || space.storages.isEmpty) {
-      return _showSnackBar(Text("You can't add food to ${space.name}."));
+      return _showSnackBar(Text(context.l10n.dashboardCantAddTo(space.name)));
     }
     final item = await context.push<FoodItem>(
       Uri(
@@ -217,7 +217,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
         );
         _showUndo(
-          '${item.name} moved to ${to.label}',
+          context.l10n.dashboardMovedUndo(
+            item.name,
+            context.l10n.storage(to.name),
+          ),
           () => _food.replace(item),
         );
       },
@@ -227,7 +230,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   void _removeAll(List<FoodItem> items) {
     final removed = [for (final item in items) _food.remove(item.id)];
-    _showUndo('${items.length} removed', () {
+    _showUndo(context.l10n.dashboardRemovedCount(items.length), () {
       // Last out, first back, so each goes back where it was.
       for (final (item, index) in removed.reversed) {
         _food.restore(item, index);
@@ -237,19 +240,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   Future<void> _switchSpace() async {
     if (ref.read(authControllerProvider).value == null) {
-      return _showSnackBar(
-        const Text('Sign in to keep your food in fridge spaces you share.'),
-      );
+      return _showSnackBar(Text(context.l10n.dashboardSignInForSpaces));
     }
     if (!ref.read(fridgeSpacesProvider).hasValue) {
       ref.invalidate(fridgeSpacesProvider);
-      return _showSnackBar(
-        const Text("Your fridge spaces couldn't be loaded. Trying again."),
-      );
+      return _showSnackBar(Text(context.l10n.dashboardSpacesFailed));
     }
     _messenger.currentState?.hideCurrentSnackBar(); // Its Undo is for this one.
     final added = await showFridgeSpaceSwitcher(context);
-    if (added != null) _showSnackBar(Text('Switched to ${added.name}'));
+    if (added != null && mounted) {
+      _showSnackBar(Text(context.l10n.dashboardSwitchedTo(added.name)));
+    }
   }
 
   @override
@@ -323,9 +324,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final expired = [...visible.where((i) => i.isExpired(today))];
     final groups = byExpiry
         ? [
-            ('Expired', expired),
+            (l10n.foodExpired, expired),
             (
-              'First dibs',
+              l10n.dashboardFirstDibs,
               [
                 for (final item in visible)
                   if (!item.isExpired(today) &&
@@ -334,7 +335,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ],
             ),
             (
-              'Fine for a while',
+              l10n.dashboardFineForAWhile,
               [
                 for (final item in visible)
                   if (item.urgency(today, thresholds) == ExpiryUrgency.later)
@@ -380,7 +381,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               children: [
                 const OfflineBanner(),
                 DashboardHeader(
-                  fridgeName: space?.name ?? 'My food',
+                  fridgeName: space?.name ?? l10n.navMyFood,
                   hasUnread: false, // No notifications exist yet.
                   onSwitchFridge: _switchSpace,
                   onNotifications: () =>
@@ -448,10 +449,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     Row(
                       children: [
                         Expanded(child: Text(title, style: AppText.title)),
-                        if (title == 'Expired' && canPut)
+                        if (group == expired && canPut)
                           TextButton(
                             onPressed: () => _removeAll(expired),
-                            child: const Text('Remove all'),
+                            child: Text(l10n.dashboardRemoveAll),
                           ),
                       ],
                     ),

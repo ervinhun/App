@@ -520,6 +520,60 @@ abstract class AppLocalizations {
   /// **'Close tip'**
   String get dashboardSwipeHintClose;
 
+  /// No description provided for @dashboardCantAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t add food to {space}.'**
+  String dashboardCantAddTo(String space);
+
+  /// No description provided for @dashboardMovedUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} moved to {storage}'**
+  String dashboardMovedUndo(String name, String storage);
+
+  /// No description provided for @dashboardRemovedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} removed'**
+  String dashboardRemovedCount(int count);
+
+  /// No description provided for @dashboardSignInForSpaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to keep your food in fridge spaces you share.'**
+  String get dashboardSignInForSpaces;
+
+  /// No description provided for @dashboardSpacesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fridge spaces couldn\'t be loaded. Trying again.'**
+  String get dashboardSpacesFailed;
+
+  /// No description provided for @dashboardSwitchedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Switched to {space}'**
+  String dashboardSwitchedTo(String space);
+
+  /// No description provided for @dashboardFirstDibs.
+  ///
+  /// In en, this message translates to:
+  /// **'First dibs'**
+  String get dashboardFirstDibs;
+
+  /// No description provided for @dashboardFineForAWhile.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine for a while'**
+  String get dashboardFineForAWhile;
+
+  /// No description provided for @dashboardRemoveAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all'**
+  String get dashboardRemoveAll;
+
   /// No description provided for @filtersTitle.
   ///
   /// In en, this message translates to:
@@ -621,6 +675,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove'**
   String get foodRemove;
+
+  /// No description provided for @foodDetailsType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get foodDetailsType;
+
+  /// No description provided for @foodDetailsOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened'**
+  String get foodDetailsOpened;
+
+  /// No description provided for @foodDetailsEatBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Eat by'**
+  String get foodDetailsEatBy;
+
+  /// No description provided for @foodDetailsExpiredDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'expired {days} d ago'**
+  String foodDetailsExpiredDaysAgo(int days);
+
+  /// No description provided for @foodDetailsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get foodDetailsToday;
+
+  /// No description provided for @foodDetailsInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'in {days} d'**
+  String foodDetailsInDays(int days);
+
+  /// No description provided for @foodDetailsMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to {storage}'**
+  String foodDetailsMoveTo(String storage);
+
+  /// No description provided for @fridgeSpaceNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have a fridge space yet'**
+  String get fridgeSpaceNoneTitle;
+
+  /// No description provided for @fridgeSpaceNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A fridge space is where your food lives: your home, your office or a flat you share. Make your own, or join one with the invite code from its owner.'**
+  String get fridgeSpaceNoneBody;
+
+  /// No description provided for @fridgeSpaceCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a fridge space'**
+  String get fridgeSpaceCreate;
+
+  /// No description provided for @fridgeSpaceJoinWithCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with an invite code'**
+  String get fridgeSpaceJoinWithCode;
+
+  /// No description provided for @fridgeSpaceOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get fridgeSpaceOwner;
+
+  /// No description provided for @fridgeSpaceMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get fridgeSpaceMember;
+
+  /// No description provided for @fridgeSpaceInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite people to {space}'**
+  String fridgeSpaceInvite(String space);
+
+  /// No description provided for @fridgeSpaceNewCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new code?'**
+  String get fridgeSpaceNewCodeTitle;
+
+  /// No description provided for @fridgeSpaceNewCodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The old code stops working. Members stay.'**
+  String get fridgeSpaceNewCodeBody;
+
+  /// No description provided for @fridgeSpaceCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get fridgeSpaceCancel;
+
+  /// No description provided for @fridgeSpaceNewCodeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Make new code'**
+  String get fridgeSpaceNewCodeConfirm;
+
+  /// No description provided for @fridgeSpaceInviteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They tap \"Join with an invite code\" and enter:'**
+  String get fridgeSpaceInviteHint;
+
+  /// No description provided for @fridgeSpaceCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get fridgeSpaceCopyCode;
+
+  /// No description provided for @fridgeSpaceCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get fridgeSpaceCopied;
+
+  /// No description provided for @fridgeSpaceMakeNewCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new code'**
+  String get fridgeSpaceMakeNewCode;
+
+  /// No description provided for @fridgeSpaceNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New fridge space'**
+  String get fridgeSpaceNewTitle;
+
+  /// No description provided for @fridgeSpaceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fridgeSpaceName;
+
+  /// No description provided for @fridgeSpaceCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get fridgeSpaceCreateAction;
+
+  /// No description provided for @fridgeSpacePickStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one.'**
+  String get fridgeSpacePickStorage;
+
+  /// No description provided for @fridgeSpaceJoinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a fridge space'**
+  String get fridgeSpaceJoinTitle;
+
+  /// No description provided for @fridgeSpaceInviteCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code'**
+  String get fridgeSpaceInviteCode;
+
+  /// No description provided for @fridgeSpaceJoinAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get fridgeSpaceJoinAction;
+
+  /// No description provided for @fridgeSpaceFillIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill this in.'**
+  String get fridgeSpaceFillIn;
 
   /// No description provided for @addFoodTitle.
   ///

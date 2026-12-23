@@ -19,31 +19,30 @@ class NoFridgeSpace extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final spaces = ref.watch(fridgeSpacesProvider);
+    final l10n = context.l10n;
     final (title, text, buttons) = spaces.hasValue
         ? (
-            "You don't have a fridge space yet",
-            'A fridge space is where your food lives: your home, your office '
-                'or a flat you share. Make your own, or join one with the '
-                'invite code from its owner.',
+            l10n.fridgeSpaceNoneTitle,
+            l10n.fridgeSpaceNoneBody,
             [
               FilledButton(
                 onPressed: () => showCreateFridgeSpace(context),
-                child: const Text('Create a fridge space'),
+                child: Text(l10n.fridgeSpaceCreate),
               ),
               OutlinedButton(
                 onPressed: () => showJoinFridgeSpace(context),
-                child: const Text('Join with an invite code'),
+                child: Text(l10n.fridgeSpaceJoinWithCode),
               ),
             ],
           )
         : spaces.hasError
         ? (
             null,
-            ApiException.messageFor(spaces.error, context.l10n),
+            ApiException.messageFor(spaces.error, l10n),
             [
               OutlinedButton(
                 onPressed: () => ref.invalidate(fridgeSpacesProvider),
-                child: const Text('Try again'),
+                child: Text(l10n.commonTryAgain),
               ),
             ],
           )
@@ -78,60 +77,62 @@ class NoFridgeSpace extends ConsumerWidget {
 }
 
 /// Lists the user's fridge spaces to switch between, and ways to add one.
-Future<FridgeSpace?> showFridgeSpaceSwitcher(BuildContext context) =>
-    showModalBottomSheet(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => Consumer(
-        builder: (context, ref, _) {
-          final spaces = ref.watch(fridgeSpacesProvider).requireValue;
-          Future<void> add(
-            Future<FridgeSpace?> Function(BuildContext) show,
-          ) async {
-            final space = await show(context);
-            // Cancelled: back to this list rather than closing it too.
-            if (space != null && context.mounted) Navigator.pop(context, space);
-          }
+Future<FridgeSpace?> showFridgeSpaceSwitcher(
+  BuildContext context,
+) => showModalBottomSheet(
+  context: context,
+  showDragHandle: true,
+  builder: (context) => Consumer(
+    builder: (context, ref, _) {
+      final spaces = ref.watch(fridgeSpacesProvider).requireValue;
+      final l10n = context.l10n;
+      Future<void> add(Future<FridgeSpace?> Function(BuildContext) show) async {
+        final space = await show(context);
+        // Cancelled: back to this list rather than closing it too.
+        if (space != null && context.mounted) Navigator.pop(context, space);
+      }
 
-          return ListView(
-            shrinkWrap: true,
-            children: [
-              for (final space in spaces.all)
-                ListTile(
-                  leading: const Icon(LucideIcons.refrigerator),
-                  title: Text(space.name),
-                  subtitle: Text(space.isOwner ? 'Owner' : 'Member'),
-                  trailing: space.id == spaces.current?.id
-                      ? const Icon(LucideIcons.check)
-                      : null,
-                  selected: space.id == spaces.current?.id,
-                  onTap: () {
-                    ref.read(fridgeSpacesProvider.notifier).select(space.id);
-                    Navigator.pop(context);
-                  },
-                ),
-              const Divider(),
-              if (spaces.current?.inviteCode != null)
-                ListTile(
-                  leading: const Icon(LucideIcons.userPlus),
-                  title: Text('Invite people to ${spaces.current!.name}'),
-                  onTap: () => _showInvite(context),
-                ),
-              ListTile(
-                leading: const Icon(LucideIcons.plus),
-                title: const Text('Create a fridge space'),
-                onTap: () => add(showCreateFridgeSpace),
+      return ListView(
+        shrinkWrap: true,
+        children: [
+          for (final space in spaces.all)
+            ListTile(
+              leading: const Icon(LucideIcons.refrigerator),
+              title: Text(space.name),
+              subtitle: Text(
+                space.isOwner ? l10n.fridgeSpaceOwner : l10n.fridgeSpaceMember,
               ),
-              ListTile(
-                leading: const Icon(LucideIcons.keyRound),
-                title: const Text('Join with an invite code'),
-                onTap: () => add(showJoinFridgeSpace),
-              ),
-            ],
-          );
-        },
-      ),
-    );
+              trailing: space.id == spaces.current?.id
+                  ? const Icon(LucideIcons.check)
+                  : null,
+              selected: space.id == spaces.current?.id,
+              onTap: () {
+                ref.read(fridgeSpacesProvider.notifier).select(space.id);
+                Navigator.pop(context);
+              },
+            ),
+          const Divider(),
+          if (spaces.current?.inviteCode != null)
+            ListTile(
+              leading: const Icon(LucideIcons.userPlus),
+              title: Text(l10n.fridgeSpaceInvite(spaces.current!.name)),
+              onTap: () => _showInvite(context),
+            ),
+          ListTile(
+            leading: const Icon(LucideIcons.plus),
+            title: Text(l10n.fridgeSpaceCreate),
+            onTap: () => add(showCreateFridgeSpace),
+          ),
+          ListTile(
+            leading: const Icon(LucideIcons.keyRound),
+            title: Text(l10n.fridgeSpaceJoinWithCode),
+            onTap: () => add(showJoinFridgeSpace),
+          ),
+        ],
+      );
+    },
+  ),
+);
 
 /// The current space's invite code, to copy, or to replace if it got out.
 Future<void> _showInvite(BuildContext context) {
@@ -144,22 +145,21 @@ Future<void> _showInvite(BuildContext context) {
       builder: (context, ref, _) => StatefulBuilder(
         builder: (context, setState) {
           final space = ref.watch(fridgeSpacesProvider).requireValue.current!;
+          final l10n = context.l10n;
           Future<void> newCode() async {
             final sure = await showDialog<bool>(
               context: context,
               builder: (context) => AlertDialog(
-                title: const Text('Make a new code?'),
-                content: const Text(
-                  'The old code stops working. Members stay.',
-                ),
+                title: Text(l10n.fridgeSpaceNewCodeTitle),
+                content: Text(l10n.fridgeSpaceNewCodeBody),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(context, false),
-                    child: const Text('Cancel'),
+                    child: Text(l10n.fridgeSpaceCancel),
                   ),
                   TextButton(
                     onPressed: () => Navigator.pop(context, true),
-                    child: const Text('Make new code'),
+                    child: Text(l10n.fridgeSpaceNewCodeConfirm),
                   ),
                 ],
               ),
@@ -174,7 +174,7 @@ Future<void> _showInvite(BuildContext context) {
                 error = null;
               });
             } catch (e) {
-              setState(() => error = ApiException.messageFor(e, context.l10n));
+              setState(() => error = ApiException.messageFor(e, l10n));
             }
           }
 
@@ -184,22 +184,21 @@ Future<void> _showInvite(BuildContext context) {
               mainAxisSize: MainAxisSize.min,
               spacing: 12,
               children: [
-                Text('Invite people to ${space.name}', style: AppText.title),
-                Text(
-                  'They tap "Join with an invite code" and enter:',
-                  style: AppText.secondary,
-                ),
+                Text(l10n.fridgeSpaceInvite(space.name), style: AppText.title),
+                Text(l10n.fridgeSpaceInviteHint, style: AppText.secondary),
                 SelectableText(space.inviteCode!, style: AppText.code),
                 FilledButton(
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: space.inviteCode!));
                     setState(() => copied = true);
                   },
-                  child: Text(copied ? 'Copied' : 'Copy code'),
+                  child: Text(
+                    copied ? l10n.fridgeSpaceCopied : l10n.fridgeSpaceCopyCode,
+                  ),
                 ),
                 TextButton(
                   onPressed: newCode,
-                  child: const Text('Make a new code'),
+                  child: Text(l10n.fridgeSpaceMakeNewCode),
                 ),
                 if (error != null) Text(error!),
               ],
@@ -213,18 +212,19 @@ Future<void> _showInvite(BuildContext context) {
 
 Future<FridgeSpace?> showCreateFridgeSpace(BuildContext context) {
   final storages = {...StorageLocation.values};
+  final l10n = context.l10n;
   return _showForm(
     context,
-    title: 'New fridge space',
-    label: 'Name',
-    action: 'Create',
+    title: l10n.fridgeSpaceNewTitle,
+    label: l10n.fridgeSpaceName,
+    action: l10n.fridgeSpaceCreateAction,
     extra: StatefulBuilder(
       builder: (context, setState) => Wrap(
         spacing: 8,
         children: [
           for (final s in StorageLocation.values)
             FilterChip(
-              label: Text(s.label),
+              label: Text(l10n.storage(s.name)),
               selected: storages.contains(s),
               onSelected: (on) =>
                   setState(() => on ? storages.add(s) : storages.remove(s)),
@@ -233,7 +233,7 @@ Future<FridgeSpace?> showCreateFridgeSpace(BuildContext context) {
       ),
     ),
     submit: (ref, name) async {
-      if (storages.isEmpty) throw ApiException('Pick at least one.');
+      if (storages.isEmpty) throw ApiException(l10n.fridgeSpacePickStorage);
       return ref.read(fridgeSpacesProvider.notifier).create(name, [
         for (final s in StorageLocation.values)
           if (storages.contains(s)) s,
@@ -244,9 +244,9 @@ Future<FridgeSpace?> showCreateFridgeSpace(BuildContext context) {
 
 Future<FridgeSpace?> showJoinFridgeSpace(BuildContext context) => _showForm(
   context,
-  title: 'Join a fridge space',
-  label: 'Invite code',
-  action: 'Join',
+  title: context.l10n.fridgeSpaceJoinTitle,
+  label: context.l10n.fridgeSpaceInviteCode,
+  action: context.l10n.fridgeSpaceJoinAction,
   submit: (ref, code) => ref.read(fridgeSpacesProvider.notifier).join(code),
 );
 
@@ -273,7 +273,7 @@ Future<FridgeSpace?> _showForm(
         builder: (context, setState) {
           Future<void> send() async {
             if (text.trim().isEmpty) {
-              return setState(() => error = 'Please fill this in.');
+              return setState(() => error = context.l10n.fridgeSpaceFillIn);
             }
             setState(() {
               saving = true;

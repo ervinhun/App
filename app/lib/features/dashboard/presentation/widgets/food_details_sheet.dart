@@ -6,6 +6,7 @@ import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/presentation/widgets/food_image.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// A tapped food card: its details, and what can be done with it. The sheet
 /// closes before an action runs, so the Dashboard can offer Undo.
@@ -18,7 +19,8 @@ Future<void> showFoodDetails(
   required ValueChanged<StorageLocation> onMoved,
   required VoidCallback onRemoved,
 }) {
-  final date = DateFormat('EEE, d MMM y');
+  final l10n = context.l10n;
+  final date = DateFormat('EEE, d MMM y', l10n.localeName);
   final days = item.daysLeft(today);
   void close(VoidCallback action) {
     Navigator.pop(context);
@@ -54,21 +56,21 @@ Future<void> showFoodDetails(
               subtitle: Text(
                 [
                   item.amount,
-                  item.storage.label,
+                  l10n.storage(item.storage.name),
                 ].where((s) => s.isNotEmpty).join(' · '),
               ),
             ),
             for (final (label, value) in [
-              ('Type', item.productType),
-              ('Best before', date.format(item.bestBefore)),
+              (l10n.foodDetailsType, item.productType),
+              (l10n.addFoodBestBefore, date.format(item.bestBefore)),
               if (item.openedOn case final opened?)
-                ('Opened', date.format(opened)),
+                (l10n.foodDetailsOpened, date.format(opened)),
               (
-                'Eat by',
+                l10n.foodDetailsEatBy,
                 '${date.format(item.expiresOn)} · ${switch (days) {
-                  < 0 => 'expired ${-days} d ago',
-                  0 => 'today',
-                  _ => 'in $days d',
+                  < 0 => l10n.foodDetailsExpiredDaysAgo(-days),
+                  0 => l10n.foodDetailsToday,
+                  _ => l10n.foodDetailsInDays(days),
                 }}',
               ),
             ])
@@ -89,7 +91,7 @@ Future<void> showFoodDetails(
                   FilledButton.icon(
                     onPressed: () => close(onOpened),
                     icon: const Icon(LucideIcons.lockOpen),
-                    label: const Text('Mark opened'),
+                    label: Text(l10n.foodMarkOpened),
                   ),
                 for (final to in moveTo)
                   OutlinedButton.icon(
@@ -99,7 +101,7 @@ Future<void> showFoodDetails(
                       StorageLocation.freezer => LucideIcons.snowflake,
                       StorageLocation.pantry => LucideIcons.archive,
                     }),
-                    label: Text('Move to ${to.label}'),
+                    label: Text(l10n.foodDetailsMoveTo(l10n.storage(to.name))),
                   ),
                 TextButton.icon(
                   onPressed: () => close(onRemoved),
@@ -107,7 +109,7 @@ Future<void> showFoodDetails(
                     foregroundColor: AppColors.statusSoon,
                   ),
                   icon: const Icon(LucideIcons.trash),
-                  label: const Text('Remove'),
+                  label: Text(l10n.foodRemove),
                 ),
               ],
             ),
