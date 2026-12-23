@@ -23,7 +23,8 @@ Future<void> showFoodDetails(
   final date = DateFormat('EEE, d MMM y', l10n.localeName);
   final days = item.daysLeft(today);
   void close(VoidCallback action) {
-    Navigator.pop(context);
+    // The sheet is on the root navigator (showAppSheet), above the Dashboard's.
+    Navigator.of(context, rootNavigator: true).pop();
     action();
   }
 
