@@ -2,97 +2,91 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/core/api/api_client.dart';
+import 'package:app/core/api/generated/export.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/fridges/domain/fridge_space.dart';
+import 'package:app/features/notifications/domain/notification_settings.dart';
 
-/// The backend's `/api/fridges`, with each fridge's containers and expiry
+/// The backend's fridges, with each fridge's containers and expiry
 /// notification settings. Throws [ApiException] on failure.
 class FridgesApi {
-  FridgesApi(this._dio);
+  FridgesApi(Dio dio)
+    : _fridges = FridgesClient(dio),
+      _containers = ContainersClient(dio),
+      _settings = NotificationSettingsClient(dio);
 
-  final Dio _dio;
+  final FridgesClient _fridges;
+  final ContainersClient _containers;
+  final NotificationSettingsClient _settings;
 
-  Future<List<FridgeSpace>> mine() => _call(() async {
-    final fridges = await _dio.get<List<dynamic>>('/api/fridges');
-    return Future.wait(fridges.data!.map((f) => _withContainers(f as Map)));
-  });
+  Future<List<FridgeSpace>> mine() => apiCall(() async {
+    final fridges = await _fridges.getMine();
+    return Future.wait(fridges.map(_withContainers));
+  }());
 
   /// The backend creates a fridge empty, so its containers are added after.
   Future<FridgeSpace> create(String name, List<StorageLocation> storages) =>
-      _call(() async {
-        final fridge = (await _dio.post<Map>(
-          '/api/fridges',
-          data: {'name': name},
-        )).data!;
+      apiCall(() async {
+        final fridge = await _fridges.createFridge(
+          body: SaveFridgeRequest(name: name),
+        );
         try {
           for (final s in storages) {
-            await _dio.post<void>(
-              '/api/fridges/${fridge['id']}/containers',
-              data: {'name': s.label, 'type': s.name},
+            await _containers.createContainer(
+              fridgeId: fridge.id!,
+              body: SaveContainerRequest(name: s.label, type: s.name),
             );
           }
         } catch (_) {
           // Removes the half-made fridge, so trying again can't make a second.
-          await _dio
-              .delete<void>('/api/fridges/${fridge['id']}')
+          await _fridges
+              .deleteFridge(id: fridge.id!)
               .then<void>((_) {}, onError: (_) {});
           rethrow;
         }
         return _withContainers(fridge);
-      });
+      }());
 
-  Future<FridgeSpace> join(String inviteCode) => _call(() async {
-    final fridge = await _dio.post<Map>(
-      '/api/fridges/Join',
-      data: {'inviteCode': inviteCode},
-    );
-    return _withContainers(fridge.data!);
-  });
+  Future<FridgeSpace> join(String inviteCode) => apiCall(
+    _fridges
+        .join(body: JoinFridgeRequest(inviteCode: inviteCode))
+        .then(_withContainers),
+  );
 
   /// Owner only. The old code stops working; members stay.
-  Future<FridgeSpace> newInviteCode(String fridgeId) => _call(() async {
-    final fridge = await _dio.post<Map>(
-      '/api/fridges/$fridgeId/RegenerateInviteCode',
-    );
-    return _withContainers(fridge.data!);
-  });
+  Future<FridgeSpace> newInviteCode(String fridgeId) => apiCall(
+    _fridges.regenerateInviteCode(id: fridgeId).then(_withContainers),
+  );
 
-  Future<ExpiryThresholds> expiryThresholds(String fridgeId) => _call(() async {
-    final settings = (await _dio.get<Map>(
-      '/api/fridges/$fridgeId/notification-settings',
-    )).data!;
-    return (
-      dangerDays: settings['dangerDaysBefore'] as int,
-      warningDays: settings['warningDaysBefore'] as int,
-    );
-  });
+  Future<ExpiryThresholds> expiryThresholds(String fridgeId) => apiCall(
+    _settings
+        .getApiFridgesFridgeIdNotificationSettings(fridgeId: fridgeId)
+        .then((response) {
+          final settings =
+              NotificationSettings.fromNotificationSettingsResponse(response);
+          return (
+            dangerDays: settings.dangerDaysBefore,
+            warningDays: settings.warningDaysBefore,
+          );
+        }),
+  );
 
-  Future<FridgeSpace> _withContainers(Map fridge) async {
-    final containers = await _dio.get<List<dynamic>>(
-      '/api/fridges/${fridge['id']}/containers',
-    );
+  Future<FridgeSpace> _withContainers(FridgeResponse fridge) async {
+    final containers = await _containers.getContainers(fridgeId: fridge.id!);
     final types = StorageLocation.values.asNameMap();
     return FridgeSpace(
-      id: fridge['id'] as String,
-      name: fridge['name'] as String,
-      inviteCode: fridge['inviteCode'] as String?,
-      isOwner: fridge['isOwner'] as bool,
-      canPut: fridge['canPut'] as bool,
-      createdAt: DateTime.parse(fridge['createdAt'] as String),
+      id: fridge.id!,
+      name: fridge.name!,
+      inviteCode: fridge.inviteCode,
+      isOwner: fridge.isOwner!,
+      canPut: fridge.canPut!,
+      createdAt: fridge.createdAt!,
       containers: [
-        for (final c in containers.data!.cast<Map>())
+        for (final c in containers)
           // A type the app doesn't know yet shows as a fridge, under its name.
-          (types[c['type']] ?? StorageLocation.fridge, c['name'] as String),
+          (types[c.type] ?? StorageLocation.fridge, c.name!),
       ],
     );
-  }
-
-  static Future<T> _call<T>(Future<T> Function() request) async {
-    try {
-      return await request();
-    } on DioException catch (e) {
-      throw ApiException.fromDio(e);
-    }
   }
 }
 

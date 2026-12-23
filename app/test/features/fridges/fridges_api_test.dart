@@ -28,7 +28,14 @@ class _Backend implements HttpClientAdapter {
       );
     }
     final freezer = options.data is Map && options.data['type'] == 'freezer';
-    return ResponseBody.fromString('', freezer ? 500 : 204);
+    if (freezer) return ResponseBody.fromString('', 500);
+    return ResponseBody.fromString(
+      jsonEncode({'id': 'c1', 'type': 'fridge', 'name': 'Fridge'}),
+      201,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
   }
 
   @override
