@@ -40,5 +40,15 @@ abstract final class AppTheme {
     ),
     scaffoldBackgroundColor: AppColors.darkCanvas,
     fontFamily: 'Nunito',
+    // Every sheet (see showAppSheet), as in [light].
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: AppColors.darkCanvas,
+      showDragHandle: true,
+      dragHandleColor: AppColors.darkTextSecondary,
+      dragHandleSize: Size(40, 4),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+    ),
   );
 }

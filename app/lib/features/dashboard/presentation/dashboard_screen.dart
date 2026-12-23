@@ -458,7 +458,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             ),
                           ),
                         ),
-                        if (group == expired && canPut)
+                        // The Expired list itself: a title could read the
+                        // same as another in some language.
+                        if (identical(group, expired) && canPut)
                           TextButton(
                             onPressed: () => _removeAll(expired),
                             child: Text(l10n.dashboardRemoveAll),
