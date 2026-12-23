@@ -448,7 +448,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   if (title != null) ...[
                     Row(
                       children: [
-                        Expanded(child: Text(title, style: AppText.title)),
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: AppText.nunito(
+                              20,
+                              FontWeight.w800,
+                              Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
                         if (group == expired && canPut)
                           TextButton(
                             onPressed: () => _removeAll(expired),

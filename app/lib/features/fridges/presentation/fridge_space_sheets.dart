@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/api/api_client.dart';
-import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
+import 'package:app/core/widgets/app_sheet.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/fridges/data/fridge_spaces_controller.dart';
 import 'package:app/features/fridges/domain/fridge_space.dart';
@@ -20,6 +20,7 @@ class NoFridgeSpace extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final spaces = ref.watch(fridgeSpacesProvider);
     final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
     final (title, text, buttons) = spaces.hasValue
         ? (
             l10n.fridgeSpaceNoneTitle,
@@ -48,7 +49,6 @@ class NoFridgeSpace extends ConsumerWidget {
           )
         : (null, null, [const CircularProgressIndicator()]);
     return Scaffold(
-      backgroundColor: AppColors.canvas,
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(28),
@@ -59,13 +59,13 @@ class NoFridgeSpace extends ConsumerWidget {
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: AppText.pageTitle,
+                  style: AppText.title(scheme.onSurface),
                 ),
               if (text != null)
                 Text(
                   text,
                   textAlign: TextAlign.center,
-                  style: AppText.secondary,
+                  style: AppText.caption(scheme.onSurfaceVariant),
                 ),
               ...buttons,
             ],
@@ -79,9 +79,8 @@ class NoFridgeSpace extends ConsumerWidget {
 /// Lists the user's fridge spaces to switch between, and ways to add one.
 Future<FridgeSpace?> showFridgeSpaceSwitcher(
   BuildContext context,
-) => showModalBottomSheet(
-  context: context,
-  showDragHandle: true,
+) => showAppSheet(
+  context,
   builder: (context) => Consumer(
     builder: (context, ref, _) {
       final spaces = ref.watch(fridgeSpacesProvider).requireValue;
@@ -138,14 +137,14 @@ Future<FridgeSpace?> showFridgeSpaceSwitcher(
 Future<void> _showInvite(BuildContext context) {
   var copied = false;
   String? error;
-  return showModalBottomSheet(
-    context: context,
-    showDragHandle: true,
+  return showAppSheet(
+    context,
     builder: (context) => Consumer(
       builder: (context, ref, _) => StatefulBuilder(
         builder: (context, setState) {
           final space = ref.watch(fridgeSpacesProvider).requireValue.current!;
           final l10n = context.l10n;
+          final scheme = Theme.of(context).colorScheme;
           Future<void> newCode() async {
             final sure = await showDialog<bool>(
               context: context,
@@ -184,9 +183,18 @@ Future<void> _showInvite(BuildContext context) {
               mainAxisSize: MainAxisSize.min,
               spacing: 12,
               children: [
-                Text(l10n.fridgeSpaceInvite(space.name), style: AppText.title),
-                Text(l10n.fridgeSpaceInviteHint, style: AppText.secondary),
-                SelectableText(space.inviteCode!, style: AppText.code),
+                Text(
+                  l10n.fridgeSpaceInvite(space.name),
+                  style: AppText.nunito(20, FontWeight.w800, scheme.onSurface),
+                ),
+                Text(
+                  l10n.fridgeSpaceInviteHint,
+                  style: AppText.caption(scheme.onSurfaceVariant),
+                ),
+                SelectableText(
+                  space.inviteCode!,
+                  style: AppText.nunito(36, FontWeight.w800, scheme.primary),
+                ),
                 FilledButton(
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: space.inviteCode!));
@@ -264,10 +272,8 @@ Future<FridgeSpace?> _showForm(
   var text = '';
   var saving = false;
   String? error;
-  return showModalBottomSheet<FridgeSpace>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
+  return showAppSheet<FridgeSpace>(
+    context,
     builder: (context) => Consumer(
       builder: (context, ref, _) => StatefulBuilder(
         builder: (context, setState) {
@@ -302,7 +308,14 @@ Future<FridgeSpace?> _showForm(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,
               children: [
-                Text(title, style: AppText.title),
+                Text(
+                  title,
+                  style: AppText.nunito(
+                    20,
+                    FontWeight.w800,
+                    Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
                 TextField(
                   onChanged: (value) => text = value,
                   autofocus: true,
@@ -311,7 +324,7 @@ Future<FridgeSpace?> _showForm(
                     hintText: label,
                     errorText: error,
                     filled: true,
-                    fillColor: AppColors.surface,
+                    fillColor: Theme.of(context).colorScheme.surface,
                     border: const OutlineInputBorder(
                       borderRadius: BorderRadius.all(Radius.circular(12)),
                     ),

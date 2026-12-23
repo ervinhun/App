@@ -1,7 +1,5 @@
 import 'package:flutter/painting.dart';
 
-import 'package:app/core/theme/app_colors.dart';
-
 /// Text styles for the design's fonts.
 ///
 /// The bundled fonts are variable fonts, so each style sets the `wght` axis as
@@ -35,22 +33,6 @@ abstract final class AppText {
     color: color,
   );
 
-  /// A screen's heading, e.g. "No fridge space yet".
-  static final pageTitle = nunito(24, FontWeight.w800, AppColors.textPrimary);
-
-  /// A sheet's or section's heading, e.g. "Invite people to Home".
-  static final title = nunito(20, FontWeight.w800, AppColors.textPrimary);
-
-  /// Explaining text under a heading.
-  static final secondary = nunito(14, FontWeight.w600, AppColors.textSecondary);
-
-  /// A code to read out or type in: the invite code.
-  static final code = nunito(36, FontWeight.w800, AppColors.brandPrimary);
-
-  /// A field's name and value, e.g. "Eat by  4 Dec" in the food details.
-  static final fieldName = nunito(14, FontWeight.w800, AppColors.textSecondary);
-  static final fieldValue = nunito(14, FontWeight.w600, AppColors.textPrimary);
-
   /// Figma's `Label/Large`: filter chips.
   static TextStyle labelLarge(Color color) => TextStyle(
     fontFamily: 'Figtree',
@@ -61,4 +43,20 @@ abstract final class AppText {
     letterSpacing: 0.1,
     color: color,
   );
+
+  /// Page titles ("Settings").
+  static TextStyle title(Color color) =>
+      nunito(28, FontWeight.w800, color, height: 1.2);
+
+  /// A row's label or any normal text.
+  static TextStyle body(Color color) =>
+      nunito(16, FontWeight.w600, color, height: 1.3);
+
+  /// Secondary lines under a label.
+  static TextStyle caption(Color color) =>
+      nunito(13, FontWeight.w500, color, height: 1.3);
+
+  /// Small caps heading above a group of rows.
+  static TextStyle sectionLabel(Color color) =>
+      nunito(12, FontWeight.w800, color).copyWith(letterSpacing: 0.8);
 }

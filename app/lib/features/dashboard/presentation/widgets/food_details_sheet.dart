@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
+import 'package:app/core/widgets/app_sheet.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/presentation/widgets/food_image.dart';
 import 'package:app/l10n/l10n.dart';
@@ -27,9 +27,9 @@ Future<void> showFoodDetails(
     action();
   }
 
-  return showModalBottomSheet(
-    context: context,
-    showDragHandle: true,
+  final scheme = Theme.of(context).colorScheme;
+  return showAppSheet(
+    context,
     builder: (context) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(22, 0, 22, 16),
@@ -45,14 +45,13 @@ Future<void> showFoodDetails(
                 child: FoodImage(
                   item.imagePath,
                   semanticLabel: item.productType,
-                  fallback: Icon(
-                    item.icon,
-                    size: 32,
-                    color: AppColors.brandPrimary,
-                  ),
+                  fallback: Icon(item.icon, size: 32, color: scheme.primary),
                 ),
               ),
-              title: Text(item.name, style: AppText.title),
+              title: Text(
+                item.name,
+                style: AppText.nunito(20, FontWeight.w800, scheme.onSurface),
+              ),
               subtitle: Text(
                 [
                   item.amount,
@@ -77,8 +76,21 @@ Future<void> showFoodDetails(
               Text.rich(
                 TextSpan(
                   text: '$label  ',
-                  style: AppText.fieldName,
-                  children: [TextSpan(text: value, style: AppText.fieldValue)],
+                  style: AppText.nunito(
+                    14,
+                    FontWeight.w800,
+                    scheme.onSurfaceVariant,
+                  ),
+                  children: [
+                    TextSpan(
+                      text: value,
+                      style: AppText.nunito(
+                        14,
+                        FontWeight.w600,
+                        scheme.onSurface,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             const SizedBox(height: 10),
@@ -105,9 +117,7 @@ Future<void> showFoodDetails(
                   ),
                 TextButton.icon(
                   onPressed: () => close(onRemoved),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.statusSoon,
-                  ),
+                  style: TextButton.styleFrom(foregroundColor: scheme.error),
                   icon: const Icon(LucideIcons.trash),
                   label: Text(l10n.foodRemove),
                 ),
