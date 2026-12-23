@@ -29,4 +29,11 @@ abstract final class AppColors {
   static const shadowInk10 = Color(0x1A0D4F6B);
   static const shadowInk19 = Color(0x300D4F6B);
   static const shadowInk25 = Color(0x400D4F6B);
+
+  /// Dark theme counterparts of [canvas], [surface], the text colours and the brand colour.
+  static const darkCanvas = Color(0xFF0B1A21);
+  static const darkSurface = Color(0xFF14272F);
+  static const darkTextPrimary = Color(0xFFE6F2F7);
+  static const darkTextSecondary = Color(0xFF8FB8C9);
+  static const darkBrandPrimary = Color(0xFF5BB5D3);
 }

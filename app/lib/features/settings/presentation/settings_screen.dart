@@ -10,6 +10,7 @@ import 'package:app/features/auth/data/guest_mode.dart';
 import 'package:app/features/auth/presentation/auth_controller.dart';
 import 'package:app/features/notifications/presentation/notifications_controller.dart';
 import 'package:app/features/notifications/presentation/notifications_off_dialog.dart';
+import 'package:app/features/settings/presentation/settings_home.dart';
 import 'package:app/l10n/l10n.dart';
 
 /// The Settings tab: the account, and fridge management, which is a
@@ -93,6 +94,16 @@ class SettingsScreen extends ConsumerWidget {
                 false)
               Text(l10n.settingsCreateContainerOn),
           ],
+          const SizedBox(height: 12),
+          // The app's settings (language, theme, devices, privacy policy).
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: () => showSettings(context),
+              icon: const Icon(LucideIcons.settings),
+              label: Text(l10n.settings),
+            ),
+          ),
           const SizedBox(height: 28),
           _Heading(l10n.settingsFridges),
           Text(l10n.settingsFridgesComingSoon),

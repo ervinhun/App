@@ -22,6 +22,7 @@ class TokenStorage {
 
   static const _accessTokenKey = 'access_token';
   static const _refreshTokenKey = 'refresh_token';
+  static const _methodKey = 'sign_in_method';
   static const _userKey = 'user';
 
   final FlutterSecureStorage _storage;
@@ -95,7 +96,15 @@ class TokenStorage {
     }
   }
 
+  /// How the user signed in (`password`, `google` or `apple`); null for a
+  /// session from before this was stored.
+  Future<String?> readSignInMethod() => _storage.read(key: _methodKey);
+
+  Future<void> writeSignInMethod(String method) =>
+      _storage.write(key: _methodKey, value: method);
+
   Future<void> clear() async {
+    await _storage.delete(key: _methodKey);
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
     await _storage.delete(key: _userKey);

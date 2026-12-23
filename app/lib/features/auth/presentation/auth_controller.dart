@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:app/core/api/api_client.dart';
 import 'package:app/core/api/generated/export.dart';
 import 'package:app/core/auth/token_storage.dart';
+import 'package:app/core/device/phone_model.dart';
 import 'package:app/features/auth/data/apple_auth.dart';
 import 'package:app/features/auth/data/google_auth.dart';
 import 'package:app/features/auth/data/guest_mode.dart';
@@ -26,6 +27,8 @@ class AuthController extends AsyncNotifier<UserDto?> {
   /// Sent with every sign-in and stored on the backend's session.
   String get _platform => defaultTargetPlatform.name.toLowerCase();
 
+  Future<String?> get _phoneModel => ref.read(phoneModelProvider.future);
+
   @override
   Future<UserDto?> build() async {
     await _tokens.migrateAccessibility();
@@ -47,11 +50,13 @@ class AuthController extends AsyncNotifier<UserDto?> {
 
   Future<void> signInWithPassword(String email, String password) async =>
       _start(
+        'password',
         await apiCall(
           _signIn.login(
             body: LoginRequest(
               email: email.trim(),
               password: password,
+              phoneModel: await _phoneModel,
               platform: _platform,
             ),
           ),
@@ -63,12 +68,14 @@ class AuthController extends AsyncNotifier<UserDto?> {
     required String password,
     required String displayName,
   }) async => _start(
+    'password',
     await apiCall(
       _signIn.register(
         body: RegisterRequest(
           email: email.trim(),
           password: password,
           displayName: displayName.trim(),
+          phoneModel: await _phoneModel,
           platform: _platform,
         ),
       ),
@@ -80,12 +87,14 @@ class AuthController extends AsyncNotifier<UserDto?> {
     final credential = await ref.read(googleAuthProvider).signIn();
     if (credential == null) return false;
     await _start(
+      'google',
       await apiCall(
         _signIn.externalLogin(
           body: ExternalLoginRequest(
             provider: 'google',
             idToken: credential.idToken,
             displayName: credential.displayName,
+            phoneModel: await _phoneModel,
             platform: _platform,
           ),
         ),
@@ -99,12 +108,14 @@ class AuthController extends AsyncNotifier<UserDto?> {
     final credential = await ref.read(appleAuthProvider).signIn();
     if (credential == null) return false;
     await _start(
+      'apple',
       await apiCall(
         _signIn.externalLogin(
           body: ExternalLoginRequest(
             provider: 'apple',
             idToken: credential.idToken,
             displayName: credential.displayName,
+            phoneModel: await _phoneModel,
             platform: _platform,
           ),
         ),
@@ -148,7 +159,11 @@ class AuthController extends AsyncNotifier<UserDto?> {
     await google.signOut();
   }
 
-  Future<void> _start(AuthResponse session) async {
+  /// Shows a changed display name or e-mail without signing in again.
+  void updateUser(UserDto user) => state = AsyncData(user);
+
+  Future<void> _start(String method, AuthResponse session) async {
+    await _tokens.writeSignInMethod(method);
     await _tokens.write(
       accessToken: session.accessToken,
       refreshToken: session.refreshToken,

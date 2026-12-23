@@ -43,4 +43,20 @@ abstract final class AppText {
     letterSpacing: 0.1,
     color: color,
   );
+
+  /// Page titles ("Settings").
+  static TextStyle title(Color color) =>
+      nunito(28, FontWeight.w800, color, height: 1.2);
+
+  /// A row's label or any normal text.
+  static TextStyle body(Color color) =>
+      nunito(16, FontWeight.w600, color, height: 1.3);
+
+  /// Secondary lines under a label.
+  static TextStyle caption(Color color) =>
+      nunito(13, FontWeight.w500, color, height: 1.3);
+
+  /// Small caps heading above a group of rows.
+  static TextStyle sectionLabel(Color color) =>
+      nunito(12, FontWeight.w800, color).copyWith(letterSpacing: 0.8);
 }
