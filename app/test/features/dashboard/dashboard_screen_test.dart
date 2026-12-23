@@ -13,6 +13,7 @@ import 'package:app/features/dashboard/presentation/widgets/food_filters.dart';
 import 'package:app/features/food/data/sample_food.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
+import 'package:app/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -115,7 +116,10 @@ void main() {
           ),
           networkAvailableProvider.overrideWith((ref) => Stream.value(online)),
         ],
-        child: const MaterialApp(home: DashboardScreen()),
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: DashboardScreen(),
+        ),
       ),
     );
     if (settle) await tester.pumpAndSettle();

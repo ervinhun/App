@@ -9,6 +9,7 @@ import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/fridges/data/fridge_spaces_controller.dart';
 import 'package:app/features/fridges/domain/fridge_space.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// What the Dashboard shows until there's a fridge space to show: loading, a
 /// load error, or the choice to create or join one.
@@ -38,7 +39,7 @@ class NoFridgeSpace extends ConsumerWidget {
         : spaces.hasError
         ? (
             null,
-            ApiException.messageFor(spaces.error),
+            ApiException.messageFor(spaces.error, context.l10n),
             [
               OutlinedButton(
                 onPressed: () => ref.invalidate(fridgeSpacesProvider),
@@ -173,7 +174,7 @@ Future<void> _showInvite(BuildContext context) {
                 error = null;
               });
             } catch (e) {
-              setState(() => error = ApiException.messageFor(e));
+              setState(() => error = ApiException.messageFor(e, context.l10n));
             }
           }
 
@@ -284,7 +285,7 @@ Future<FridgeSpace?> _showForm(
             } catch (e) {
               setState(() {
                 saving = false;
-                error = ApiException.messageFor(e);
+                error = ApiException.messageFor(e, context.l10n);
               });
             }
           }

@@ -31,12 +31,12 @@ class FridgeSpace {
       if (containers.any((c) => c.$1 == s)) s,
   ];
 
-  /// The container's own name if it's the only one of its kind.
-  String labelFor(StorageLocation storage) {
+  /// The container's own name if it's the only one of its kind, else null.
+  String? labelFor(StorageLocation storage) {
     final names = [
       for (final (type, name) in containers)
         if (type == storage) name,
     ];
-    return names.length == 1 ? names.single : storage.label;
+    return names.length == 1 ? names.single : null;
   }
 }

@@ -13,6 +13,7 @@ import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
 import 'package:app/features/food/presentation/widgets/product_type_picker.dart';
 import 'package:app/features/fridges/data/fridge_spaces_controller.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// "Add manual": type in something that wasn't scanned.
 ///
@@ -106,9 +107,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
       if (_name.text == type.name) _name.clear();
       if (!_datePicked) _bestBefore = null;
       _type = null;
-      _typeNote =
-          "${type.name} isn't usually kept in the ${storage.name}. "
-          'Choose what it is again.';
+      _typeNote = context.l10n.addFoodTypeNotKeptIn(storage.name, type.name);
     });
   }
 
@@ -119,7 +118,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
       initialDate: _bestBefore ?? today,
       firstDate: _daysFromToday(-30),
       lastDate: _daysFromToday(365 * 5),
-      helpText: 'Best before',
+      helpText: context.l10n.addFoodBestBefore,
     );
     if (date == null) return;
     setState(() {
@@ -155,6 +154,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
   @override
   Widget build(BuildContext context) {
     final bestBefore = _bestBefore;
+    final l10n = context.l10n;
     return Scaffold(
       body: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark,
@@ -167,7 +167,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                 _BackButton(onTap: () => context.pop()),
                 const SizedBox(height: 7),
                 Text(
-                  'Add food by hand.',
+                  l10n.addFoodTitle,
                   style: AppText.nunito(
                     32,
                     FontWeight.w900,
@@ -177,7 +177,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                 ),
                 const SizedBox(height: 7),
                 Text(
-                  "Pick what it is and we'll suggest when it needs eating.",
+                  l10n.addFoodSubtitle,
                   style: AppText.nunito(
                     13,
                     FontWeight.w400,
@@ -189,7 +189,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                 _FormCard(
                   children: [
                     _Field(
-                      label: 'Where does it go?',
+                      label: l10n.addFoodWhereDoesItGo,
                       child: _StorageChoices(
                         storages: _storages,
                         selected: _storage,
@@ -197,32 +197,32 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                       ),
                     ),
                     _Field(
-                      label: 'What is it?',
-                      error: _showTypeError ? 'Choose what it is.' : null,
+                      label: l10n.addFoodWhatIsIt,
+                      error: _showTypeError ? l10n.addFoodTypeRequired : null,
                       note: _typeNote,
                       child: _TypeField(type: _type, onTap: _pickType),
                     ),
                     _Field(
-                      label: 'Name',
+                      label: l10n.addFoodName,
                       child: _TextInput(
                         controller: _name,
-                        hint: 'e.g. Greek yoghurt',
+                        hint: l10n.addFoodNameHint,
                         textCapitalization: TextCapitalization.sentences,
                         validator: (value) =>
                             value == null || value.trim().isEmpty
-                            ? 'Give it a name.'
+                            ? l10n.addFoodNameRequired
                             : null,
                       ),
                     ),
                     _Field(
-                      label: 'Amount (optional)',
+                      label: l10n.addFoodAmount,
                       child: _TextInput(
                         controller: _amount,
-                        hint: 'e.g. 500 g',
+                        hint: l10n.addFoodAmountHint,
                       ),
                     ),
                     _Field(
-                      label: 'Best before',
+                      label: l10n.addFoodBestBefore,
                       child: _DateField(
                         date: bestBefore,
                         suggested: bestBefore != null && !_datePicked,
@@ -230,7 +230,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                       ),
                     ),
                     _PrimaryButton(
-                      label: 'Add to ${_storage.name}',
+                      label: l10n.addFoodAddTo(_storage.name),
                       onPressed: _save,
                     ),
                   ],
@@ -255,7 +255,7 @@ class _BackButton extends StatelessWidget {
     alignment: Alignment.centerLeft,
     child: IconButton(
       onPressed: onTap,
-      tooltip: 'Back',
+      tooltip: context.l10n.commonBack,
       icon: const Icon(LucideIcons.arrowLeft, size: 24),
       color: AppColors.brandPrimary,
       // Lines the arrow up with the title below.
@@ -378,7 +378,7 @@ class _TypeField extends StatelessWidget {
                 ),
                 Expanded(
                   child: Text(
-                    'Choose a type',
+                    context.l10n.addFoodChooseType,
                     style: AppText.nunito(
                       13,
                       FontWeight.w400,
@@ -495,11 +495,7 @@ class _StorageChoices extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     spacing: 8,
     children: [
-      for (final (storage, label) in [
-        (StorageLocation.fridge, 'Fridge'),
-        (StorageLocation.freezer, 'Freezer'),
-        (StorageLocation.pantry, 'Pantry'),
-      ].where((s) => storages.contains(s.$1)))
+      for (final storage in storages)
         Expanded(
           child: Semantics(
             selected: storage == selected,
@@ -515,7 +511,7 @@ class _StorageChoices extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(
-                    label,
+                    context.l10n.storage(storage.name),
                     textAlign: TextAlign.center,
                     style: AppText.nunito(
                       14,
@@ -571,7 +567,7 @@ class _DateField extends StatelessWidget {
               Expanded(
                 child: date == null
                     ? Text(
-                        'Choose a type first, or pick a date',
+                        context.l10n.addFoodDatePlaceholder,
                         style: AppText.nunito(
                           13,
                           FontWeight.w400,
@@ -579,7 +575,7 @@ class _DateField extends StatelessWidget {
                         ),
                       )
                     : Text(
-                        DateFormat('EEE, d MMM y').format(date),
+                        DateFormat.yMMMEd(context.l10n.localeName).format(date),
                         style: AppText.nunito(
                           15,
                           FontWeight.w900,
@@ -589,7 +585,7 @@ class _DateField extends StatelessWidget {
               ),
               if (suggested)
                 Text(
-                  'suggested',
+                  context.l10n.addFoodSuggested,
                   style: AppText.nunito(
                     11,
                     FontWeight.w400,

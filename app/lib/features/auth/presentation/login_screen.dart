@@ -5,15 +5,17 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/api/api_client.dart';
+import 'package:app/core/featureflags/feature_flags.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/auth/data/apple_auth.dart';
 import 'package:app/features/auth/data/guest_mode.dart';
 import 'package:app/features/auth/presentation/auth_controller.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// "Continue with Google", "Continue with email" and "Continue as guest", as
 /// in the Figma Login screen, plus "Continue with Apple" on iOS. Email opens
-/// the sign-in and registration form.
+/// the sign-in and registration form, while the `emailLogin` flag is on.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -52,7 +54,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await action();
     } catch (e) {
       if (e is! ApiException) debugPrint('Sign-in failed: $e');
-      if (mounted) setState(() => _error = ApiException.messageFor(e));
+      if (mounted) {
+        setState(() => _error = ApiException.messageFor(e, context.l10n));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -108,7 +112,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     SizedBox(
                       height: _footerHeight,
                       child: Text(
-                        'Terms · Privacy',
+                        context.l10n.loginTermsPrivacy,
                         style: AppText.nunito(
                           10,
                           FontWeight.w400,
@@ -130,7 +134,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   static const _footerHeight = 22.0;
 
   Widget _buildContent() {
+    final l10n = context.l10n;
     final error = _error;
+    // Off (or FeatureHub unreachable) leaves Google, Apple and guest; the
+    // backend rejects email sign-in with the same flag.
+    final emailLogin =
+        ref.watch(featureEnabledProvider('emailLogin')).value ?? false;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -142,7 +151,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 14,
             children: [
-              if (_withEmail)
+              if (_withEmail && emailLogin)
                 _buildEmailForm()
               else ...[
                 _OutlinedButton(
@@ -152,7 +161,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     width: 20,
                     height: 20,
                   ),
-                  label: 'Continue with Google',
+                  label: l10n.loginContinueWithGoogle,
                 ),
                 if (AppleAuth.available)
                   _OutlinedButton(
@@ -162,12 +171,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       size: 20,
                       color: AppColors.textPrimary,
                     ),
-                    label: 'Continue with Apple',
+                    label: l10n.loginContinueWithApple,
                   ),
-                _FilledButton(
-                  label: 'Continue with email',
-                  onPressed: _busy ? null : () => _showEmail(true),
-                ),
+                if (emailLogin)
+                  _FilledButton(
+                    label: l10n.loginContinueWithEmail,
+                    onPressed: _busy ? null : () => _showEmail(true),
+                  ),
               ],
               if (error != null)
                 Text(
@@ -186,7 +196,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 32),
           child: _TextButton(
-            label: 'Continue as guest',
+            label: l10n.loginContinueAsGuest,
             onPressed: _busy
                 ? null
                 : () => ref.read(guestModeProvider.notifier).enter(),
@@ -196,73 +206,77 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
-  Widget _buildEmailForm() => Form(
-    key: _formKey,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
-      children: [
-        _BackLink(
-          label: 'Other ways to sign in',
-          onTap: _busy ? null : () => _showEmail(false),
-        ),
-        if (_registering)
-          _Input(
-            label: 'Name',
-            controller: _displayName,
-            textCapitalization: TextCapitalization.words,
-            autofillHints: const [AutofillHints.name],
-            validator: (v) =>
-                (v == null || v.trim().isEmpty) ? 'Enter your name' : null,
+  Widget _buildEmailForm() {
+    final l10n = context.l10n;
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          _BackLink(
+            label: l10n.loginOtherWays,
+            onTap: _busy ? null : () => _showEmail(false),
           ),
-        _Input(
-          label: 'Email',
-          controller: _email,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.email],
-          validator: (v) =>
-              (v == null || !v.contains('@')) ? 'Enter a valid email' : null,
-        ),
-        _Input(
-          label: 'Password',
-          controller: _password,
-          obscureText: true,
-          autofillHints: const [AutofillHints.password],
-          textInputAction: _registering
-              ? TextInputAction.next
-              : TextInputAction.done,
-          onFieldSubmitted: _registering ? null : (_) => _submit(),
-          validator: (v) =>
-              (v == null || v.length < 8) ? 'At least 8 characters' : null,
-        ),
-        if (_registering)
+          if (_registering)
+            _Input(
+              label: l10n.loginName,
+              controller: _displayName,
+              textCapitalization: TextCapitalization.words,
+              autofillHints: const [AutofillHints.name],
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? l10n.loginNameRequired
+                  : null,
+            ),
           _Input(
-            label: 'Confirm password',
-            controller: _confirmPassword,
+            label: l10n.loginEmail,
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            validator: (v) =>
+                (v == null || !v.contains('@')) ? l10n.loginEmailInvalid : null,
+          ),
+          _Input(
+            label: l10n.loginPassword,
+            controller: _password,
             obscureText: true,
-            textInputAction: TextInputAction.done,
-            onFieldSubmitted: (_) => _submit(),
+            autofillHints: const [AutofillHints.password],
+            textInputAction: _registering
+                ? TextInputAction.next
+                : TextInputAction.done,
+            onFieldSubmitted: _registering ? null : (_) => _submit(),
             validator: (v) =>
-                v != _password.text ? "Passwords don't match" : null,
+                (v == null || v.length < 8) ? l10n.loginPasswordTooShort : null,
           ),
-        _FilledButton(
-          label: _registering ? 'Create account' : 'Sign in',
-          onPressed: _busy ? null : _submit,
-        ),
-        _TextButton(
-          label: _registering
-              ? 'Have an account? Sign in'
-              : 'New here? Create an account',
-          onPressed: _busy
-              ? null
-              : () => setState(() {
-                  _registering = !_registering;
-                  _error = null;
-                }),
-        ),
-      ],
-    ),
-  );
+          if (_registering)
+            _Input(
+              label: l10n.loginConfirmPassword,
+              controller: _confirmPassword,
+              obscureText: true,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _submit(),
+              validator: (v) =>
+                  v != _password.text ? l10n.loginPasswordsDontMatch : null,
+            ),
+          _FilledButton(
+            label: _registering ? l10n.loginCreateAccount : l10n.loginSignIn,
+            onPressed: _busy ? null : _submit,
+          ),
+          _TextButton(
+            label: _registering
+                ? l10n.loginSwitchToSignIn
+                : l10n.loginSwitchToRegister,
+            onPressed: _busy
+                ? null
+                : () => setState(() {
+                    _registering = !_registering;
+                    _error = null;
+                  }),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The fridge mark, the wordmark and the tagline.
@@ -306,7 +320,7 @@ class _Welcome extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         Text(
-          'Less waste. More ease.',
+          context.l10n.loginTagline,
           textAlign: TextAlign.center,
           style: AppText.nunito(
             22,

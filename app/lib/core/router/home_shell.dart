@@ -10,6 +10,7 @@ import 'package:app/core/router/native_tab_bar.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/presentation/guest_food_prompt.dart';
+import 'package:app/l10n/l10n.dart';
 
 /// The signed-in app: one tab per branch of [shell], under a floating
 /// navigation bar with an Add button beside it.
@@ -24,12 +25,13 @@ class HomeShell extends ConsumerWidget {
   final StatefulNavigationShell shell;
 
   // In branch order: see the StatefulShellRoute in app_router.dart.
-  static const destinations = [
-    NativeTab(label: 'My food', icon: LucideIcons.refrigerator),
-    NativeTab(label: 'Settings', icon: LucideIcons.settings),
+  static List<NativeTab> destinations(AppLocalizations l10n) => [
+    NativeTab(label: l10n.navMyFood, icon: LucideIcons.refrigerator),
+    NativeTab(label: l10n.navSettings, icon: LucideIcons.settings),
   ];
 
-  static const addLabel = 'Add food';
+  static NativeTab addAction(AppLocalizations l10n) =>
+      NativeTab(label: l10n.navAddFood, icon: LucideIcons.plus);
 
   void _select(int index) =>
       // Tapping the current tab again goes back to its start.
@@ -47,9 +49,12 @@ class HomeShell extends ConsumerWidget {
     body: GuestFoodPrompt(child: shell),
     bottomNavigationBar: Theme.of(context).platform == TargetPlatform.iOS
         ? NativeTabBar(
-            tabs: destinations,
+            // UIKit gets the labels once, when the view is made, so a new
+            // language makes a new view.
+            key: ValueKey(Localizations.localeOf(context)),
+            tabs: destinations(context.l10n),
             selectedIndex: shell.currentIndex,
-            action: const NativeTab(label: addLabel, icon: LucideIcons.plus),
+            action: addAction(context.l10n),
             onSelected: _select,
             onAction: () => _add(ref),
           )
@@ -111,7 +116,9 @@ class _FloatingBar extends StatelessWidget {
                     child: Row(
                       spacing: 4,
                       children: [
-                        for (final (i, tab) in HomeShell.destinations.indexed)
+                        for (final (i, tab) in HomeShell.destinations(
+                          context.l10n,
+                        ).indexed)
                           Expanded(
                             child: _Destination(
                               tab: tab,
@@ -127,7 +134,7 @@ class _FloatingBar extends StatelessWidget {
             ),
           ),
           Tooltip(
-            message: HomeShell.addLabel,
+            message: context.l10n.navAddFood,
             child: Material(
               color: AppColors.brandPrimary,
               shape: const CircleBorder(),
