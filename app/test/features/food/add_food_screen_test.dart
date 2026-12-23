@@ -170,9 +170,9 @@ void main() {
     await tester.tap(find.text('Add to pantry'));
     await tester.pumpAndSettle();
 
-    // Back on the Dashboard, on the Pantry tab: a week to go is fine.
+    // Back on the Dashboard, on the Pantry tab: a week to go is first dibs.
     expect(find.byType(DashboardScreen), findsOneWidget);
-    expect(find.text('Fine for a while'), findsOneWidget);
+    expect(find.text('First dibs'), findsOneWidget);
     expect(find.text('Oat milk'), findsOneWidget);
     expect(find.text('1 litre · Unopened'), findsOneWidget);
     expect(find.text('Oat milk added'), findsOneWidget);

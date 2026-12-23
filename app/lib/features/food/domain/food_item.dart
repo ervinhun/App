@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:app/features/food/domain/food_icons.dart';
 import 'package:app/features/food/domain/food_images.dart';
+import 'package:app/features/notifications/domain/notification_settings.dart';
 
 enum StorageLocation { fridge, freezer, pantry }
 
@@ -40,9 +41,12 @@ enum FoodCategory {
 enum ExpiryUrgency { soon, upcoming, later }
 
 /// Days left at which food is [ExpiryUrgency.soon] / upcoming: the fridge
-/// space's expiry notification settings, by default the backend's.
+/// space's expiry notification settings, by default the notifications' own.
 typedef ExpiryThresholds = ({int dangerDays, int warningDays});
-const defaultThresholds = (dangerDays: 1, warningDays: 6);
+const defaultThresholds = (
+  dangerDays: NotificationSettings.defaultDangerDays,
+  warningDays: NotificationSettings.defaultWarningDays,
+);
 
 /// One thing in a fridge, freezer or pantry.
 class FoodItem {
