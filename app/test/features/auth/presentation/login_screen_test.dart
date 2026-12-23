@@ -1,4 +1,5 @@
 import 'package:app/core/api/api_client.dart';
+import 'package:app/core/device/phone_model.dart';
 import 'package:app/core/auth/token_storage.dart';
 import 'package:app/core/featureflags/feature_flags.dart';
 import 'package:app/features/auth/data/google_auth.dart';
@@ -30,6 +31,7 @@ void main() {
           tokenStorageProvider.overrideWithValue(FakeTokenStorage()),
           authClientProvider.overrideWithValue(api),
           signInClientProvider.overrideWithValue(api),
+          phoneModelProvider.overrideWith((_) async => 'Pixel 8'),
           googleAuthProvider.overrideWithValue(google),
           featureEnabledProvider.overrideWith(
             (ref, feature) => feature == 'emailLogin' && emailLogin,

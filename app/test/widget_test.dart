@@ -1,4 +1,5 @@
 import 'package:app/core/api/api_client.dart';
+import 'package:app/core/device/phone_model.dart';
 import 'package:app/core/auth/token_storage.dart';
 import 'package:app/core/featureflags/feature_flags.dart';
 import 'package:app/core/storage/hint_storage.dart';
@@ -17,6 +18,8 @@ import 'package:app/main.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'core/db/test_database.dart';
 import 'core/storage/fake_hint_storage.dart';
@@ -38,6 +41,7 @@ void main() {
           tokenStorageProvider.overrideWithValue(tokens),
           authClientProvider.overrideWithValue(api),
           signInClientProvider.overrideWithValue(api),
+          phoneModelProvider.overrideWith((_) async => 'Pixel 8'),
           googleAuthProvider.overrideWithValue(FakeGoogleAuth()),
           hintStorageProvider.overrideWithValue(FakeHintStorage()),
           guestStorageProvider.overrideWithValue(guests),
@@ -71,6 +75,8 @@ void main() {
   }
 
   setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
     tokens = FakeTokenStorage();
     api = FakeAuthClient();
     guests = FakeGuestStorage();

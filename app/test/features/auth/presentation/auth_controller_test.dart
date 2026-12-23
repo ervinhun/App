@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/core/api/api_client.dart';
+import 'package:app/core/device/phone_model.dart';
 import 'package:app/core/auth/token_storage.dart';
 import 'package:app/features/auth/data/google_auth.dart';
 import 'package:app/features/auth/data/guest_mode.dart';
@@ -27,6 +28,7 @@ void main() {
       tokenStorageProvider.overrideWithValue(tokens),
       authClientProvider.overrideWithValue(api),
       signInClientProvider.overrideWithValue(api),
+      phoneModelProvider.overrideWith((_) async => 'Pixel 8'),
       googleAuthProvider.overrideWithValue(google),
       guestStorageProvider.overrideWithValue(guests),
     ],
@@ -133,8 +135,14 @@ void main() {
       expect(signedIn, isTrue);
       final call = api.externalCalls.single;
       expect(
-        (call.provider, call.idToken, call.displayName, call.platform),
-        ('google', 'google-id-token', 'Anna G', 'android'),
+        (
+          call.provider,
+          call.idToken,
+          call.displayName,
+          call.platform,
+          call.phoneModel,
+        ),
+        ('google', 'google-id-token', 'Anna G', 'android', 'Pixel 8'),
       );
       expect(tokens.token, 'backend-jwt');
       expect(tokens.refreshToken, 'backend-refresh');
@@ -226,6 +234,7 @@ void main() {
           tokenStorageProvider.overrideWithValue(tokens),
           authClientProvider.overrideWithValue(api),
           signInClientProvider.overrideWithValue(api),
+          phoneModelProvider.overrideWith((_) async => 'Pixel 8'),
           googleAuthProvider.overrideWithValue(google),
         ],
       );

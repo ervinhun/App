@@ -1,6 +1,6 @@
 import 'package:app/features/dashboard/presentation/widgets/food_filters.dart';
 import 'package:app/features/food/domain/food_item.dart';
-import 'package:app/l10n/app_localizations.dart';
+import 'package:app/l10n/generated/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
