@@ -5,6 +5,7 @@ import 'package:app/core/api/api_client.dart';
 import 'package:app/features/food/data/product_catalog_api.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
+import 'package:app/features/fridges/data/fridge_spaces_controller.dart';
 
 /// The backend's copy of the current fridge's food (US-30).
 ///
@@ -218,9 +219,11 @@ class BackendItemsRemote implements ItemsRemote {
       text.length <= max ? text : text.substring(0, max);
 }
 
-/// The fridge the user picked to keep in step, or null for
-/// [BackendItemsRemote]'s choice. Nothing picks one yet.
-final selectedFridgeProvider = Provider<String?>((ref) => null);
+/// The fridge space picked on the Dashboard, or null for
+/// [BackendItemsRemote]'s choice, e.g. before the spaces have loaded.
+final selectedFridgeProvider = Provider<String?>(
+  (ref) => ref.watch(fridgeSpacesProvider).value?.current?.id,
+);
 
 final itemsRemoteProvider = Provider<ItemsRemote?>(
   (ref) => BackendItemsRemote(

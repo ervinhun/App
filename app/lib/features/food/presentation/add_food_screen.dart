@@ -12,6 +12,7 @@ import 'package:app/features/food/data/food_items_controller.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
 import 'package:app/features/food/presentation/widgets/product_type_picker.dart';
+import 'package:app/features/fridges/data/fridge_spaces_controller.dart';
 import 'package:app/l10n/l10n.dart';
 
 /// "Add manual": type in something that wasn't scanned.
@@ -31,7 +32,14 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _amount = TextEditingController();
-  late StorageLocation _storage = widget.storage;
+  // The fridge space's storage only, if there is one: a guest, or offline
+  // before the spaces loaded, has all three.
+  late final _storages =
+      ref.read(fridgeSpacesProvider).value?.current?.storages ??
+      StorageLocation.values;
+  late StorageLocation _storage = _storages.contains(widget.storage)
+      ? widget.storage
+      : _storages.first;
   ProductType? _type;
   DateTime? _bestBefore;
 
@@ -183,6 +191,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                     _Field(
                       label: l10n.addFoodWhereDoesItGo,
                       child: _StorageChoices(
+                        storages: _storages,
                         selected: _storage,
                         onSelected: _changeStorage,
                       ),
@@ -472,8 +481,13 @@ class _TextInput extends StatelessWidget {
 
 /// Fridge / Freezer / Pantry pills, as on the Expiry Defaults screen.
 class _StorageChoices extends StatelessWidget {
-  const _StorageChoices({required this.selected, required this.onSelected});
+  const _StorageChoices({
+    required this.storages,
+    required this.selected,
+    required this.onSelected,
+  });
 
+  final List<StorageLocation> storages;
   final StorageLocation selected;
   final ValueChanged<StorageLocation> onSelected;
 
@@ -481,7 +495,7 @@ class _StorageChoices extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     spacing: 8,
     children: [
-      for (final storage in StorageLocation.values)
+      for (final storage in storages)
         Expanded(
           child: Semantics(
             selected: storage == selected,

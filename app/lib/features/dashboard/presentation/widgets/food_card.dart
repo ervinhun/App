@@ -24,15 +24,19 @@ class FoodCard extends StatelessWidget {
     required this.item,
     required this.today,
     this.compact = false,
+    this.thresholds = defaultThresholds,
   });
 
   final FoodItem item;
   final DateTime today;
   final bool compact;
 
+  /// The fridge space's expiry warnings, which colour the date.
+  final ExpiryThresholds thresholds;
+
   @override
   Widget build(BuildContext context) {
-    final urgency = item.urgency(today);
+    final urgency = item.urgency(today, thresholds);
     final statusColor = urgencyColor(urgency);
     return Container(
       constraints: BoxConstraints(

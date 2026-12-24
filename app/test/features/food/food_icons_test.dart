@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:app/features/food/data/sample_food.dart';
 import 'package:app/features/food/domain/food_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -40,16 +39,6 @@ void main() {
         );
       }
     });
-  });
-
-  test('the sample food uses real seeded types', () {
-    for (final item in sampleFood(DateTime(2026, 11, 9))) {
-      expect(
-        seeded[item.productCategory],
-        contains(item.productType),
-        reason: item.name,
-      );
-    }
   });
 
   group('picks', () {

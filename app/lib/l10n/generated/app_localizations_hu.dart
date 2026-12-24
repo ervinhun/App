@@ -264,6 +264,43 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dashboardSwipeHintClose => 'Close tip';
 
   @override
+  String dashboardCantAddTo(String space) {
+    return 'Ehhez nem adhatsz hozzá ételt: $space.';
+  }
+
+  @override
+  String dashboardMovedUndo(String name, String storage) {
+    return '$name áthelyezve ide: $storage';
+  }
+
+  @override
+  String dashboardRemovedCount(int count) {
+    return '$count eltávolítva';
+  }
+
+  @override
+  String get dashboardSignInForSpaces =>
+      'Jelentkezz be, hogy az ételeid a másokkal közös hűtőidben legyenek.';
+
+  @override
+  String get dashboardSpacesFailed =>
+      'Nem sikerült betölteni a hűtőidet. Újrapróbálkozás…';
+
+  @override
+  String dashboardSwitchedTo(String space) {
+    return 'Átváltva erre: $space';
+  }
+
+  @override
+  String get dashboardFirstDibs => 'Ezeket edd meg először';
+
+  @override
+  String get dashboardFineForAWhile => 'Ezek még elállnak egy darabig';
+
+  @override
+  String get dashboardRemoveAll => 'Összes eltávolítása';
+
+  @override
   String get filtersTitle => 'Sort & filter';
 
   @override
@@ -358,6 +395,107 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get foodRemove => 'Remove';
+
+  @override
+  String get foodDetailsType => 'Típus';
+
+  @override
+  String get foodDetailsOpened => 'Felbontva';
+
+  @override
+  String get foodDetailsEatBy => 'Fogyaszd el eddig';
+
+  @override
+  String foodDetailsExpiredDaysAgo(int days) {
+    return '$days napja lejárt';
+  }
+
+  @override
+  String get foodDetailsToday => 'ma';
+
+  @override
+  String foodDetailsInDays(int days) {
+    return '$days nap múlva';
+  }
+
+  @override
+  String foodDetailsMoveTo(String storage) {
+    return 'Áthelyezés ide: $storage';
+  }
+
+  @override
+  String get fridgeSpaceNoneTitle => 'Még nincs hűtőd';
+
+  @override
+  String get fridgeSpaceNoneBody =>
+      'A hűtő az, ahol az ételeid laknak: az otthonod, az irodád vagy egy közös albérlet. Hozz létre egy sajátot, vagy csatlakozz egyhez a tulajdonosától kapott meghívókóddal.';
+
+  @override
+  String get fridgeSpaceCreate => 'Hűtő létrehozása';
+
+  @override
+  String get fridgeSpaceJoinWithCode => 'Csatlakozás meghívókóddal';
+
+  @override
+  String get fridgeSpaceOwner => 'Tulajdonos';
+
+  @override
+  String get fridgeSpaceMember => 'Tag';
+
+  @override
+  String fridgeSpaceInvite(String space) {
+    return 'Meghívás ide: $space';
+  }
+
+  @override
+  String get fridgeSpaceNewCodeTitle => 'Új kódot készítesz?';
+
+  @override
+  String get fridgeSpaceNewCodeBody =>
+      'A régi kód nem fog működni. A tagok maradnak.';
+
+  @override
+  String get fridgeSpaceCancel => 'Mégse';
+
+  @override
+  String get fridgeSpaceNewCodeConfirm => 'Új kód';
+
+  @override
+  String get fridgeSpaceInviteHint =>
+      'Koppintsanak a \"Csatlakozás meghívókóddal\" gombra, és írják be:';
+
+  @override
+  String get fridgeSpaceCopyCode => 'Kód másolása';
+
+  @override
+  String get fridgeSpaceCopied => 'Másolva';
+
+  @override
+  String get fridgeSpaceMakeNewCode => 'Új kód készítése';
+
+  @override
+  String get fridgeSpaceNewTitle => 'Új hűtő';
+
+  @override
+  String get fridgeSpaceName => 'Név';
+
+  @override
+  String get fridgeSpaceCreateAction => 'Létrehozás';
+
+  @override
+  String get fridgeSpacePickStorage => 'Válassz legalább egyet.';
+
+  @override
+  String get fridgeSpaceJoinTitle => 'Csatlakozás egy hűtőhöz';
+
+  @override
+  String get fridgeSpaceInviteCode => 'Meghívókód';
+
+  @override
+  String get fridgeSpaceJoinAction => 'Csatlakozás';
+
+  @override
+  String get fridgeSpaceFillIn => 'Kérjük, töltsd ki.';
 
   @override
   String get addFoodTitle => 'Add food by hand.';

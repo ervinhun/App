@@ -658,11 +658,18 @@ class ViewToggle extends StatelessWidget {
 class StorageTabs extends StatelessWidget {
   const StorageTabs({
     super.key,
+    this.storages = StorageLocation.values,
+    this.labelFor,
     required this.selected,
     required this.counts,
     required this.onSelected,
   });
 
+  /// The fridge space's kinds of storage; all of them without one.
+  final List<StorageLocation> storages;
+
+  /// A container's own name for a tab, or null for the usual name.
+  final String? Function(StorageLocation)? labelFor;
   final StorageLocation selected;
   final Map<StorageLocation, int> counts;
   final ValueChanged<StorageLocation> onSelected;
@@ -675,11 +682,12 @@ class StorageTabs extends StatelessWidget {
         (StorageLocation.fridge, LucideIcons.refrigerator),
         (StorageLocation.freezer, LucideIcons.snowflake),
         (StorageLocation.pantry, LucideIcons.archive),
-      ])
+      ].where((s) => storages.contains(s.$1)))
         Expanded(
           child: _StorageTab(
             icon: icon,
-            label: context.l10n.storage(location.name),
+            label:
+                labelFor?.call(location) ?? context.l10n.storage(location.name),
             count: counts[location] ?? 0,
             active: location == selected,
             onTap: () => onSelected(location),

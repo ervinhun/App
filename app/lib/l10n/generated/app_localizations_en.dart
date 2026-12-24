@@ -264,6 +264,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardSwipeHintClose => 'Close tip';
 
   @override
+  String dashboardCantAddTo(String space) {
+    return 'You can\'t add food to $space.';
+  }
+
+  @override
+  String dashboardMovedUndo(String name, String storage) {
+    return '$name moved to $storage';
+  }
+
+  @override
+  String dashboardRemovedCount(int count) {
+    return '$count removed';
+  }
+
+  @override
+  String get dashboardSignInForSpaces =>
+      'Sign in to keep your food in fridge spaces you share.';
+
+  @override
+  String get dashboardSpacesFailed =>
+      'Your fridge spaces couldn\'t be loaded. Trying again.';
+
+  @override
+  String dashboardSwitchedTo(String space) {
+    return 'Switched to $space';
+  }
+
+  @override
+  String get dashboardFirstDibs => 'First dibs';
+
+  @override
+  String get dashboardFineForAWhile => 'Fine for a while';
+
+  @override
+  String get dashboardRemoveAll => 'Remove all';
+
+  @override
   String get filtersTitle => 'Sort & filter';
 
   @override
@@ -358,6 +395,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get foodRemove => 'Remove';
+
+  @override
+  String get foodDetailsType => 'Type';
+
+  @override
+  String get foodDetailsOpened => 'Opened';
+
+  @override
+  String get foodDetailsEatBy => 'Eat by';
+
+  @override
+  String foodDetailsExpiredDaysAgo(int days) {
+    return 'expired $days d ago';
+  }
+
+  @override
+  String get foodDetailsToday => 'today';
+
+  @override
+  String foodDetailsInDays(int days) {
+    return 'in $days d';
+  }
+
+  @override
+  String foodDetailsMoveTo(String storage) {
+    return 'Move to $storage';
+  }
+
+  @override
+  String get fridgeSpaceNoneTitle => 'You don\'t have a fridge space yet';
+
+  @override
+  String get fridgeSpaceNoneBody =>
+      'A fridge space is where your food lives: your home, your office or a flat you share. Make your own, or join one with the invite code from its owner.';
+
+  @override
+  String get fridgeSpaceCreate => 'Create a fridge space';
+
+  @override
+  String get fridgeSpaceJoinWithCode => 'Join with an invite code';
+
+  @override
+  String get fridgeSpaceOwner => 'Owner';
+
+  @override
+  String get fridgeSpaceMember => 'Member';
+
+  @override
+  String fridgeSpaceInvite(String space) {
+    return 'Invite people to $space';
+  }
+
+  @override
+  String get fridgeSpaceNewCodeTitle => 'Make a new code?';
+
+  @override
+  String get fridgeSpaceNewCodeBody =>
+      'The old code stops working. Members stay.';
+
+  @override
+  String get fridgeSpaceCancel => 'Cancel';
+
+  @override
+  String get fridgeSpaceNewCodeConfirm => 'Make new code';
+
+  @override
+  String get fridgeSpaceInviteHint =>
+      'They tap \"Join with an invite code\" and enter:';
+
+  @override
+  String get fridgeSpaceCopyCode => 'Copy code';
+
+  @override
+  String get fridgeSpaceCopied => 'Copied';
+
+  @override
+  String get fridgeSpaceMakeNewCode => 'Make a new code';
+
+  @override
+  String get fridgeSpaceNewTitle => 'New fridge space';
+
+  @override
+  String get fridgeSpaceName => 'Name';
+
+  @override
+  String get fridgeSpaceCreateAction => 'Create';
+
+  @override
+  String get fridgeSpacePickStorage => 'Pick at least one.';
+
+  @override
+  String get fridgeSpaceJoinTitle => 'Join a fridge space';
+
+  @override
+  String get fridgeSpaceInviteCode => 'Invite code';
+
+  @override
+  String get fridgeSpaceJoinAction => 'Join';
+
+  @override
+  String get fridgeSpaceFillIn => 'Please fill this in.';
 
   @override
   String get addFoodTitle => 'Add food by hand.';

@@ -264,6 +264,43 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dashboardSwipeHintClose => 'Close tip';
 
   @override
+  String dashboardCantAddTo(String space) {
+    return 'Du kan ikke tilføje mad til $space.';
+  }
+
+  @override
+  String dashboardMovedUndo(String name, String storage) {
+    return '$name flyttet til $storage';
+  }
+
+  @override
+  String dashboardRemovedCount(int count) {
+    return '$count fjernet';
+  }
+
+  @override
+  String get dashboardSignInForSpaces =>
+      'Log ind for at have din mad i køleskabe, du deler med andre.';
+
+  @override
+  String get dashboardSpacesFailed =>
+      'Dine køleskabe kunne ikke indlæses. Prøver igen.';
+
+  @override
+  String dashboardSwitchedTo(String space) {
+    return 'Skiftet til $space';
+  }
+
+  @override
+  String get dashboardFirstDibs => 'Spis først';
+
+  @override
+  String get dashboardFineForAWhile => 'Holder et stykke tid endnu';
+
+  @override
+  String get dashboardRemoveAll => 'Fjern alle';
+
+  @override
   String get filtersTitle => 'Sort & filter';
 
   @override
@@ -358,6 +395,107 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get foodRemove => 'Remove';
+
+  @override
+  String get foodDetailsType => 'Type';
+
+  @override
+  String get foodDetailsOpened => 'Åbnet';
+
+  @override
+  String get foodDetailsEatBy => 'Spis senest';
+
+  @override
+  String foodDetailsExpiredDaysAgo(int days) {
+    return 'udløbet for $days d. siden';
+  }
+
+  @override
+  String get foodDetailsToday => 'i dag';
+
+  @override
+  String foodDetailsInDays(int days) {
+    return 'om $days d.';
+  }
+
+  @override
+  String foodDetailsMoveTo(String storage) {
+    return 'Flyt til $storage';
+  }
+
+  @override
+  String get fridgeSpaceNoneTitle => 'Du har ikke et køleskab endnu';
+
+  @override
+  String get fridgeSpaceNoneBody =>
+      'Et køleskab er der, hvor din mad bor: dit hjem, dit kontor eller en lejlighed, du deler. Opret dit eget, eller bliv medlem af et med invitationskoden fra ejeren.';
+
+  @override
+  String get fridgeSpaceCreate => 'Opret et køleskab';
+
+  @override
+  String get fridgeSpaceJoinWithCode => 'Bliv medlem med en invitationskode';
+
+  @override
+  String get fridgeSpaceOwner => 'Ejer';
+
+  @override
+  String get fridgeSpaceMember => 'Medlem';
+
+  @override
+  String fridgeSpaceInvite(String space) {
+    return 'Inviter folk til $space';
+  }
+
+  @override
+  String get fridgeSpaceNewCodeTitle => 'Lav en ny kode?';
+
+  @override
+  String get fridgeSpaceNewCodeBody =>
+      'Den gamle kode holder op med at virke. Medlemmerne bliver.';
+
+  @override
+  String get fridgeSpaceCancel => 'Annuller';
+
+  @override
+  String get fridgeSpaceNewCodeConfirm => 'Lav ny kode';
+
+  @override
+  String get fridgeSpaceInviteHint =>
+      'De trykker på \"Bliv medlem med en invitationskode\" og skriver:';
+
+  @override
+  String get fridgeSpaceCopyCode => 'Kopiér kode';
+
+  @override
+  String get fridgeSpaceCopied => 'Kopieret';
+
+  @override
+  String get fridgeSpaceMakeNewCode => 'Lav en ny kode';
+
+  @override
+  String get fridgeSpaceNewTitle => 'Nyt køleskab';
+
+  @override
+  String get fridgeSpaceName => 'Navn';
+
+  @override
+  String get fridgeSpaceCreateAction => 'Opret';
+
+  @override
+  String get fridgeSpacePickStorage => 'Vælg mindst én.';
+
+  @override
+  String get fridgeSpaceJoinTitle => 'Bliv medlem af et køleskab';
+
+  @override
+  String get fridgeSpaceInviteCode => 'Invitationskode';
+
+  @override
+  String get fridgeSpaceJoinAction => 'Bliv medlem';
+
+  @override
+  String get fridgeSpaceFillIn => 'Udfyld venligst dette.';
 
   @override
   String get addFoodTitle => 'Add food by hand.';

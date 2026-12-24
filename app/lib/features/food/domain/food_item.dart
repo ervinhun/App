@@ -2,8 +2,13 @@ import 'package:flutter/widgets.dart';
 
 import 'package:app/features/food/domain/food_icons.dart';
 import 'package:app/features/food/domain/food_images.dart';
+import 'package:app/features/notifications/domain/notification_settings.dart';
 
 enum StorageLocation { fridge, freezer, pantry }
+
+extension StorageLocationLabel on StorageLocation {
+  String get label => '${name[0].toUpperCase()}${name.substring(1)}';
+}
 
 /// The app's own food groups, for the filter chips and card colours.
 enum FoodCategory {
@@ -34,6 +39,14 @@ enum FoodCategory {
 
 /// How soon something needs eating, which colours its card.
 enum ExpiryUrgency { soon, upcoming, later }
+
+/// Days left at which food is [ExpiryUrgency.soon] / upcoming: the fridge
+/// space's expiry notification settings, by default the notifications' own.
+typedef ExpiryThresholds = ({int dangerDays, int warningDays});
+const defaultThresholds = (
+  dangerDays: NotificationSettings.defaultDangerDays,
+  warningDays: NotificationSettings.defaultWarningDays,
+);
 
 /// One thing in a fridge, freezer or pantry.
 class FoodItem {
@@ -98,6 +111,9 @@ class FoodItem {
 
   bool get isOpened => openedOn != null;
 
+  /// Frozen food isn't opened; it's moved out of the freezer first.
+  bool get canBeOpened => !isOpened && storage != StorageLocation.freezer;
+
   DateTime get expiresOn => openedExpiresOn ?? bestBefore;
 
   /// Whether its whole shelf life, from [addedOn] to [expiresOn], is no longer
@@ -147,11 +163,32 @@ class FoodItem {
     FoodCategory.other: 5,
   };
 
-  ExpiryUrgency urgency(DateTime today) => switch (daysLeft(today)) {
-    <= 2 => ExpiryUrgency.soon,
-    <= 5 => ExpiryUrgency.upcoming,
+  ExpiryUrgency urgency(
+    DateTime today, [
+    ExpiryThresholds t = defaultThresholds,
+  ]) => switch (daysLeft(today)) {
+    final d when d <= t.dangerDays => ExpiryUrgency.soon,
+    final d when d <= t.warningDays => ExpiryUrgency.upcoming,
     _ => ExpiryUrgency.later,
   };
+
+  bool isExpired(DateTime today) => daysLeft(today) < 0;
+
+  /// This item in [to], keeping there until [keepsUntil] if that is known,
+  /// opened or not.
+  FoodItem movedTo(StorageLocation to, {DateTime? keepsUntil}) => FoodItem(
+    id: id,
+    name: name,
+    amount: amount,
+    category: category,
+    productCategory: productCategory,
+    productType: productType,
+    storage: to,
+    bestBefore: keepsUntil ?? bestBefore,
+    addedOn: addedOn,
+    openedOn: openedOn,
+    openedExpiresOn: openedOn == null ? null : keepsUntil ?? openedExpiresOn,
+  );
 
   // UTC, so a daylight saving change can't make a day 23 hours long.
   static DateTime _dateOnly(DateTime d) => DateTime.utc(d.year, d.month, d.day);
