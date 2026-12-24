@@ -21,10 +21,24 @@ Future<void> main() async {
   const app = ProviderScope(child: FridgeFriendApp());
   // Without a DSN Sentry does nothing, so local builds report no errors.
   if (ApiConfig.sentryDsn.isEmpty) return runApp(app);
-  await SentryFlutter.init(
-    (options) => options.dsn = ApiConfig.sentryDsn,
-    appRunner: () => runApp(SentryWidget(child: app)),
-  );
+  await SentryFlutter.init((options) {
+    options.dsn = ApiConfig.sentryDsn;
+    options.beforeSend = withoutSqlValues;
+  }, appRunner: () => runApp(SentryWidget(child: app)));
+}
+
+/// A database error's text ends with the SQL statement and its values, which
+/// are the user's food and id. Only what comes before is sent.
+@visibleForTesting
+SentryEvent? withoutSqlValues(SentryEvent event, Hint hint) {
+  const marker = 'Causing statement';
+  for (final e in event.exceptions ?? const <SentryException>[]) {
+    final text = e.value;
+    if (text != null && text.contains(marker)) {
+      e.value = text.split(marker).first.trimRight();
+    }
+  }
+  return event;
 }
 
 class FridgeFriendApp extends ConsumerWidget {
