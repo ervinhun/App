@@ -59,7 +59,7 @@ Needs a Mac with Xcode, a cable, and a free Apple ID (a Personal Team; no paid d
 5. The first launch says "Untrusted Developer": on the iPhone open Settings > General > VPN & Device Management, trust your Apple ID, then open the app. Installing with `devicectl` keeps the trust between installs.
 6. Allow notifications when asked. Use the "Send test notification" button on the Management tab to check them.
 
-Notes: free-signing builds expire after 7 days, so install again. CocoaPods is still required for iOS; don't run `pod install` by hand, `flutter build` does it. The iOS background refresh time is chosen by the system.
+Notes: free-signing builds expire after 7 days, so install again. iOS dependencies come from Swift Package Manager; `flutter build` fetches them. The iOS background refresh time is chosen by the system.
 
 ## Backend API client
 
@@ -87,14 +87,14 @@ and commit the result. Wrap calls in `apiCall(...)` (`core/api/api_client.dart`)
 - **`cd-android.yml`** — once the gate passed (or run by hand): builds a release APK/AAB for `API_BASE_URL`. Once the `KEYSTORE_*` secrets exist it fails if the APK is still signed with the debug key. Runs right now with debug signing and no distribution (uploads as a build artifact); becomes a real signed build distributed to Firebase App Distribution testers once these repo secrets are added:
   - `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS` — also requires wiring `android/app/build.gradle.kts`'s release `signingConfig` to read `android/key.properties` (still TODO, signs with the debug key today).
   - `FIREBASE_APP_ID`, `FIREBASE_SERVICE_CREDENTIALS` — Firebase App Distribution.
-- Repository **variables** both the gate and `cd-android.yml` need: `API_BASE_URL` (the production API, `https://fridgefriend-api.fly.dev`) and `GOOGLE_SERVER_CLIENT_ID`.
+- Repository **variables** both the gate and `cd-android.yml` need: `API_BASE_URL` (the production API, `https://fridgefriend-api.fly.dev`) `GOOGLE_SERVER_CLIENT_ID` and (optional, for crash reports) `SENTRY_DSN`.
 - **`cd-ios.yml.disabled`** — same idea for iOS; stays disabled until the Apple developer account and `CERTIFICATE_PASSWORD`/`DISTRIBUTION_CERT_BASE64`/`PROVISIONING_PROFILE_BASE64` secrets exist, then rename it to `cd-ios.yml`.
 
 ## Tech stack
 
 - Flutter (Android + iOS), Riverpod, go_router, Dio + Retrofit
 - flutter_local_notifications and workmanager for expiry reminders
-- Firebase Crashlytics & Analytics
+- Sentry (crash and error reports, set `SENTRY_DSN`)
 
 ## Planned pages
 - Auth screen (Login, register, forgot password)

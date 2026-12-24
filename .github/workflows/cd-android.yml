@@ -144,10 +144,10 @@ jobs:
           esac
 
       - name: Build APK
-        run: flutter build apk --release --build-number=${{ steps.version.outputs.BUILD_NUMBER }} --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }} --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
+        run: flutter build apk --release --build-number=${{ steps.version.outputs.BUILD_NUMBER }} --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }} --dart-define=SENTRY_DSN=${{ vars.SENTRY_DSN }} --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
 
       - name: Build appBundle
-        run: flutter build appbundle --release --build-number=${{ steps.version.outputs.BUILD_NUMBER }} --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }} --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
+        run: flutter build appbundle --release --build-number=${{ steps.version.outputs.BUILD_NUMBER }} --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }} --dart-define=SENTRY_DSN=${{ vars.SENTRY_DSN }} --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
 
       # Once the KEYSTORE_* secrets exist, a release signed with the debug key means Gradle ignored key.properties
       # (android/app/build.gradle.kts still signs release builds with the debug key: wire key.properties up first)

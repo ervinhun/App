@@ -40,9 +40,7 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   drift: ^2.35.2
   connectivity_plus: ^7.3.2
-  firebase_core: ^5.0.0
-  firebase_crashlytics: ^6.0.0
-  firebase_messaging: ^17.0.0
+  sentry_flutter: ^10.10.0
   mobile_scanner: ^7.4.2
   image_picker: ^1.2.4
   intl: ^0.20.3
@@ -96,10 +94,6 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   generate: true
-  # Firebase and Google Sign-In need different versions of gtm-session-fetcher
-  # under Swift Package Manager, so iOS uses CocoaPods.
-  config:
-    enable-swift-package-manager: false
 
   assets:
     - assets/images/

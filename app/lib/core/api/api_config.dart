@@ -49,6 +49,10 @@ abstract final class ApiConfig {
   static const featureHubUrl = String.fromEnvironment('FEATUREHUB_URL');
   static const featureHubApiKey = String.fromEnvironment('FEATUREHUB_API_KEY');
 
+  /// Sentry DSN for crash and error reports. Optional: without it nothing is
+  /// reported. Public by design, like the client ids above.
+  static const sentryDsn = String.fromEnvironment('SENTRY_DSN');
+
   /// Throws if required configuration is missing, so a bad build fails on launch
   /// instead of when someone first taps the Google button.
   static void validate() => googleServerClientId;
