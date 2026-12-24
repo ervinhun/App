@@ -82,6 +82,7 @@ dev_dependencies:
   swagger_parser: ^1.45.1
   retrofit_generator: ^10.3.3
   shared_preferences_platform_interface: ^2.4.2
+  sentry_dart_plugin: ^3.9.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -144,3 +145,11 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Uploads the symbols of release builds (see cd-android.yml). The auth token,
+# organisation and project come from SENTRY_AUTH_TOKEN, SENTRY_ORG and
+# SENTRY_PROJECT.
+sentry:
+  upload_debug_symbols: true
+  upload_source_maps: false
+  upload_sources: false

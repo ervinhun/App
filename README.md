@@ -87,7 +87,7 @@ and commit the result. Wrap calls in `apiCall(...)` (`core/api/api_client.dart`)
 - **`cd-android.yml`** — once the gate passed (or run by hand): builds a release APK/AAB for `API_BASE_URL`. Once the `KEYSTORE_*` secrets exist it fails if the APK is still signed with the debug key. Runs right now with debug signing and no distribution (uploads as a build artifact); becomes a real signed build distributed to Firebase App Distribution testers once these repo secrets are added:
   - `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS` — also requires wiring `android/app/build.gradle.kts`'s release `signingConfig` to read `android/key.properties` (still TODO, signs with the debug key today).
   - `FIREBASE_APP_ID`, `FIREBASE_SERVICE_CREDENTIALS` — Firebase App Distribution.
-- Repository **variables** both the gate and `cd-android.yml` need: `API_BASE_URL` (the production API, `https://fridgefriend-api.fly.dev`) `GOOGLE_SERVER_CLIENT_ID` and (optional, for crash reports) `SENTRY_DSN`.
+- Repository **variables** both the gate and `cd-android.yml` need: `API_BASE_URL` (the production API, `https://fridgefriend-api.fly.dev`) `GOOGLE_SERVER_CLIENT_ID` and (optional, for crash reports) `SENTRY_DSN`. For readable crash traces, release builds are obfuscated and their symbols uploaded to Sentry once the secret `SENTRY_AUTH_TOKEN` and the variables `SENTRY_ORG` and `SENTRY_PROJECT` exist.
 - **`cd-ios.yml.disabled`** — same idea for iOS; stays disabled until the Apple developer account and `CERTIFICATE_PASSWORD`/`DISTRIBUTION_CERT_BASE64`/`PROVISIONING_PROFILE_BASE64` secrets exist, then rename it to `cd-ios.yml`.
 
 ## Tech stack
