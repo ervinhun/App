@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'package:app/core/api/api_client.dart';
 import 'package:app/core/db/app_database.dart';
@@ -119,6 +120,7 @@ class SyncController extends Notifier<SyncStatus> {
       }
     } catch (e, st) {
       debugPrint('Could not give the food on the phone to $userId: $e\n$st');
+      unawaited(Sentry.captureException(e, stackTrace: st));
       _unclaimed = userId;
       if (ref.mounted) {
         state = state.copyWith(failed: true);
@@ -167,6 +169,7 @@ class SyncController extends Notifier<SyncStatus> {
       // Anything else, e.g. an answer this app can't read: the food on the
       // phone stays as it is, and it's tried again later.
       debugPrint('Sync failed: $e\n$st');
+      unawaited(Sentry.captureException(e, stackTrace: st));
       if (ref.mounted) {
         state = state.copyWith(reachable: true, failed: true);
         _retryLater();
