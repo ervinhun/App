@@ -40,9 +40,7 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   drift: ^2.35.2
   connectivity_plus: ^7.3.2
-  firebase_core: ^5.0.0
-  firebase_crashlytics: ^6.0.0
-  firebase_messaging: ^17.0.0
+  sentry_flutter: ^10.10.0
   mobile_scanner: ^7.4.2
   image_picker: ^1.2.4
   intl: ^0.20.3
@@ -66,6 +64,7 @@ dependencies:
   cupertino_ui: ^1.1.7
   url_launcher: ^6.3.2
   device_info_plus: ^13.3.0
+  sentry_dio: ^10.10.0
 
 dev_dependencies:
   flutter_test:
@@ -84,6 +83,7 @@ dev_dependencies:
   swagger_parser: ^1.45.1
   retrofit_generator: ^10.3.3
   shared_preferences_platform_interface: ^2.4.2
+  sentry_dart_plugin: ^3.9.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -96,10 +96,6 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   generate: true
-  # Firebase and Google Sign-In need different versions of gtm-session-fetcher
-  # under Swift Package Manager, so iOS uses CocoaPods.
-  config:
-    enable-swift-package-manager: false
 
   assets:
     - assets/images/
@@ -150,3 +146,11 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Uploads the symbols of release builds (see cd-android.yml). The auth token,
+# organisation and project come from SENTRY_AUTH_TOKEN, SENTRY_ORG and
+# SENTRY_PROJECT.
+sentry:
+  upload_debug_symbols: true
+  upload_source_maps: false
+  upload_sources: false
