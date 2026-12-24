@@ -369,119 +369,125 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           value: SystemUiOverlayStyle.dark,
           child: SafeArea(
             bottom: false,
-            child: ListView(
-              // The list scrolls on under the floating navigation bar, whose
-              // height the shell adds to the bottom padding.
-              padding: EdgeInsets.fromLTRB(
-                22,
-                10,
-                22,
-                20 + MediaQuery.paddingOf(context).bottom,
-              ),
-              children: [
-                const OfflineBanner(),
-                DashboardHeader(
-                  fridgeName: space?.name ?? l10n.navMyFood,
-                  hasUnread: false, // No notifications exist yet.
-                  onSwitchFridge: _switchSpace,
-                  onNotifications: () =>
-                      _notYet(l10n.dashboardFeatureNotifications),
+            // Pulling down fetches what others changed in the fridge space.
+            child: RefreshIndicator(
+              onRefresh: ref.read(syncControllerProvider.notifier).syncNow,
+              child: ListView(
+                // The list scrolls on under the floating navigation bar, whose
+                // height the shell adds to the bottom padding.
+                padding: EdgeInsets.fromLTRB(
+                  22,
+                  10,
+                  22,
+                  20 + MediaQuery.paddingOf(context).bottom,
                 ),
-                const SizedBox(height: 18),
-                FoodSearchField(
-                  onChanged: (value) => setState(() => _query = value),
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  spacing: 6,
-                  children: [
-                    Expanded(
-                      child: StorageTabs(
-                        storages: storages,
-                        labelFor: space?.labelFor,
-                        selected: _storage,
-                        counts: {
-                          for (final location in StorageLocation.values)
-                            location: items
-                                .where((i) => i.storage == location)
-                                .length,
-                        },
-                        onSelected: (storage) =>
-                            setState(() => _storage = storage),
-                      ),
-                    ),
-                    ViewToggle(
-                      view: _view,
-                      onChanged: (view) => setState(() => _view = view),
-                    ),
-                    FiltersButton(
-                      active: _category != null || _order != defaultFoodOrder,
-                      onTap: () => _pickFilter(categoryCounts),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                if (showSwipeHint && visible.isNotEmpty) ...[
-                  SwipeHintBanner(
-                    onClose: () => ref.read(swipeHintProvider.notifier).done(),
+                children: [
+                  const OfflineBanner(),
+                  DashboardHeader(
+                    fridgeName: space?.name ?? l10n.navMyFood,
+                    hasUnread: false, // No notifications exist yet.
+                    onSwitchFridge: _switchSpace,
+                    onNotifications: () =>
+                        _notYet(l10n.dashboardFeatureNotifications),
                   ),
-                  const SizedBox(height: 8),
-                ],
-                if (visible.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24),
-                    child: Text(
-                      inStorage.isEmpty
-                          ? l10n.dashboardEmptyStorage
-                          : l10n.dashboardNoMatches,
-                      textAlign: TextAlign.center,
-                      style: AppText.nunito(
-                        14,
-                        FontWeight.w600,
-                        AppColors.textSecondary,
-                      ),
-                    ),
+                  const SizedBox(height: 18),
+                  FoodSearchField(
+                    onChanged: (value) => setState(() => _query = value),
                   ),
-                for (final (i, (title, group))
-                    in groups.where((g) => g.$2.isNotEmpty).indexed) ...[
-                  if (i > 0) const SizedBox(height: 18),
-                  if (title != null) ...[
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: AppText.nunito(
-                              20,
-                              FontWeight.w800,
-                              Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ),
+                  const SizedBox(height: 18),
+                  Row(
+                    spacing: 6,
+                    children: [
+                      Expanded(
+                        child: StorageTabs(
+                          storages: storages,
+                          labelFor: space?.labelFor,
+                          selected: _storage,
+                          counts: {
+                            for (final location in StorageLocation.values)
+                              location: items
+                                  .where((i) => i.storage == location)
+                                  .length,
+                          },
+                          onSelected: (storage) =>
+                              setState(() => _storage = storage),
                         ),
-                        // The Expired list itself: a title could read the
-                        // same as another in some language.
-                        if (identical(group, expired) && canPut)
-                          TextButton(
-                            onPressed: () => _removeAll(expired),
-                            child: Text(l10n.dashboardRemoveAll),
-                          ),
-                      ],
+                      ),
+                      ViewToggle(
+                        view: _view,
+                        onChanged: (view) => setState(() => _view = view),
+                      ),
+                      FiltersButton(
+                        active: _category != null || _order != defaultFoodOrder,
+                        onTap: () => _pickFilter(categoryCounts),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  if (showSwipeHint && visible.isNotEmpty) ...[
+                    SwipeHintBanner(
+                      onClose: () =>
+                          ref.read(swipeHintProvider.notifier).done(),
                     ),
                     const SizedBox(height: 8),
                   ],
-                  _FoodGroup(
-                    items: group,
-                    today: today,
-                    thresholds: thresholds,
-                    view: _view,
-                    peekId: peekId,
-                    onOpened: (item) => _markOpened(item, today),
-                    onTapped: (item) => _details(item, today),
-                    onRemoved: _remove,
-                    onSwiped: () => ref.read(swipeHintProvider.notifier).done(),
-                  ),
+                  if (visible.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      child: Text(
+                        inStorage.isEmpty
+                            ? l10n.dashboardEmptyStorage
+                            : l10n.dashboardNoMatches,
+                        textAlign: TextAlign.center,
+                        style: AppText.nunito(
+                          14,
+                          FontWeight.w600,
+                          AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  for (final (i, (title, group))
+                      in groups.where((g) => g.$2.isNotEmpty).indexed) ...[
+                    if (i > 0) const SizedBox(height: 18),
+                    if (title != null) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: AppText.nunito(
+                                20,
+                                FontWeight.w800,
+                                Theme.of(context).colorScheme.onSurface,
+                              ),
+                            ),
+                          ),
+                          // The Expired list itself: a title could read the
+                          // same as another in some language.
+                          if (identical(group, expired) && canPut)
+                            TextButton(
+                              onPressed: () => _removeAll(expired),
+                              child: Text(l10n.dashboardRemoveAll),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    _FoodGroup(
+                      items: group,
+                      today: today,
+                      thresholds: thresholds,
+                      view: _view,
+                      peekId: peekId,
+                      onOpened: (item) => _markOpened(item, today),
+                      onTapped: (item) => _details(item, today),
+                      onRemoved: _remove,
+                      onSwiped: () =>
+                          ref.read(swipeHintProvider.notifier).done(),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

@@ -33,6 +33,7 @@ class FridgeFriendApp extends ConsumerWidget {
     ref.listen(foodItemsProvider, (_, _) {});
     // Sends changes when the connection comes back, whichever tab is open.
     ref.listen(syncControllerProvider, (_, _) {});
+    ref.watch(syncRefreshProvider);
     ref.watch(featureFlagRefreshProvider);
     final settings = ref.watch(settingsControllerProvider).value;
     return MaterialApp.router(
