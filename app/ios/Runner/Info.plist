@@ -28,6 +28,8 @@
 		<string>en</string>
 		<string>hu</string>
 		<string>da</string>
+		<string>pl</string>
+		<string>sk</string>
 	</array>
 	<key>CFBundleDisplayName</key>
 	<string>FridgeFriend</string>
