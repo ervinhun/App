@@ -135,7 +135,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get settingsCreateContainerOn => 'createContainer jest włączone';
+  String get settingsCreateContainerOn => 'Tworzenie pokoi jest włączone';
 
   @override
   String get settingsFridges => 'Twoje lodówki';
@@ -236,7 +236,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get dashboardSyncFailed =>
-      'Nie udało się odświeżyć jedzenia. To, co jest na telefonie, zostaje, a próba zostanie ponowiona później.';
+      'Nie udało się odświeżyć danych. To, co jest na telefonie, zostaje, a próba zostanie ponowiona później.';
 
   @override
   String get offlineBanner =>
@@ -260,7 +260,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get dashboardSwipeHintBody =>
-      'przesuń kartę →, aby oznaczyć ją jako otwartą, lub ←, aby ją usunąć.';
+      'przesuń produkt w prawo →, aby oznaczyć go jako otwarty, lub w lewo ←, aby go usunąć.';
 
   @override
   String get dashboardSwipeHintClose => 'Zamknij wskazówkę';
