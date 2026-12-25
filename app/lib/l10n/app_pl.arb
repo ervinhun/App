@@ -128,7 +128,7 @@
   "privacyPolicy": "Polityka prywatności",
   "termsOfService": "Regulamin",
   "deleteAccount": "Usuń konto",
-  "deleteAccountWarning": "To trwale usunie Twoje konto oraz lodówki, w których jesteś tylko Ty. Opuścisz wszystkie pozostałe lodówki. Tego nie można cofnąć.\n\nWpisz DELETE, aby potwierdzić.",
+  "deleteAccountWarning": "To trwale usunie Twoje konto oraz pokoje, w których jesteś tylko Ty. Tego nie można cofnąć.\n\nWpisz DELETE, aby potwierdzić.",
   "deleteAccountTypeWord": "Wpisz DELETE",
   "systemDefault": "Zgodnie z systemem",
   "themeLight": "Jasny",

@@ -529,7 +529,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'To trwale usunie Twoje konto oraz lodówki, w których jesteś tylko Ty. Opuścisz wszystkie pozostałe lodówki. Tego nie można cofnąć.\n\nWpisz DELETE, aby potwierdzić.';
+      'To trwale usunie Twoje konto oraz pokoje, w których jesteś tylko Ty. Tego nie można cofnąć.\n\nWpisz DELETE, aby potwierdzić.';
 
   @override
   String get deleteAccountTypeWord => 'Wpisz DELETE';
