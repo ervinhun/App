@@ -41,7 +41,7 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(location, {
       'fridge': 'Hűtő',
       'freezer': 'Fagyasztó',
-      'pantry': 'Kamra',
+      'pantry': 'Spájz',
       'other': '',
     });
     return '$_temp0';
@@ -187,7 +187,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dashboardNotificationsUnread => 'Értesítések, olvasatlan';
 
   @override
-  String get dashboardSearchFood => 'Étel keresése';
+  String get dashboardSearchFood => 'Keresés';
 
   @override
   String get dashboardGridView => 'Rácsnézet';
@@ -386,7 +386,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'freezer':
           '$type általában nem a fagyasztóban tárolandó. Válaszd ki újra, mi ez.',
       'pantry':
-          '$type általában nem a kamrában tárolandó. Válaszd ki újra, mi ez.',
+          '$type általában nem a spájzban tárolandó. Válaszd ki újra, mi ez.',
       'other': '',
     });
     return '$_temp0';
@@ -421,7 +421,7 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(storage, {
       'fridge': 'Hozzáadás a hűtőhöz',
       'freezer': 'Hozzáadás a fagyasztóhoz',
-      'pantry': 'Hozzáadás a kamrához',
+      'pantry': 'Hozzáadás a spájzhoz',
       'other': '',
     });
     return '$_temp0';
@@ -435,7 +435,7 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(storage, {
       'fridge': 'Hűtőben tárolható ételek',
       'freezer': 'Fagyasztóban tárolható ételek',
-      'pantry': 'Kamrában tárolható ételek',
+      'pantry': 'Spájzban tárolható ételek',
       'other': '',
     });
     return '$_temp0';

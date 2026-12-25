@@ -188,7 +188,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dashboardNotificationsUnread => 'Notifikationer, ulæste';
 
   @override
-  String get dashboardSearchFood => 'Søg i mad';
+  String get dashboardSearchFood => 'Søg';
 
   @override
   String get dashboardGridView => 'Gittervisning';
