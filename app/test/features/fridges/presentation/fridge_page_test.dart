@@ -1,7 +1,6 @@
 import 'package:app/core/api/api_client.dart';
 import 'package:app/core/auth/token_storage.dart';
 import 'package:app/features/auth/data/google_auth.dart';
-import 'package:app/features/fridges/domain/fridge_member.dart';
 import 'package:app/features/fridges/domain/fridge_space.dart';
 import 'package:app/features/fridges/presentation/fridges_page.dart';
 import 'package:app/l10n/generated/app_localizations.dart';
@@ -116,6 +115,31 @@ void main() {
     expect(until.isAfter(DateTime.now()), isTrue);
   });
 
+  testWidgets('changing one right keeps the others and the time limit', (
+    tester,
+  ) async {
+    final until = DateTime.now().add(const Duration(days: 30));
+    final api = FakeFridgesApi()
+      ..people = [
+        fakeMember(
+          '00000000-0000-0000-0000-000000000001',
+          'Anna',
+          isOwner: true,
+        ),
+        fakeMember('ben', 'Ben', canPut: false, expires: until),
+      ];
+    await pumpFridges(tester, api);
+    await openHome(tester);
+
+    await tester.tap(find.text('Ben'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(find.byType(Switch).first).value, isFalse);
+    await tester.tap(find.text('Can use and remove food'));
+    await tester.pumpAndSettle();
+
+    expect(api.rights.single, ('ben', false, false, until));
+  });
+
   testWidgets('the owner deletes the fridge and lands on the list', (
     tester,
   ) async {
@@ -138,8 +162,8 @@ void main() {
   ) async {
     final api = FakeFridgesApi([fakeSpace(isOwner: false)])
       ..people = [
-        FridgeMember(userId: 'ben', name: 'Ben', isOwner: true),
-        FridgeMember(userId: anna.id, name: 'Anna', isOwner: false),
+        fakeMember('ben', 'Ben', isOwner: true),
+        fakeMember(anna.id, 'Anna'),
       ];
     await pumpFridges(tester, api);
     await openHome(tester);

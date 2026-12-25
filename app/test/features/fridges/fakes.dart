@@ -29,6 +29,22 @@ FridgeSpace fakeSpace({
   containers: [for (final s in storages) (s, names[s] ?? s.label)],
 );
 
+FridgeMember fakeMember(
+  String userId,
+  String name, {
+  bool isOwner = false,
+  bool canPut = true,
+  bool canUse = true,
+  DateTime? expires,
+}) => FridgeMember(
+  userId: userId,
+  name: name,
+  isOwner: isOwner,
+  canPut: canPut,
+  canUse: canUse,
+  accessExpiresAt: expires,
+);
+
 /// The user's fridge spaces, from [api] (by default just "Home").
 List<Override> fridgeOverrides([FakeFridgesApi? api, FakeLastSpace? last]) => [
   fridgesApiProvider.overrideWithValue(api ?? FakeFridgesApi()),
@@ -71,13 +87,9 @@ class FakeFridgesApi extends FridgesApi {
       fakeSpace(id: fridgeId, inviteCode: 'NEWCODE9');
 
   /// Who is in every space.
-  List<FridgeMember> people = const [
-    FridgeMember(
-      userId: '00000000-0000-0000-0000-000000000001',
-      name: 'Anna',
-      isOwner: true,
-    ),
-    FridgeMember(userId: 'ben', name: 'Ben', isOwner: false),
+  List<FridgeMember> people = [
+    fakeMember('00000000-0000-0000-0000-000000000001', 'Anna', isOwner: true),
+    fakeMember('ben', 'Ben'),
   ];
   final renamed = <(String, String)>[];
   final deleted = <String>[];

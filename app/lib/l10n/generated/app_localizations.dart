@@ -1360,12 +1360,6 @@ abstract class AppLocalizations {
   /// **'Until {date}'**
   String fridgeAccessUntil(String date);
 
-  /// No description provided for @fridgeAccessExpiresOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Access until {date}'**
-  String fridgeAccessExpiresOn(String date);
-
   /// No description provided for @fridgeAccessClear.
   ///
   /// In en, this message translates to:

@@ -96,7 +96,6 @@
   "fridgeAccessLimited": "Időkorlátos hozzáférés",
   "fridgeAccessNoLimit": "Nincs időkorlát",
   "fridgeAccessUntil": "Eddig: {date}",
-  "fridgeAccessExpiresOn": "Hozzáférés eddig: {date}",
   "fridgeAccessClear": "Időkorlát törlése",
   "fridgeCanAdd": "Hozzáadhat ételt",
   "fridgeCanUse": "Használhat és törölhet ételt"

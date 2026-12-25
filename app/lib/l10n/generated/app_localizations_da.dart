@@ -812,11 +812,6 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String fridgeAccessExpiresOn(String date) {
-    return 'Adgang til $date';
-  }
-
-  @override
   String get fridgeAccessClear => 'Fjern tidsgrænsen';
 
   @override

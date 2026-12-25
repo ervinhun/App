@@ -96,7 +96,6 @@
   "fridgeAccessLimited": "Tidsbegrænset adgang",
   "fridgeAccessNoLimit": "Ingen tidsgrænse",
   "fridgeAccessUntil": "Til {date}",
-  "fridgeAccessExpiresOn": "Adgang til {date}",
   "fridgeAccessClear": "Fjern tidsgrænsen",
   "fridgeCanAdd": "Kan tilføje mad",
   "fridgeCanUse": "Kan bruge og fjerne mad"

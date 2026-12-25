@@ -488,14 +488,6 @@
       }
     }
   },
-  "fridgeAccessExpiresOn": "Access until {date}",
-  "@fridgeAccessExpiresOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "fridgeAccessClear": "Remove time limit",
   "fridgeCanAdd": "Can add food",
   "fridgeCanUse": "Can use and remove food"

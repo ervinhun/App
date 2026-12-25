@@ -72,6 +72,14 @@ void main() {
       ]);
     },
   );
+
+  test('a member keeps their rights and time limit', () async {
+    final api = FridgesApi(Dio()..httpClientAdapter = _Members());
+    final ben = (await api.members('f1')).single;
+    expect(ben.canPut, isFalse);
+    expect(ben.canUse, isTrue);
+    expect(ben.accessExpiresAt, DateTime.utc(2030, 5, 1));
+  });
 }
 
 /// One fridge, "f1", with a freezer and a wine cooler.
@@ -97,6 +105,34 @@ class _Containers implements HttpClientAdapter {
         {'type': 'wine-cooler', 'name': 'Wine cooler'},
       ],
     }),
+    200,
+    headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    },
+  );
+
+  @override
+  void close({bool force = false}) {}
+}
+
+/// Answers any request with one member who may not add food, until 2030-05-01.
+class _Members implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => ResponseBody.fromString(
+    jsonEncode([
+      {
+        'userId': 'ben',
+        'displayName': 'Ben',
+        'isOwner': false,
+        'canPut': false,
+        'canUse': true,
+        'accessExpiresAt': '2030-05-01T00:00:00Z',
+      },
+    ]),
     200,
     headers: {
       Headers.contentTypeHeader: [Headers.jsonContentType],

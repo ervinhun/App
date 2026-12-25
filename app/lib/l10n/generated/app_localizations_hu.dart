@@ -812,11 +812,6 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String fridgeAccessExpiresOn(String date) {
-    return 'Hozzáférés eddig: $date';
-  }
-
-  @override
   String get fridgeAccessClear => 'Időkorlát törlése';
 
   @override

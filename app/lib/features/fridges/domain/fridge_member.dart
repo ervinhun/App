@@ -4,9 +4,9 @@ class FridgeMember {
     required this.userId,
     required this.name,
     required this.isOwner,
-    this.canPut = true,
-    this.canUse = true,
-    this.accessExpiresAt,
+    required this.canPut,
+    required this.canUse,
+    required this.accessExpiresAt,
   });
 
   final String userId;
