@@ -52,6 +52,12 @@ class _NativeTabBarState extends State<NativeTabBar> {
         switch (call.method) {
           case 'selected':
             widget.onSelected(call.arguments as int);
+            // UIKit has already marked the tab. If the parent kept another
+            // one (Settings opens a sheet), put the mark back.
+            WidgetsBinding.instance.addPostFrameCallback(
+              (_) =>
+                  _channel?.invokeMethod<void>('select', widget.selectedIndex),
+            );
           case 'action':
             widget.onAction();
         }
