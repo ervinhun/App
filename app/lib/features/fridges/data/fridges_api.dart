@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:app/core/api/api_client.dart';
 import 'package:app/core/api/generated/export.dart';
 import 'package:app/features/food/domain/food_item.dart';
+import 'package:app/features/fridges/domain/fridge_member.dart';
 import 'package:app/features/fridges/domain/fridge_space.dart';
 import 'package:app/features/notifications/domain/notification_settings.dart';
 
@@ -57,6 +58,61 @@ class FridgesApi {
   Future<FridgeSpace> newInviteCode(String fridgeId) => apiCall(
     _fridges.regenerateInviteCode(id: fridgeId).then(_withContainers),
   );
+
+  /// Owner only.
+  Future<FridgeSpace> rename(String fridgeId, String name) => apiCall(
+    _fridges
+        .updateFridge(
+          id: fridgeId,
+          body: SaveFridgeRequest(name: name),
+        )
+        .then(_withContainers),
+  );
+
+  /// Owner only. Removes the fridge, its food and its members' access.
+  Future<void> delete(String fridgeId) =>
+      apiCall(_fridges.deleteFridge(id: fridgeId));
+
+  Future<List<FridgeMember>> members(String fridgeId) => apiCall(
+    _fridges
+        .getMembers(id: fridgeId)
+        .then(
+          (members) => [
+            for (final m in members)
+              FridgeMember(
+                userId: m.userId!,
+                name: m.displayName ?? '',
+                isOwner: m.isOwner ?? false,
+              ),
+          ],
+        ),
+  );
+
+  /// Owner only, and not for the owner themselves. All three are set together:
+  /// the backend replaces the member's rights, and a null [expiresAt] means no
+  /// time limit.
+  Future<void> updateMemberRights(
+    String fridgeId,
+    String userId, {
+    required bool canPut,
+    required bool canUse,
+    required DateTime? expiresAt,
+  }) => apiCall(
+    _fridges.updateMemberRights(
+      id: fridgeId,
+      userId: userId,
+      body: UpdateMemberRightsRequest(
+        canPut: canPut,
+        canUse: canUse,
+        accessExpiresAt: expiresAt,
+      ),
+    ),
+  );
+
+  /// The owner can remove anyone but themselves; a member can remove only
+  /// themselves, which is leaving.
+  Future<void> removeMember(String fridgeId, String userId) =>
+      apiCall(_fridges.removeMember(id: fridgeId, userId: userId));
 
   Future<ExpiryThresholds> expiryThresholds(String fridgeId) => apiCall(
     _settings

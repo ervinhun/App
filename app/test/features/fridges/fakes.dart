@@ -2,6 +2,7 @@ import 'package:app/core/api/api_client.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/fridges/data/fridge_spaces_controller.dart';
 import 'package:app/features/fridges/data/fridges_api.dart';
+import 'package:app/features/fridges/domain/fridge_member.dart';
 import 'package:app/features/fridges/domain/fridge_space.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -68,6 +69,45 @@ class FakeFridgesApi extends FridgesApi {
   @override
   Future<FridgeSpace> newInviteCode(String fridgeId) async =>
       fakeSpace(id: fridgeId, inviteCode: 'NEWCODE9');
+
+  /// Who is in every space.
+  List<FridgeMember> people = const [
+    FridgeMember(
+      userId: '00000000-0000-0000-0000-000000000001',
+      name: 'Anna',
+      isOwner: true,
+    ),
+    FridgeMember(userId: 'ben', name: 'Ben', isOwner: false),
+  ];
+  final renamed = <(String, String)>[];
+  final deleted = <String>[];
+  final removed = <(String, String)>[];
+  final rights = <(String, bool, bool, DateTime?)>[];
+
+  @override
+  Future<List<FridgeMember>> members(String fridgeId) async => people;
+
+  @override
+  Future<FridgeSpace> rename(String fridgeId, String name) async {
+    renamed.add((fridgeId, name));
+    return fakeSpace(id: fridgeId, name: name);
+  }
+
+  @override
+  Future<void> delete(String fridgeId) async => deleted.add(fridgeId);
+
+  @override
+  Future<void> updateMemberRights(
+    String fridgeId,
+    String userId, {
+    required bool canPut,
+    required bool canUse,
+    required DateTime? expiresAt,
+  }) async => rights.add((userId, canPut, canUse, expiresAt));
+
+  @override
+  Future<void> removeMember(String fridgeId, String userId) async =>
+      removed.add((fridgeId, userId));
 
   @override
   Future<ExpiryThresholds> expiryThresholds(String fridgeId) async =>

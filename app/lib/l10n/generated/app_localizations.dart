@@ -1275,6 +1275,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications are off in the system settings.'**
   String get notificationsAllowSystem;
+
+  /// No description provided for @fridgesManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage fridges'**
+  String get fridgesManage;
+
+  /// No description provided for @fridgeRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename fridge space'**
+  String get fridgeRenameTitle;
+
+  /// No description provided for @fridgeYourRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role'**
+  String get fridgeYourRole;
+
+  /// No description provided for @fridgeMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get fridgeMembers;
+
+  /// No description provided for @fridgeMemberYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String fridgeMemberYou(String name);
+
+  /// No description provided for @fridgeRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get fridgeRemove;
+
+  /// No description provided for @fridgeRemoveMemberConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from {space}? They lose access to its food until they join again with an invite code.'**
+  String fridgeRemoveMemberConfirm(String name, String space);
+
+  /// No description provided for @fridgeLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave fridge space'**
+  String get fridgeLeave;
+
+  /// No description provided for @fridgeLeaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave {space}? To come back you need a new invite code.'**
+  String fridgeLeaveConfirm(String space);
+
+  /// No description provided for @fridgeDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete fridge space'**
+  String get fridgeDelete;
+
+  /// No description provided for @fridgeDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {space} for everyone? Its food and members are removed, and this can\'t be undone.'**
+  String fridgeDeleteConfirm(String space);
+
+  /// No description provided for @fridgeAccessLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-limited access'**
+  String get fridgeAccessLimited;
+
+  /// No description provided for @fridgeAccessNoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No time limit'**
+  String get fridgeAccessNoLimit;
+
+  /// No description provided for @fridgeAccessUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}'**
+  String fridgeAccessUntil(String date);
+
+  /// No description provided for @fridgeAccessExpiresOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Access until {date}'**
+  String fridgeAccessExpiresOn(String date);
+
+  /// No description provided for @fridgeAccessClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove time limit'**
+  String get fridgeAccessClear;
+
+  /// No description provided for @fridgeCanAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Can add food'**
+  String get fridgeCanAdd;
+
+  /// No description provided for @fridgeCanUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Can use and remove food'**
+  String get fridgeCanUse;
 }
 
 class _AppLocalizationsDelegate

@@ -435,5 +435,68 @@
     }
   },
   "sendTestNotification": "Send test notification",
-  "notificationsAllowSystem": "Notifications are off in the system settings."
+  "notificationsAllowSystem": "Notifications are off in the system settings.",
+  "fridgesManage": "Manage fridges",
+  "fridgeRenameTitle": "Rename fridge space",
+  "fridgeYourRole": "Your role",
+  "fridgeMembers": "Members",
+  "fridgeMemberYou": "{name} (you)",
+  "@fridgeMemberYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fridgeRemove": "Remove",
+  "fridgeRemoveMemberConfirm": "Remove {name} from {space}? They lose access to its food until they join again with an invite code.",
+  "@fridgeRemoveMemberConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "fridgeLeave": "Leave fridge space",
+  "fridgeLeaveConfirm": "Leave {space}? To come back you need a new invite code.",
+  "@fridgeLeaveConfirm": {
+    "placeholders": {
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "fridgeDelete": "Delete fridge space",
+  "fridgeDeleteConfirm": "Delete {space} for everyone? Its food and members are removed, and this can't be undone.",
+  "@fridgeDeleteConfirm": {
+    "placeholders": {
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "fridgeAccessLimited": "Time-limited access",
+  "fridgeAccessNoLimit": "No time limit",
+  "fridgeAccessUntil": "Until {date}",
+  "@fridgeAccessUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fridgeAccessExpiresOn": "Access until {date}",
+  "@fridgeAccessExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "fridgeAccessClear": "Remove time limit",
+  "fridgeCanAdd": "Can add food",
+  "fridgeCanUse": "Can use and remove food"
 }

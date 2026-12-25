@@ -758,4 +758,70 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get notificationsAllowSystem =>
       'Az értesítések ki vannak kapcsolva a rendszerbeállításokban.';
+
+  @override
+  String get fridgesManage => 'Hűtők kezelése';
+
+  @override
+  String get fridgeRenameTitle => 'Hűtő átnevezése';
+
+  @override
+  String get fridgeYourRole => 'Szereped';
+
+  @override
+  String get fridgeMembers => 'Tagok';
+
+  @override
+  String fridgeMemberYou(String name) {
+    return '$name (te)';
+  }
+
+  @override
+  String get fridgeRemove => 'Eltávolítás';
+
+  @override
+  String fridgeRemoveMemberConfirm(String name, String space) {
+    return 'Eltávolítod $name nevű tagot a(z) $space hűtőből? Elveszíti a hozzáférést az ételekhez, amíg meghívókóddal újra nem csatlakozik.';
+  }
+
+  @override
+  String get fridgeLeave => 'Kilépés a hűtőből';
+
+  @override
+  String fridgeLeaveConfirm(String space) {
+    return 'Kilépsz a(z) $space hűtőből? A visszatéréshez új meghívókód kell.';
+  }
+
+  @override
+  String get fridgeDelete => 'Hűtő törlése';
+
+  @override
+  String fridgeDeleteConfirm(String space) {
+    return 'Törlöd a(z) $space hűtőt mindenkinek? Az ételek és a tagok is törlődnek, és ez nem vonható vissza.';
+  }
+
+  @override
+  String get fridgeAccessLimited => 'Időkorlátos hozzáférés';
+
+  @override
+  String get fridgeAccessNoLimit => 'Nincs időkorlát';
+
+  @override
+  String fridgeAccessUntil(String date) {
+    return 'Eddig: $date';
+  }
+
+  @override
+  String fridgeAccessExpiresOn(String date) {
+    return 'Hozzáférés eddig: $date';
+  }
+
+  @override
+  String get fridgeAccessClear => 'Időkorlát törlése';
+
+  @override
+  String get fridgeCanAdd => 'Hozzáadhat ételt';
+
+  @override
+  String get fridgeCanUse => 'Használhat és törölhet ételt';
 }
