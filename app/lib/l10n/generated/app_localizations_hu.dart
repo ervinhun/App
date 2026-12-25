@@ -102,7 +102,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get loginContinueWithApple => 'Folytatás Apple-lel';
 
   @override
-  String get loginContinueWithEmail => 'Folytatás e-mailel';
+  String get loginContinueWithEmail => 'Folytatás e-maillel';
 
   @override
   String get loginContinueAsGuest => 'Folytatás vendégként';

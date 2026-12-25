@@ -544,7 +544,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get themeDark => 'Ciemny';
 
   @override
-  String get changeDisplayName => 'Zmień nazwę wyświetlaną';
+  String get changeDisplayName => 'Zmień wyświetlaną nazwę';
 
   @override
   String get changeEmail => 'Zmień e-mail';

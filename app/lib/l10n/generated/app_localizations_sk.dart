@@ -342,7 +342,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get foodExpired => 'Po spotrebe';
+  String get foodExpired => 'Expirované';
 
   @override
   String get foodToday => 'Dnes';

@@ -83,7 +83,7 @@
   "sortDetailReversed": "{sort, select, expiry{Najneskôr končiace} added{Najstaršie} name{Z–A} other{}}",
   "foodUnopened": "Neotvorené",
   "foodOpenedOn": "Otvorené {date}",
-  "foodExpired": "Po spotrebe",
+  "foodExpired": "Expirované",
   "foodToday": "Dnes",
   "foodDaysLeft": "{count, plural, one{{count} deň} few{{count} dni} many{{count} dňa} other{{count} dní}}",
   "foodMarkOpened": "Označiť ako otvorené",
