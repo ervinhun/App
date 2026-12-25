@@ -48,7 +48,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get navMyFood => 'Strona główna';
+  String get navMyFood => 'Start';
 
   @override
   String get navSettings => 'Ustawienia';
@@ -93,7 +93,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get loginSwitchToSignIn => 'Masz konto? Zaloguj się';
 
   @override
-  String get loginSwitchToRegister => 'Nowy tutaj? Utwórz konto';
+  String get loginSwitchToRegister => 'Pierwszy raz? Utwórz konto';
 
   @override
   String get loginContinueWithGoogle => 'Kontynuuj z Google';
@@ -217,7 +217,7 @@ class AppLocalizationsPl extends AppLocalizations {
     final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
     final String dateString = dateDateFormat.format(date);
 
-    return '$name otwarte · zjedz do $dateString';
+    return 'Otwarto: $name · zjedz do $dateString';
   }
 
   @override
@@ -310,7 +310,7 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String sortDetail(String sort) {
     String _temp0 = intl.Intl.selectLogic(sort, {
-      'expiry': 'Najszybciej tracące ważność',
+      'expiry': 'Najbliższy termin',
       'added': 'Najnowsze',
       'name': 'A–Z',
       'other': '',
@@ -321,7 +321,7 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String sortDetailReversed(String sort) {
     String _temp0 = intl.Intl.selectLogic(sort, {
-      'expiry': 'Najpóźniej tracące ważność',
+      'expiry': 'Najdalszy termin',
       'added': 'Najstarsze',
       'name': 'Z–A',
       'other': '',
@@ -341,7 +341,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get foodExpired => 'Przeterminowane';
+  String get foodExpired => 'Po terminie';
 
   @override
   String get foodToday => 'Dziś';
@@ -388,11 +388,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String addFoodTypeNotKeptIn(String storage, String type) {
     String _temp0 = intl.Intl.selectLogic(storage, {
       'fridge':
-          '$type zwykle nie przechowuje się w lodówce. Wybierz ponownie, co to jest.',
+          '$type: tego zwykle nie przechowuje się w lodówce. Wybierz ponownie, co to jest.',
       'freezer':
-          '$type zwykle nie przechowuje się w zamrażarce. Wybierz ponownie, co to jest.',
+          '$type: tego zwykle nie przechowuje się w zamrażarce. Wybierz ponownie, co to jest.',
       'pantry':
-          '$type zwykle nie przechowuje się w spiżarni. Wybierz ponownie, co to jest.',
+          '$type: tego zwykle nie przechowuje się w spiżarni. Wybierz ponownie, co to jest.',
       'other': '',
     });
     return '$_temp0';
@@ -535,7 +535,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get deleteAccountTypeWord => 'Wpisz DELETE';
 
   @override
-  String get systemDefault => 'Domyślny systemowy';
+  String get systemDefault => 'Zgodnie z systemem';
 
   @override
   String get themeLight => 'Jasny';

@@ -93,7 +93,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get loginSwitchToSignIn => 'Máte účet? Prihláste sa';
 
   @override
-  String get loginSwitchToRegister => 'Ste tu nový? Vytvorte si účet';
+  String get loginSwitchToRegister => 'Ste tu prvýkrát? Vytvorte si účet';
 
   @override
   String get loginContinueWithGoogle => 'Pokračovať cez Google';
@@ -131,7 +131,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String settingsSignedInAs(String name) {
-    return 'Prihlásený ako $name';
+    return 'Ste prihlásení ako $name';
   }
 
   @override
@@ -141,7 +141,8 @@ class AppLocalizationsSk extends AppLocalizations {
   String get settingsFridges => 'Vaše chladničky';
 
   @override
-  String get settingsFridgesComingSoon => 'Správa chladničiek čoskoro.';
+  String get settingsFridgesComingSoon =>
+      'Správa chladničiek bude čoskoro k dispozícii.';
 
   @override
   String get settingsSendTest => 'Odoslať testovacie upozornenie';
@@ -217,7 +218,7 @@ class AppLocalizationsSk extends AppLocalizations {
     final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
     final String dateString = dateDateFormat.format(date);
 
-    return '$name otvorené · spotrebujte do $dateString';
+    return 'Otvorené: $name · spotrebujte do $dateString';
   }
 
   @override
@@ -272,7 +273,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get filtersButton => 'Zoradiť a filtrovať';
 
   @override
-  String get filtersReset => 'Obnoviť';
+  String get filtersReset => 'Resetovať';
 
   @override
   String get filtersSortBy => 'Zoradiť podľa';
@@ -535,7 +536,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get deleteAccountTypeWord => 'Napíšte DELETE';
 
   @override
-  String get systemDefault => 'Predvolené systémom';
+  String get systemDefault => 'Podľa systému';
 
   @override
   String get themeLight => 'Svetlý';
