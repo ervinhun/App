@@ -19,7 +19,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get commonTryAgain => 'Próbáld újra';
 
   @override
-  String get commonUndo => 'Visszavonás';
+  String get commonUndo => 'Mégse';
 
   @override
   String get commonBack => 'Vissza';

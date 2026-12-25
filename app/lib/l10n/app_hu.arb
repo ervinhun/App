@@ -46,7 +46,7 @@
   "appTitle": "FridgeFriend",
   "loading": "Betöltés…",
   "commonTryAgain": "Próbáld újra",
-  "commonUndo": "Visszavonás",
+  "commonUndo": "Mégse",
   "commonBack": "Vissza",
   "errorsGeneric": "Valami hiba történt. Próbáld újra.",
   "errorsOffline": "A szerver nem érhető el. Ellenőrizd a kapcsolatot, és próbáld újra.",
