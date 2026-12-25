@@ -9,6 +9,7 @@ import 'package:app/core/widgets/app_sheet.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/fridges/data/fridge_spaces_controller.dart';
 import 'package:app/features/fridges/domain/fridge_space.dart';
+import 'package:app/features/fridges/presentation/fridges_page.dart';
 import 'package:app/l10n/l10n.dart';
 
 /// What the Dashboard shows until there's a fridge space to show: loading, a
@@ -77,10 +78,8 @@ class NoFridgeSpace extends ConsumerWidget {
 }
 
 /// Lists the user's fridge spaces to switch between, and ways to add one.
-Future<FridgeSpace?> showFridgeSpaceSwitcher(
-  BuildContext context,
-) => showAppSheet(
-  context,
+Future<FridgeSpace?> showFridgeSpaceSwitcher(BuildContext host) => showAppSheet(
+  host,
   builder: (context) => Consumer(
     builder: (context, ref, _) {
       final spaces = ref.watch(fridgeSpacesProvider).requireValue;
@@ -126,6 +125,14 @@ Future<FridgeSpace?> showFridgeSpaceSwitcher(
             leading: const Icon(LucideIcons.keyRound),
             title: Text(l10n.fridgeSpaceJoinWithCode),
             onTap: () => add(showJoinFridgeSpace),
+          ),
+          ListTile(
+            leading: const Icon(LucideIcons.settings2),
+            title: Text(l10n.fridgesManage),
+            onTap: () {
+              Navigator.pop(context);
+              showFridgeManagement(host);
+            },
           ),
         ],
       );

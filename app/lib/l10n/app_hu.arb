@@ -81,5 +81,22 @@
   "fridgeSpaceJoinTitle": "Csatlakozás egy hűtőhöz",
   "fridgeSpaceInviteCode": "Meghívókód",
   "fridgeSpaceJoinAction": "Csatlakozás",
-  "fridgeSpaceFillIn": "Kérjük, töltsd ki."
+  "fridgeSpaceFillIn": "Kérjük, töltsd ki.",
+  "fridgesManage": "Hűtők kezelése",
+  "fridgeRenameTitle": "Hűtő átnevezése",
+  "fridgeYourRole": "Szereped",
+  "fridgeMembers": "Tagok",
+  "fridgeMemberYou": "{name} (te)",
+  "fridgeRemove": "Eltávolítás",
+  "fridgeRemoveMemberConfirm": "Eltávolítod {name} nevű tagot a(z) {space} hűtőből? Elveszíti a hozzáférést az ételekhez, amíg meghívókóddal újra nem csatlakozik.",
+  "fridgeLeave": "Kilépés a hűtőből",
+  "fridgeLeaveConfirm": "Kilépsz a(z) {space} hűtőből? A visszatéréshez új meghívókód kell.",
+  "fridgeDelete": "Hűtő törlése",
+  "fridgeDeleteConfirm": "Törlöd a(z) {space} hűtőt mindenkinek? Az ételek és a tagok is törlődnek, és ez nem vonható vissza.",
+  "fridgeAccessLimited": "Időkorlátos hozzáférés",
+  "fridgeAccessNoLimit": "Nincs időkorlát",
+  "fridgeAccessUntil": "Eddig: {date}",
+  "fridgeAccessClear": "Időkorlát törlése",
+  "fridgeCanAdd": "Hozzáadhat ételt",
+  "fridgeCanUse": "Használhat és törölhet ételt"
 }

@@ -81,5 +81,22 @@
   "fridgeSpaceJoinTitle": "Bliv medlem af et køleskab",
   "fridgeSpaceInviteCode": "Invitationskode",
   "fridgeSpaceJoinAction": "Bliv medlem",
-  "fridgeSpaceFillIn": "Udfyld venligst dette."
+  "fridgeSpaceFillIn": "Udfyld venligst dette.",
+  "fridgesManage": "Administrer køleskabe",
+  "fridgeRenameTitle": "Omdøb køleskab",
+  "fridgeYourRole": "Din rolle",
+  "fridgeMembers": "Medlemmer",
+  "fridgeMemberYou": "{name} (dig)",
+  "fridgeRemove": "Fjern",
+  "fridgeRemoveMemberConfirm": "Fjern {name} fra {space}? Vedkommende mister adgangen til maden, indtil de bliver medlem igen med en invitationskode.",
+  "fridgeLeave": "Forlad køleskabet",
+  "fridgeLeaveConfirm": "Forlad {space}? For at komme tilbage skal du bruge en ny invitationskode.",
+  "fridgeDelete": "Slet køleskabet",
+  "fridgeDeleteConfirm": "Slet {space} for alle? Maden og medlemmerne fjernes, og det kan ikke fortrydes.",
+  "fridgeAccessLimited": "Tidsbegrænset adgang",
+  "fridgeAccessNoLimit": "Ingen tidsgrænse",
+  "fridgeAccessUntil": "Til {date}",
+  "fridgeAccessClear": "Fjern tidsgrænsen",
+  "fridgeCanAdd": "Kan tilføje mad",
+  "fridgeCanUse": "Kan bruge og fjerne mad"
 }

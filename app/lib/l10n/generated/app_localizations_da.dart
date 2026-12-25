@@ -758,4 +758,65 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get notificationsAllowSystem =>
       'Notifikationer er slået fra i systemindstillingerne.';
+
+  @override
+  String get fridgesManage => 'Administrer køleskabe';
+
+  @override
+  String get fridgeRenameTitle => 'Omdøb køleskab';
+
+  @override
+  String get fridgeYourRole => 'Din rolle';
+
+  @override
+  String get fridgeMembers => 'Medlemmer';
+
+  @override
+  String fridgeMemberYou(String name) {
+    return '$name (dig)';
+  }
+
+  @override
+  String get fridgeRemove => 'Fjern';
+
+  @override
+  String fridgeRemoveMemberConfirm(String name, String space) {
+    return 'Fjern $name fra $space? Vedkommende mister adgangen til maden, indtil de bliver medlem igen med en invitationskode.';
+  }
+
+  @override
+  String get fridgeLeave => 'Forlad køleskabet';
+
+  @override
+  String fridgeLeaveConfirm(String space) {
+    return 'Forlad $space? For at komme tilbage skal du bruge en ny invitationskode.';
+  }
+
+  @override
+  String get fridgeDelete => 'Slet køleskabet';
+
+  @override
+  String fridgeDeleteConfirm(String space) {
+    return 'Slet $space for alle? Maden og medlemmerne fjernes, og det kan ikke fortrydes.';
+  }
+
+  @override
+  String get fridgeAccessLimited => 'Tidsbegrænset adgang';
+
+  @override
+  String get fridgeAccessNoLimit => 'Ingen tidsgrænse';
+
+  @override
+  String fridgeAccessUntil(String date) {
+    return 'Til $date';
+  }
+
+  @override
+  String get fridgeAccessClear => 'Fjern tidsgrænsen';
+
+  @override
+  String get fridgeCanAdd => 'Kan tilføje mad';
+
+  @override
+  String get fridgeCanUse => 'Kan bruge og fjerne mad';
 }

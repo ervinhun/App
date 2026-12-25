@@ -757,4 +757,65 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationsAllowSystem =>
       'Notifications are off in the system settings.';
+
+  @override
+  String get fridgesManage => 'Manage fridges';
+
+  @override
+  String get fridgeRenameTitle => 'Rename fridge space';
+
+  @override
+  String get fridgeYourRole => 'Your role';
+
+  @override
+  String get fridgeMembers => 'Members';
+
+  @override
+  String fridgeMemberYou(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String get fridgeRemove => 'Remove';
+
+  @override
+  String fridgeRemoveMemberConfirm(String name, String space) {
+    return 'Remove $name from $space? They lose access to its food until they join again with an invite code.';
+  }
+
+  @override
+  String get fridgeLeave => 'Leave fridge space';
+
+  @override
+  String fridgeLeaveConfirm(String space) {
+    return 'Leave $space? To come back you need a new invite code.';
+  }
+
+  @override
+  String get fridgeDelete => 'Delete fridge space';
+
+  @override
+  String fridgeDeleteConfirm(String space) {
+    return 'Delete $space for everyone? Its food and members are removed, and this can\'t be undone.';
+  }
+
+  @override
+  String get fridgeAccessLimited => 'Time-limited access';
+
+  @override
+  String get fridgeAccessNoLimit => 'No time limit';
+
+  @override
+  String fridgeAccessUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String get fridgeAccessClear => 'Remove time limit';
+
+  @override
+  String get fridgeCanAdd => 'Can add food';
+
+  @override
+  String get fridgeCanUse => 'Can use and remove food';
 }
