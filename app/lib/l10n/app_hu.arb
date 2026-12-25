@@ -79,7 +79,7 @@
   "settingsAccount": "Fiók",
   "settingsGuestBody": "Vendégként használod a FridgeFriendet. Az ételeid csak ezen a telefonon vannak mentve. Jelentkezz be, hogy biztonságban legyenek, és megoszthasd a hűtődet: az ételeid veled jönnek.",
   "settingsSignInOrCreate": "Bejelentkezés vagy fiók létrehozása",
-  "settingsSignedInAs": "Bejelentkezve mint {name}",
+  "settingsSignedInAs": "Bejelentkezve: {name}",
   "settingsCreateContainerOn": "A createContainer be van kapcsolva",
   "settingsFridges": "Hűtőid",
   "settingsFridgesComingSoon": "A hűtők kezelése hamarosan érkezik.",
