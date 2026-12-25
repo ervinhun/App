@@ -14,7 +14,7 @@ import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/presentation/add_food_screen.dart';
 import 'package:app/features/notifications/presentation/notifications_bootstrap.dart';
-import 'package:app/features/settings/presentation/settings_screen.dart';
+import 'package:app/features/settings/presentation/settings_home.dart';
 
 abstract final class Routes {
   static const splash = '/splash';
@@ -101,7 +101,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.settings,
-                builder: (_, _) => const SettingsScreen(),
+                builder: (_, _) => const SettingsHome(isTab: true),
               ),
             ],
           ),

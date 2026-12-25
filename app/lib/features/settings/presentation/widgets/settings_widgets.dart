@@ -15,6 +15,7 @@ class SettingsScaffold extends StatelessWidget {
     required this.children,
     this.actions,
     this.scrollController,
+    this.isTab = false,
   });
 
   final String title;
@@ -25,10 +26,14 @@ class SettingsScaffold extends StatelessWidget {
   /// the top drags the sheet down.
   final ScrollController? scrollController;
 
+  /// The Settings tab: not a sheet, so no "Close", and the list ends above the
+  /// floating navigation bar.
+  final bool isTab;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final isSheetRoot = !Navigator.of(context).canPop();
+    final isSheetRoot = !isTab && !Navigator.of(context).canPop();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -49,7 +54,11 @@ class SettingsScaffold extends StatelessWidget {
         controller: scrollController,
         // Scrollable even when short, so a pull-down always reaches the sheet.
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(AppDimens.pagePadding),
+        padding: const EdgeInsets.all(AppDimens.pagePadding).copyWith(
+          bottom:
+              AppDimens.pagePadding +
+              (isTab ? MediaQuery.paddingOf(context).bottom : 0),
+        ),
         children: children,
       ),
     );

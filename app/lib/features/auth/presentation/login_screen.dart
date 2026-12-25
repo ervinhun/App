@@ -96,7 +96,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: LayoutBuilder(
             builder: (context, viewport) => SingleChildScrollView(
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: viewport.maxHeight),
+                // minWidth: the column is as wide as its form (max 430), so on a wider
+                // screen it would sit at the left edge.
+                constraints: BoxConstraints(
+                  minWidth: viewport.maxWidth,
+                  minHeight: viewport.maxHeight,
+                ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

@@ -67,6 +67,21 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// From the Settings tab: User settings, Sign out, and confirm.
+  Future<void> signOut(WidgetTester tester) async {
+    await tester.tap(find.text('User settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Sign out'),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
@@ -92,7 +107,7 @@ void main() {
 
     expect(find.byType(DashboardScreen), findsOneWidget);
     await openSettings(tester);
-    expect(find.text('Signed in as Anna'), findsOneWidget);
+    expect(find.text('User settings'), findsOneWidget);
   }, variant: android);
 
   testWidgets('offline with a stored session: goes straight to home', (
@@ -106,7 +121,7 @@ void main() {
 
     expect(find.byType(DashboardScreen), findsOneWidget);
     await openSettings(tester);
-    expect(find.text('Signed in as Anna'), findsOneWidget);
+    expect(find.text('User settings'), findsOneWidget);
   }, variant: android);
 
   testWidgets('Continue as guest opens the app; Settings offers signing in', (
@@ -145,10 +160,9 @@ void main() {
     expect(find.byType(DashboardScreen), findsOneWidget);
 
     await openSettings(tester);
-    expect(find.text('Signed in as Anna'), findsOneWidget);
+    expect(find.text('User settings'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Sign out'));
-    await tester.pumpAndSettle();
+    await signOut(tester);
     expect(find.text('Continue with Google'), findsOneWidget);
   }, variant: android);
 
@@ -160,8 +174,7 @@ void main() {
     expect(find.text('Chicken breasts'), findsOneWidget);
 
     await openSettings(tester);
-    await tester.tap(find.byTooltip('Sign out'));
-    await tester.pumpAndSettle();
+    await signOut(tester);
     expect(tokens.token, isNull);
     await tester.tap(find.text('Continue as guest'));
     await tester.pumpAndSettle();
