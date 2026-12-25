@@ -13,291 +13,291 @@ class AppLocalizationsHu extends AppLocalizations {
   String get appTitle => 'FridgeFriend';
 
   @override
-  String get loading => 'Loading…';
+  String get loading => 'Betöltés…';
 
   @override
-  String get commonTryAgain => 'Try again';
+  String get commonTryAgain => 'Próbáld újra';
 
   @override
-  String get commonUndo => 'Undo';
+  String get commonUndo => 'Visszavonás';
 
   @override
-  String get commonBack => 'Back';
+  String get commonBack => 'Vissza';
 
   @override
-  String get errorsGeneric => 'Something went wrong. Please try again.';
+  String get errorsGeneric => 'Valami hiba történt. Próbáld újra.';
 
   @override
   String get errorsOffline =>
-      'Can\'t reach the server. Check your connection and try again.';
+      'A szerver nem érhető el. Ellenőrizd a kapcsolatot, és próbáld újra.';
 
   @override
   String errorsStatus(int status) {
-    return 'Something went wrong ($status).';
+    return 'Valami hiba történt ($status).';
   }
 
   @override
   String storage(String location) {
     String _temp0 = intl.Intl.selectLogic(location, {
-      'fridge': 'Fridge',
-      'freezer': 'Freezer',
-      'pantry': 'Pantry',
+      'fridge': 'Hűtő',
+      'freezer': 'Fagyasztó',
+      'pantry': 'Kamra',
       'other': '',
     });
     return '$_temp0';
   }
 
   @override
-  String get navMyFood => 'My food';
+  String get navMyFood => 'Ételeim';
 
   @override
-  String get navSettings => 'Settings';
+  String get navSettings => 'Beállítások';
 
   @override
-  String get navAddFood => 'Add food';
+  String get navAddFood => 'Hozzáadás';
 
   @override
-  String get authSignOut => 'Sign out';
+  String get authSignOut => 'Kijelentkezés';
 
   @override
-  String get loginName => 'Name';
+  String get loginName => 'Név';
 
   @override
-  String get loginNameRequired => 'Enter your name';
+  String get loginNameRequired => 'Add meg a neved';
 
   @override
-  String get loginEmail => 'Email';
+  String get loginEmail => 'E-mail';
 
   @override
-  String get loginEmailInvalid => 'Enter a valid email';
+  String get loginEmailInvalid => 'Adj meg érvényes e-mail-címet';
 
   @override
-  String get loginPassword => 'Password';
+  String get loginPassword => 'Jelszó';
 
   @override
-  String get loginPasswordTooShort => 'At least 8 characters';
+  String get loginPasswordTooShort => 'Legalább 8 karakter';
 
   @override
-  String get loginConfirmPassword => 'Confirm password';
+  String get loginConfirmPassword => 'Jelszó megerősítése';
 
   @override
-  String get loginPasswordsDontMatch => 'Passwords don\'t match';
+  String get loginPasswordsDontMatch => 'A jelszavak nem egyeznek';
 
   @override
-  String get loginSignIn => 'Sign in';
+  String get loginSignIn => 'Bejelentkezés';
 
   @override
-  String get loginCreateAccount => 'Create account';
+  String get loginCreateAccount => 'Fiók létrehozása';
 
   @override
-  String get loginSwitchToSignIn => 'Have an account? Sign in';
+  String get loginSwitchToSignIn => 'Van fiókod? Jelentkezz be';
 
   @override
-  String get loginSwitchToRegister => 'New here? Create an account';
+  String get loginSwitchToRegister => 'Új vagy? Hozz létre fiókot';
 
   @override
-  String get loginContinueWithGoogle => 'Continue with Google';
+  String get loginContinueWithGoogle => 'Folytatás Google-lel';
 
   @override
-  String get loginContinueWithApple => 'Continue with Apple';
+  String get loginContinueWithApple => 'Folytatás Apple-lel';
 
   @override
-  String get loginContinueWithEmail => 'Continue with email';
+  String get loginContinueWithEmail => 'Folytatás e-mailben';
 
   @override
-  String get loginContinueAsGuest => 'Continue as guest';
+  String get loginContinueAsGuest => 'Folytatás vendégként';
 
   @override
-  String get loginOtherWays => 'Other ways to sign in';
+  String get loginOtherWays => 'Más bejelentkezési módok';
 
   @override
-  String get loginTagline => 'Less waste. More ease.';
+  String get loginTagline => 'Kevesebb pazarlás. Több nyugalom.';
 
   @override
-  String get loginTermsPrivacy => 'Terms · Privacy';
+  String get loginTermsPrivacy => 'Feltételek · Adatvédelem';
 
   @override
-  String get settingsTitle => 'Settings';
+  String get settingsTitle => 'Beállítások';
 
   @override
-  String get settingsAccount => 'Account';
+  String get settingsAccount => 'Fiók';
 
   @override
   String get settingsGuestBody =>
-      'You\'re using FridgeFriend as a guest. Your food is saved on this phone only. Sign in to keep it safe and share your fridge: your food comes with you.';
+      'Vendégként használod a FridgeFriendet. Az ételeid csak ezen a telefonon vannak mentve. Jelentkezz be, hogy biztonságban legyenek, és megoszthasd a hűtődet: az ételeid veled jönnek.';
 
   @override
-  String get settingsSignInOrCreate => 'Sign in or create an account';
+  String get settingsSignInOrCreate => 'Bejelentkezés vagy fiók létrehozása';
 
   @override
   String settingsSignedInAs(String name) {
-    return 'Signed in as $name';
+    return 'Bejelentkezve mint $name';
   }
 
   @override
-  String get settingsCreateContainerOn => 'createContainer is on';
+  String get settingsCreateContainerOn => 'A createContainer be van kapcsolva';
 
   @override
-  String get settingsFridges => 'Your fridges';
+  String get settingsFridges => 'Hűtőid';
 
   @override
-  String get settingsFridgesComingSoon => 'Fridge management is coming soon.';
+  String get settingsFridgesComingSoon => 'A hűtők kezelése hamarosan érkezik.';
 
   @override
-  String get settingsSendTest => 'Send test notification';
+  String get settingsSendTest => 'Teszt értesítés küldése';
 
   @override
   String settingsTestSent(String body) {
-    return 'Sent: $body';
+    return 'Elküldve: $body';
   }
 
   @override
-  String get settingsTest1Enabled => 'Feature test1 is enabled';
+  String get settingsTest1Enabled => 'A test1 funkció be van kapcsolva';
 
   @override
-  String get settingsTest1Dialog => 'This is enabled';
+  String get settingsTest1Dialog => 'Ez be van kapcsolva';
 
   @override
-  String get notificationsOffTitle => 'Notifications are off';
+  String get notificationsOffTitle => 'Az értesítések ki vannak kapcsolva';
 
   @override
   String get notificationsOffBody =>
-      'You won\'t be told about food that is about to expire until you turn notifications on for FridgeFriend.';
+      'Amíg nem kapcsolod be a FridgeFriend értesítéseit, nem szólunk, ha valami hamarosan lejár.';
 
   @override
-  String get notificationsOffNotNow => 'Not now';
+  String get notificationsOffNotNow => 'Most nem';
 
   @override
-  String get notificationsOffOpenSettings => 'Open settings';
+  String get notificationsOffOpenSettings => 'Beállítások megnyitása';
 
   @override
-  String get guestFoodTitle => 'Add food to your account?';
+  String get guestFoodTitle => 'Hozzáadod az ételeket a fiókodhoz?';
 
   @override
   String get guestFoodBody =>
-      'You have food saved on this phone. Would you like to add it to your account?';
+      'Ezen a telefonon mentett ételeid vannak. Szeretnéd hozzáadni őket a fiókodhoz?';
 
   @override
-  String get guestFoodAddToAccount => 'Add to account';
+  String get guestFoodAddToAccount => 'Hozzáadás a fiókhoz';
 
   @override
-  String get guestFoodKeepOnPhone => 'Keep on this phone';
+  String get guestFoodKeepOnPhone => 'Marad a telefonon';
 
   @override
-  String get dashboardNotificationsUnread => 'Notifications, unread';
+  String get dashboardNotificationsUnread => 'Értesítések, olvasatlan';
 
   @override
-  String get dashboardSearchFood => 'Search food';
+  String get dashboardSearchFood => 'Étel keresése';
 
   @override
-  String get dashboardGridView => 'Grid view';
+  String get dashboardGridView => 'Rácsnézet';
 
   @override
-  String get dashboardListView => 'List view';
+  String get dashboardListView => 'Listanézet';
 
   @override
-  String get dashboardEmptyStorage => 'Nothing in here yet.';
+  String get dashboardEmptyStorage => 'Itt még nincs semmi.';
 
   @override
-  String get dashboardNoMatches => 'No food matches.';
+  String get dashboardNoMatches => 'Nincs egyező étel.';
 
   @override
   String dashboardComingSoon(String feature) {
-    return '$feature is coming soon.';
+    return '$feature: hamarosan érkezik.';
   }
 
   @override
-  String get dashboardFeatureSwitchingFridges => 'Switching fridges';
+  String get dashboardFeatureSwitchingFridges => 'Hűtő váltása';
 
   @override
-  String get dashboardFeatureNotifications => 'Notifications';
+  String get dashboardFeatureNotifications => 'Értesítések';
 
   @override
   String dashboardOpenedUndo(String name, DateTime date) {
     final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
     final String dateString = dateDateFormat.format(date);
 
-    return '$name opened · eat by $dateString';
+    return '$name felbontva · fogyaszd el eddig: $dateString';
   }
 
   @override
   String dashboardAddedUndo(String name) {
-    return '$name added';
+    return '$name hozzáadva';
   }
 
   @override
   String dashboardRemovedUndo(String name) {
-    return '$name removed';
+    return '$name eltávolítva';
   }
 
   @override
   String get dashboardSyncRejected =>
-      'Some changes couldn\'t be saved: someone else removed that food, or you can no longer change this fridge.';
+      'Néhány módosítást nem sikerült menteni: valaki más eltávolította az ételt, vagy már nem módosíthatod ezt a hűtőt.';
 
   @override
   String get dashboardSyncFailed =>
-      'Couldn\'t refresh your food. What\'s on this phone is kept, and it\'s tried again later.';
+      'Nem sikerült frissíteni az ételeidet. A telefonon lévők megmaradnak, később újra próbáljuk.';
 
   @override
   String get offlineBanner =>
-      'You\'re offline. Changes are saved on this phone and sync when you\'re back online.';
+      'Nincs kapcsolat. A módosítások a telefonon mentődnek, és újra online állapotban szinkronizálódnak.';
 
   @override
   String offlineChangesWaiting(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count changes are waiting.',
-      one: '$count change is waiting.',
+      other: '$count módosítás vár.',
+      one: '$count módosítás vár.',
     );
     return '$_temp0';
   }
 
   @override
-  String get dashboardSwipeHintTitle => 'Tip:';
+  String get dashboardSwipeHintTitle => 'Tipp:';
 
   @override
   String get dashboardSwipeHintBody =>
-      'swipe a card → to mark it opened, or ← to remove it.';
+      'húzd a kártyát → a felbontottként jelöléséhez, vagy ← az eltávolításhoz.';
 
   @override
-  String get dashboardSwipeHintClose => 'Close tip';
+  String get dashboardSwipeHintClose => 'Tipp bezárása';
 
   @override
-  String get filtersTitle => 'Sort & filter';
+  String get filtersTitle => 'Rendezés és szűrés';
 
   @override
-  String get filtersButton => 'Sort and filter';
+  String get filtersButton => 'Rendezés és szűrés';
 
   @override
-  String get filtersReset => 'Reset';
+  String get filtersReset => 'Visszaállítás';
 
   @override
-  String get filtersSortBy => 'Sort by';
+  String get filtersSortBy => 'Rendezés';
 
   @override
-  String get filtersShow => 'Show';
+  String get filtersShow => 'Megjelenítés';
 
   @override
   String filtersShowCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Show $count foods',
-      one: 'Show $count food',
+      other: '$count étel mutatása',
+      one: '$count étel mutatása',
     );
     return '$_temp0';
   }
 
   @override
-  String get filtersTapToReverse => 'Tap again to reverse';
+  String get filtersTapToReverse => 'Koppints újra a megfordításhoz';
 
   @override
   String sortLabel(String sort) {
     String _temp0 = intl.Intl.selectLogic(sort, {
-      'expiry': 'Expiry date',
-      'added': 'Recently added',
-      'name': 'Name',
+      'expiry': 'Lejárati dátum',
+      'added': 'Legutóbb hozzáadott',
+      'name': 'Név',
       'other': '',
     });
     return '$_temp0';
@@ -306,9 +306,9 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String sortDetail(String sort) {
     String _temp0 = intl.Intl.selectLogic(sort, {
-      'expiry': 'Soonest first',
-      'added': 'Newest first',
-      'name': 'A to Z',
+      'expiry': 'Legkorábbi elöl',
+      'added': 'Legújabb elöl',
+      'name': 'A–Z',
       'other': '',
     });
     return '$_temp0';
@@ -317,164 +317,164 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String sortDetailReversed(String sort) {
     String _temp0 = intl.Intl.selectLogic(sort, {
-      'expiry': 'Latest first',
-      'added': 'Oldest first',
-      'name': 'Z to A',
+      'expiry': 'Legkésőbbi elöl',
+      'added': 'Legrégebbi elöl',
+      'name': 'Z–A',
       'other': '',
     });
     return '$_temp0';
   }
 
   @override
-  String get foodUnopened => 'Unopened';
+  String get foodUnopened => 'Bontatlan';
 
   @override
   String foodOpenedOn(DateTime date) {
     final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
     final String dateString = dateDateFormat.format(date);
 
-    return 'Opened $dateString';
+    return 'Felbontva: $dateString';
   }
 
   @override
-  String get foodExpired => 'Expired';
+  String get foodExpired => 'Lejárt';
 
   @override
-  String get foodToday => 'Today';
+  String get foodToday => 'Ma';
 
   @override
   String foodDaysLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days',
-      one: '$count day',
+      other: '$count nap',
+      one: '$count nap',
     );
     return '$_temp0';
   }
 
   @override
-  String get foodMarkOpened => 'Mark opened';
+  String get foodMarkOpened => 'Felbontottnak jelöl';
 
   @override
-  String get foodRemove => 'Remove';
+  String get foodRemove => 'Eltávolítás';
 
   @override
-  String get addFoodTitle => 'Add food by hand.';
+  String get addFoodTitle => 'Étel hozzáadása kézzel.';
 
   @override
   String get addFoodSubtitle =>
-      'Pick what it is and we\'ll suggest when it needs eating.';
+      'Válaszd ki, mi az, és javasoljuk, mikor érdemes megenni.';
 
   @override
-  String get addFoodWhereDoesItGo => 'Where does it go?';
+  String get addFoodWhereDoesItGo => 'Hová kerül?';
 
   @override
-  String get addFoodWhatIsIt => 'What is it?';
+  String get addFoodWhatIsIt => 'Mi ez?';
 
   @override
-  String get addFoodTypeRequired => 'Choose what it is.';
+  String get addFoodTypeRequired => 'Válaszd ki, mi ez.';
 
   @override
-  String get addFoodChooseType => 'Choose a type';
+  String get addFoodChooseType => 'Válassz típust';
 
   @override
   String addFoodTypeNotKeptIn(String storage, String type) {
     String _temp0 = intl.Intl.selectLogic(storage, {
       'fridge':
-          '$type isn\'t usually kept in the fridge. Choose what it is again.',
+          '$type általában nem a hűtőben tárolandó. Válaszd ki újra, mi ez.',
       'freezer':
-          '$type isn\'t usually kept in the freezer. Choose what it is again.',
+          '$type általában nem a fagyasztóban tárolandó. Válaszd ki újra, mi ez.',
       'pantry':
-          '$type isn\'t usually kept in the pantry. Choose what it is again.',
+          '$type általában nem a kamrában tárolandó. Válaszd ki újra, mi ez.',
       'other': '',
     });
     return '$_temp0';
   }
 
   @override
-  String get addFoodName => 'Name';
+  String get addFoodName => 'Név';
 
   @override
-  String get addFoodNameHint => 'e.g. Greek yoghurt';
+  String get addFoodNameHint => 'pl. görög joghurt';
 
   @override
-  String get addFoodNameRequired => 'Give it a name.';
+  String get addFoodNameRequired => 'Adj neki nevet.';
 
   @override
-  String get addFoodAmount => 'Amount (optional)';
+  String get addFoodAmount => 'Mennyiség (nem kötelező)';
 
   @override
-  String get addFoodAmountHint => 'e.g. 500 g';
+  String get addFoodAmountHint => 'pl. 500 g';
 
   @override
-  String get addFoodBestBefore => 'Best before';
+  String get addFoodBestBefore => 'Minőségét megőrzi';
 
   @override
-  String get addFoodDatePlaceholder => 'Choose a type first, or pick a date';
+  String get addFoodDatePlaceholder => 'Válassz típust vagy dátumot';
 
   @override
-  String get addFoodSuggested => 'suggested';
+  String get addFoodSuggested => 'javasolt';
 
   @override
   String addFoodAddTo(String storage) {
     String _temp0 = intl.Intl.selectLogic(storage, {
-      'fridge': 'Add to fridge',
-      'freezer': 'Add to freezer',
-      'pantry': 'Add to pantry',
+      'fridge': 'Hozzáadás a hűtőhöz',
+      'freezer': 'Hozzáadás a fagyasztóhoz',
+      'pantry': 'Hozzáadás a kamrához',
       'other': '',
     });
     return '$_temp0';
   }
 
   @override
-  String get typePickerTitle => 'What is it?';
+  String get typePickerTitle => 'Mi ez?';
 
   @override
   String typePickerKeepsIn(String storage) {
     String _temp0 = intl.Intl.selectLogic(storage, {
-      'fridge': 'Food that keeps in the fridge',
-      'freezer': 'Food that keeps in the freezer',
-      'pantry': 'Food that keeps in the pantry',
+      'fridge': 'Hűtőben tárolható ételek',
+      'freezer': 'Fagyasztóban tárolható ételek',
+      'pantry': 'Kamrában tárolható ételek',
       'other': '',
     });
     return '$_temp0';
   }
 
   @override
-  String get typePickerSearchAll => 'Search all types';
+  String get typePickerSearchAll => 'Keresés az összes típusban';
 
   @override
-  String get typePickerSearchOther => 'Search other';
+  String get typePickerSearchOther => 'Keresés: egyéb';
 
   @override
   String typePickerSearchCategory(String category) {
-    return 'Search $category';
+    return 'Keresés: $category';
   }
 
   @override
-  String get typePickerAllCategories => 'All categories';
+  String get typePickerAllCategories => 'Összes kategória';
 
   @override
-  String get typePickerOtherCategory => 'Other';
+  String get typePickerOtherCategory => 'Egyéb';
 
   @override
   String typePickerTypeCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count types',
-      one: '$count type',
+      other: '$count típus',
+      one: '$count típus',
     );
     return '$_temp0';
   }
 
   @override
-  String get typePickerNoMatches => 'No types match.';
+  String get typePickerNoMatches => 'Nincs egyező típus.';
 
   @override
   String typePickerDaysShort(int days) {
-    return '$days d';
+    return '$days n.';
   }
 
   @override
