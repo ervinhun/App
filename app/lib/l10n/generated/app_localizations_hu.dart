@@ -19,7 +19,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get commonTryAgain => 'Próbáld újra';
 
   @override
-  String get commonUndo => 'Visszavonás';
+  String get commonUndo => 'Mégse';
 
   @override
   String get commonBack => 'Vissza';
@@ -48,7 +48,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get navMyFood => 'Ételeim';
+  String get navMyFood => 'Főoldal';
 
   @override
   String get navSettings => 'Beállítások';
@@ -102,7 +102,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get loginContinueWithApple => 'Folytatás Apple-lel';
 
   @override
-  String get loginContinueWithEmail => 'Folytatás e-mailben';
+  String get loginContinueWithEmail => 'Folytatás e-mailel';
 
   @override
   String get loginContinueAsGuest => 'Folytatás vendégként';
@@ -131,7 +131,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String settingsSignedInAs(String name) {
-    return 'Bejelentkezve mint $name';
+    return 'Bejelentkezve: $name';
   }
 
   @override
