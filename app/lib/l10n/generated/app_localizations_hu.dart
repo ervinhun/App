@@ -48,7 +48,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get navMyFood => 'Ételeim';
+  String get navMyFood => 'Főoldal';
 
   @override
   String get navSettings => 'Beállítások';
