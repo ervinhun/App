@@ -560,7 +560,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'Wylogować się z FridgeFriend na tym urządzeniu?';
 
   @override
-  String get displayName => 'Nazwa wyświetlana';
+  String get displayName => 'Wyświetlana nazwa';
 
   @override
   String get email => 'E-mail';
