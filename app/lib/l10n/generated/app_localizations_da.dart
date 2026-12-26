@@ -13,242 +13,243 @@ class AppLocalizationsDa extends AppLocalizations {
   String get appTitle => 'FridgeFriend';
 
   @override
-  String get loading => 'Loading…';
+  String get loading => 'Indlæser…';
 
   @override
-  String get commonTryAgain => 'Try again';
+  String get commonTryAgain => 'Prøv igen';
 
   @override
-  String get commonUndo => 'Undo';
+  String get commonUndo => 'Fortryd';
 
   @override
-  String get commonBack => 'Back';
+  String get commonBack => 'Tilbage';
 
   @override
-  String get errorsGeneric => 'Something went wrong. Please try again.';
+  String get errorsGeneric => 'Noget gik galt. Prøv igen.';
 
   @override
   String get errorsOffline =>
-      'Can\'t reach the server. Check your connection and try again.';
+      'Kan ikke nå serveren. Tjek din forbindelse, og prøv igen.';
 
   @override
   String errorsStatus(int status) {
-    return 'Something went wrong ($status).';
+    return 'Noget gik galt ($status).';
   }
 
   @override
   String storage(String location) {
     String _temp0 = intl.Intl.selectLogic(location, {
-      'fridge': 'Fridge',
-      'freezer': 'Freezer',
-      'pantry': 'Pantry',
+      'fridge': 'Køleskab',
+      'freezer': 'Fryser',
+      'pantry': 'Spisekammer',
       'other': '',
     });
     return '$_temp0';
   }
 
   @override
-  String get navMyFood => 'My food';
+  String get navMyFood => 'Min mad';
 
   @override
-  String get navSettings => 'Settings';
+  String get navSettings => 'Indstillinger';
 
   @override
-  String get navAddFood => 'Add food';
+  String get navAddFood => 'Tilføj mad';
 
   @override
-  String get authSignOut => 'Sign out';
+  String get authSignOut => 'Log ud';
 
   @override
-  String get loginName => 'Name';
+  String get loginName => 'Navn';
 
   @override
-  String get loginNameRequired => 'Enter your name';
+  String get loginNameRequired => 'Indtast dit navn';
 
   @override
-  String get loginEmail => 'Email';
+  String get loginEmail => 'E-mail';
 
   @override
-  String get loginEmailInvalid => 'Enter a valid email';
+  String get loginEmailInvalid => 'Indtast en gyldig e-mail';
 
   @override
-  String get loginPassword => 'Password';
+  String get loginPassword => 'Adgangskode';
 
   @override
-  String get loginPasswordTooShort => 'At least 8 characters';
+  String get loginPasswordTooShort => 'Mindst 8 tegn';
 
   @override
-  String get loginConfirmPassword => 'Confirm password';
+  String get loginConfirmPassword => 'Bekræft adgangskode';
 
   @override
-  String get loginPasswordsDontMatch => 'Passwords don\'t match';
+  String get loginPasswordsDontMatch => 'Adgangskoderne er ikke ens';
 
   @override
-  String get loginSignIn => 'Sign in';
+  String get loginSignIn => 'Log ind';
 
   @override
-  String get loginCreateAccount => 'Create account';
+  String get loginCreateAccount => 'Opret konto';
 
   @override
-  String get loginSwitchToSignIn => 'Have an account? Sign in';
+  String get loginSwitchToSignIn => 'Har du en konto? Log ind';
 
   @override
-  String get loginSwitchToRegister => 'New here? Create an account';
+  String get loginSwitchToRegister => 'Ny her? Opret en konto';
 
   @override
-  String get loginContinueWithGoogle => 'Continue with Google';
+  String get loginContinueWithGoogle => 'Fortsæt med Google';
 
   @override
-  String get loginContinueWithApple => 'Continue with Apple';
+  String get loginContinueWithApple => 'Fortsæt med Apple';
 
   @override
-  String get loginContinueWithEmail => 'Continue with email';
+  String get loginContinueWithEmail => 'Fortsæt med e-mail';
 
   @override
-  String get loginContinueAsGuest => 'Continue as guest';
+  String get loginContinueAsGuest => 'Fortsæt som gæst';
 
   @override
-  String get loginOtherWays => 'Other ways to sign in';
+  String get loginOtherWays => 'Andre måder at logge ind på';
 
   @override
-  String get loginTagline => 'Less waste. More ease.';
+  String get loginTagline => 'Mindre spild. Mere ro.';
 
   @override
-  String get loginTermsPrivacy => 'Terms · Privacy';
+  String get loginTermsPrivacy => 'Vilkår · Privatliv';
 
   @override
-  String get settingsTitle => 'Settings';
+  String get settingsTitle => 'Indstillinger';
 
   @override
-  String get settingsAccount => 'Account';
+  String get settingsAccount => 'Konto';
 
   @override
   String get settingsGuestBody =>
-      'You\'re using FridgeFriend as a guest. Your food is saved on this phone only. Sign in to keep it safe and share your fridge: your food comes with you.';
+      'Du bruger FridgeFriend som gæst. Din mad gemmes kun på denne telefon. Log ind for at holde den sikker og dele dit køleskab: din mad følger med dig.';
 
   @override
-  String get settingsSignInOrCreate => 'Sign in or create an account';
+  String get settingsSignInOrCreate => 'Log ind eller opret en konto';
 
   @override
   String settingsSignedInAs(String name) {
-    return 'Signed in as $name';
+    return 'Logget ind som $name';
   }
 
   @override
-  String get settingsCreateContainerOn => 'createContainer is on';
+  String get settingsCreateContainerOn => 'createContainer er slået til';
 
   @override
-  String get settingsFridges => 'Your fridges';
+  String get settingsFridges => 'Dine køleskabe';
 
   @override
-  String get settingsFridgesComingSoon => 'Fridge management is coming soon.';
+  String get settingsFridgesComingSoon =>
+      'Administration af køleskabe kommer snart.';
 
   @override
-  String get settingsSendTest => 'Send test notification';
+  String get settingsSendTest => 'Send testnotifikation';
 
   @override
   String settingsTestSent(String body) {
-    return 'Sent: $body';
+    return 'Sendt: $body';
   }
 
   @override
-  String get settingsTest1Enabled => 'Feature test1 is enabled';
+  String get settingsTest1Enabled => 'Funktionen test1 er slået til';
 
   @override
-  String get settingsTest1Dialog => 'This is enabled';
+  String get settingsTest1Dialog => 'Dette er slået til';
 
   @override
-  String get notificationsOffTitle => 'Notifications are off';
+  String get notificationsOffTitle => 'Notifikationer er slået fra';
 
   @override
   String get notificationsOffBody =>
-      'You won\'t be told about food that is about to expire until you turn notifications on for FridgeFriend.';
+      'Du får ikke besked om mad, der snart udløber, før du slår notifikationer til for FridgeFriend.';
 
   @override
-  String get notificationsOffNotNow => 'Not now';
+  String get notificationsOffNotNow => 'Ikke nu';
 
   @override
-  String get notificationsOffOpenSettings => 'Open settings';
+  String get notificationsOffOpenSettings => 'Åbn indstillinger';
 
   @override
-  String get guestFoodTitle => 'Add food to your account?';
+  String get guestFoodTitle => 'Tilføj mad til din konto?';
 
   @override
   String get guestFoodBody =>
-      'You have food saved on this phone. Would you like to add it to your account?';
+      'Du har mad gemt på denne telefon. Vil du føje den til din konto?';
 
   @override
-  String get guestFoodAddToAccount => 'Add to account';
+  String get guestFoodAddToAccount => 'Tilføj til konto';
 
   @override
-  String get guestFoodKeepOnPhone => 'Keep on this phone';
+  String get guestFoodKeepOnPhone => 'Behold på denne telefon';
 
   @override
-  String get dashboardNotificationsUnread => 'Notifications, unread';
+  String get dashboardNotificationsUnread => 'Notifikationer, ulæste';
 
   @override
-  String get dashboardSearchFood => 'Search food';
+  String get dashboardSearchFood => 'Søg';
 
   @override
-  String get dashboardGridView => 'Grid view';
+  String get dashboardGridView => 'Gittervisning';
 
   @override
-  String get dashboardListView => 'List view';
+  String get dashboardListView => 'Listevisning';
 
   @override
-  String get dashboardEmptyStorage => 'Nothing in here yet.';
+  String get dashboardEmptyStorage => 'Der er ikke noget her endnu.';
 
   @override
-  String get dashboardNoMatches => 'No food matches.';
+  String get dashboardNoMatches => 'Ingen mad matcher.';
 
   @override
   String dashboardComingSoon(String feature) {
-    return '$feature is coming soon.';
+    return '$feature kommer snart.';
   }
 
   @override
-  String get dashboardFeatureSwitchingFridges => 'Switching fridges';
+  String get dashboardFeatureSwitchingFridges => 'Skift køleskab';
 
   @override
-  String get dashboardFeatureNotifications => 'Notifications';
+  String get dashboardFeatureNotifications => 'Notifikationer';
 
   @override
   String dashboardOpenedUndo(String name, DateTime date) {
     final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
     final String dateString = dateDateFormat.format(date);
 
-    return '$name opened · eat by $dateString';
+    return '$name åbnet · spis senest $dateString';
   }
 
   @override
   String dashboardAddedUndo(String name) {
-    return '$name added';
+    return '$name tilføjet';
   }
 
   @override
   String dashboardRemovedUndo(String name) {
-    return '$name removed';
+    return '$name fjernet';
   }
 
   @override
   String get dashboardSyncRejected =>
-      'Some changes couldn\'t be saved: someone else removed that food, or you can no longer change this fridge.';
+      'Nogle ændringer kunne ikke gemmes: en anden har fjernet den mad, eller du kan ikke længere ændre dette køleskab.';
 
   @override
   String get dashboardSyncFailed =>
-      'Couldn\'t refresh your food. What\'s on this phone is kept, and it\'s tried again later.';
+      'Kunne ikke opdatere din mad. Det, der er på telefonen, beholdes, og vi prøver igen senere.';
 
   @override
   String get offlineBanner =>
-      'You\'re offline. Changes are saved on this phone and sync when you\'re back online.';
+      'Du er offline. Ændringer gemmes på denne telefon og synkroniseres, når du er online igen.';
 
   @override
   String offlineChangesWaiting(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count changes are waiting.',
-      one: '$count change is waiting.',
+      other: '$count ændringer venter.',
+      one: '$count ændring venter.',
     );
     return '$_temp0';
   }
@@ -258,46 +259,46 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dashboardSwipeHintBody =>
-      'swipe a card → to mark it opened, or ← to remove it.';
+      'stryg et kort → for at markere det som åbnet, eller ← for at fjerne det.';
 
   @override
-  String get dashboardSwipeHintClose => 'Close tip';
+  String get dashboardSwipeHintClose => 'Luk tip';
 
   @override
-  String get filtersTitle => 'Sort & filter';
+  String get filtersTitle => 'Sortér og filtrér';
 
   @override
-  String get filtersButton => 'Sort and filter';
+  String get filtersButton => 'Sortér og filtrér';
 
   @override
-  String get filtersReset => 'Reset';
+  String get filtersReset => 'Nulstil';
 
   @override
-  String get filtersSortBy => 'Sort by';
+  String get filtersSortBy => 'Sortér efter';
 
   @override
-  String get filtersShow => 'Show';
+  String get filtersShow => 'Vis';
 
   @override
   String filtersShowCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Show $count foods',
-      one: 'Show $count food',
+      other: 'Vis $count madvarer',
+      one: 'Vis $count madvare',
     );
     return '$_temp0';
   }
 
   @override
-  String get filtersTapToReverse => 'Tap again to reverse';
+  String get filtersTapToReverse => 'Tryk igen for at vende rækkefølgen';
 
   @override
   String sortLabel(String sort) {
     String _temp0 = intl.Intl.selectLogic(sort, {
-      'expiry': 'Expiry date',
-      'added': 'Recently added',
-      'name': 'Name',
+      'expiry': 'Udløbsdato',
+      'added': 'Senest tilføjet',
+      'name': 'Navn',
       'other': '',
     });
     return '$_temp0';
@@ -306,9 +307,9 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String sortDetail(String sort) {
     String _temp0 = intl.Intl.selectLogic(sort, {
-      'expiry': 'Soonest first',
-      'added': 'Newest first',
-      'name': 'A to Z',
+      'expiry': 'Udløber først',
+      'added': 'Nyeste først',
+      'name': 'A til Å',
       'other': '',
     });
     return '$_temp0';
@@ -317,160 +318,160 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String sortDetailReversed(String sort) {
     String _temp0 = intl.Intl.selectLogic(sort, {
-      'expiry': 'Latest first',
-      'added': 'Oldest first',
-      'name': 'Z to A',
+      'expiry': 'Udløber sidst',
+      'added': 'Ældste først',
+      'name': 'Å til A',
       'other': '',
     });
     return '$_temp0';
   }
 
   @override
-  String get foodUnopened => 'Unopened';
+  String get foodUnopened => 'Uåbnet';
 
   @override
   String foodOpenedOn(DateTime date) {
     final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
     final String dateString = dateDateFormat.format(date);
 
-    return 'Opened $dateString';
+    return 'Åbnet $dateString';
   }
 
   @override
-  String get foodExpired => 'Expired';
+  String get foodExpired => 'Udløbet';
 
   @override
-  String get foodToday => 'Today';
+  String get foodToday => 'I dag';
 
   @override
   String foodDaysLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days',
-      one: '$count day',
+      other: '$count dage',
+      one: '$count dag',
     );
     return '$_temp0';
   }
 
   @override
-  String get foodMarkOpened => 'Mark opened';
+  String get foodMarkOpened => 'Markér åbnet';
 
   @override
-  String get foodRemove => 'Remove';
+  String get foodRemove => 'Fjern';
 
   @override
-  String get addFoodTitle => 'Add food by hand.';
+  String get addFoodTitle => 'Tilføj mad manuelt.';
 
   @override
   String get addFoodSubtitle =>
-      'Pick what it is and we\'ll suggest when it needs eating.';
+      'Vælg, hvad det er, så foreslår vi, hvornår det skal spises.';
 
   @override
-  String get addFoodWhereDoesItGo => 'Where does it go?';
+  String get addFoodWhereDoesItGo => 'Hvor skal det hen?';
 
   @override
-  String get addFoodWhatIsIt => 'What is it?';
+  String get addFoodWhatIsIt => 'Hvad er det?';
 
   @override
-  String get addFoodTypeRequired => 'Choose what it is.';
+  String get addFoodTypeRequired => 'Vælg, hvad det er.';
 
   @override
-  String get addFoodChooseType => 'Choose a type';
+  String get addFoodChooseType => 'Vælg en type';
 
   @override
   String addFoodTypeNotKeptIn(String storage, String type) {
     String _temp0 = intl.Intl.selectLogic(storage, {
       'fridge':
-          '$type isn\'t usually kept in the fridge. Choose what it is again.',
+          '$type opbevares normalt ikke i køleskabet. Vælg igen, hvad det er.',
       'freezer':
-          '$type isn\'t usually kept in the freezer. Choose what it is again.',
+          '$type opbevares normalt ikke i fryseren. Vælg igen, hvad det er.',
       'pantry':
-          '$type isn\'t usually kept in the pantry. Choose what it is again.',
+          '$type opbevares normalt ikke i spisekammeret. Vælg igen, hvad det er.',
       'other': '',
     });
     return '$_temp0';
   }
 
   @override
-  String get addFoodName => 'Name';
+  String get addFoodName => 'Navn';
 
   @override
-  String get addFoodNameHint => 'e.g. Greek yoghurt';
+  String get addFoodNameHint => 'fx græsk yoghurt';
 
   @override
-  String get addFoodNameRequired => 'Give it a name.';
+  String get addFoodNameRequired => 'Giv det et navn.';
 
   @override
-  String get addFoodAmount => 'Amount (optional)';
+  String get addFoodAmount => 'Mængde (valgfrit)';
 
   @override
-  String get addFoodAmountHint => 'e.g. 500 g';
+  String get addFoodAmountHint => 'fx 500 g';
 
   @override
-  String get addFoodBestBefore => 'Best before';
+  String get addFoodBestBefore => 'Bedst før';
 
   @override
-  String get addFoodDatePlaceholder => 'Choose a type first, or pick a date';
+  String get addFoodDatePlaceholder => 'Vælg en type eller dato';
 
   @override
-  String get addFoodSuggested => 'suggested';
+  String get addFoodSuggested => 'foreslået';
 
   @override
   String addFoodAddTo(String storage) {
     String _temp0 = intl.Intl.selectLogic(storage, {
-      'fridge': 'Add to fridge',
-      'freezer': 'Add to freezer',
-      'pantry': 'Add to pantry',
+      'fridge': 'Tilføj til køleskab',
+      'freezer': 'Tilføj til fryser',
+      'pantry': 'Tilføj til spisekammer',
       'other': '',
     });
     return '$_temp0';
   }
 
   @override
-  String get typePickerTitle => 'What is it?';
+  String get typePickerTitle => 'Hvad er det?';
 
   @override
   String typePickerKeepsIn(String storage) {
     String _temp0 = intl.Intl.selectLogic(storage, {
-      'fridge': 'Food that keeps in the fridge',
-      'freezer': 'Food that keeps in the freezer',
-      'pantry': 'Food that keeps in the pantry',
+      'fridge': 'Mad, der kan opbevares i køleskabet',
+      'freezer': 'Mad, der kan opbevares i fryseren',
+      'pantry': 'Mad, der kan opbevares i spisekammeret',
       'other': '',
     });
     return '$_temp0';
   }
 
   @override
-  String get typePickerSearchAll => 'Search all types';
+  String get typePickerSearchAll => 'Søg i alle typer';
 
   @override
-  String get typePickerSearchOther => 'Search other';
+  String get typePickerSearchOther => 'Søg i andet';
 
   @override
   String typePickerSearchCategory(String category) {
-    return 'Search $category';
+    return 'Søg i $category';
   }
 
   @override
-  String get typePickerAllCategories => 'All categories';
+  String get typePickerAllCategories => 'Alle kategorier';
 
   @override
-  String get typePickerOtherCategory => 'Other';
+  String get typePickerOtherCategory => 'Andet';
 
   @override
   String typePickerTypeCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count types',
+      other: '$count typer',
       one: '$count type',
     );
     return '$_temp0';
   }
 
   @override
-  String get typePickerNoMatches => 'No types match.';
+  String get typePickerNoMatches => 'Ingen typer matcher.';
 
   @override
   String typePickerDaysShort(int days) {
@@ -592,7 +593,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get noDevices => 'Ingen loggede enheder.';
+  String get noDevices => 'Ingen indloggede enheder.';
 
   @override
   String get retry => 'Prøv igen';
