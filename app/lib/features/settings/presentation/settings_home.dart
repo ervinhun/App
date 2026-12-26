@@ -10,6 +10,8 @@ import 'package:app/core/featureflags/feature_flags.dart';
 import 'package:app/features/auth/data/guest_mode.dart';
 import 'package:app/features/auth/presentation/auth_controller.dart';
 import 'package:app/core/theme/app_dimens.dart';
+import 'package:app/features/scanning/data/barcode_database_store.dart';
+import 'package:app/features/scanning/presentation/barcode_databases_page.dart';
 import 'package:app/features/settings/data/settings_controller.dart';
 import 'package:app/features/settings/domain/app_settings.dart';
 import 'package:app/features/settings/presentation/account_page.dart';
@@ -63,6 +65,11 @@ class SettingsHome extends ConsumerWidget {
         ref.watch(settingsControllerProvider).value ?? const AppSettings();
     final controller = ref.read(settingsControllerProvider.notifier);
     final signedIn = ref.watch(authControllerProvider).value != null;
+    final scanning =
+        ref.watch(featureEnabledProvider('barcodeScanning')).value ?? false;
+    final dbUpdates = scanning
+        ? ref.watch(outdatedDatabasesProvider).value?.length ?? 0
+        : 0;
     final monetization =
         ref.watch(featureEnabledProvider('monetizationApp')).value ?? false;
 
@@ -169,6 +176,15 @@ class SettingsHome extends ConsumerWidget {
                 ),
               ),
             ),
+            if (scanning)
+              SettingsTile(
+                icon: LucideIcons.scanBarcode,
+                title: l10n.barcodeDatabases,
+                trailing: dbUpdates > 0 ? Badge.count(count: dbUpdates) : null,
+                showChevron: true,
+                onTap: () =>
+                    pushSettingsPage(context, const BarcodeDatabasesPage()),
+              ),
             SettingsTile(
               icon: LucideIcons.shieldCheck,
               title: l10n.privacyPolicy,

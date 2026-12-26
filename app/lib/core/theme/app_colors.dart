@@ -36,6 +36,7 @@ abstract final class AppColors {
 
   /// The black fridge of the logo, on [darkCanvas].
   static const darkLogoFridge = Color(0xFF3D5F6E);
+  static const darkSurfaceBlue = Color(0xFF1E3A45);
   static const darkTextPrimary = Color(0xFFE6F2F7);
   static const darkTextSecondary = Color(0xFF8FB8C9);
   static const darkBrandPrimary = Color(0xFF5BB5D3);
