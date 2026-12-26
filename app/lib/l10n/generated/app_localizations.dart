@@ -292,18 +292,6 @@ abstract class AppLocalizations {
   /// **'Terms · Privacy'**
   String get loginTermsPrivacy;
 
-  /// No description provided for @settingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get settingsTitle;
-
-  /// No description provided for @settingsAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Account'**
-  String get settingsAccount;
-
   /// No description provided for @settingsGuestBody.
   ///
   /// In en, this message translates to:
@@ -315,54 +303,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in or create an account'**
   String get settingsSignInOrCreate;
-
-  /// No description provided for @settingsSignedInAs.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in as {name}'**
-  String settingsSignedInAs(String name);
-
-  /// No description provided for @settingsCreateContainerOn.
-  ///
-  /// In en, this message translates to:
-  /// **'createContainer is on'**
-  String get settingsCreateContainerOn;
-
-  /// No description provided for @settingsFridges.
-  ///
-  /// In en, this message translates to:
-  /// **'Your fridges'**
-  String get settingsFridges;
-
-  /// No description provided for @settingsFridgesComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Fridge management is coming soon.'**
-  String get settingsFridgesComingSoon;
-
-  /// No description provided for @settingsSendTest.
-  ///
-  /// In en, this message translates to:
-  /// **'Send test notification'**
-  String get settingsSendTest;
-
-  /// No description provided for @settingsTestSent.
-  ///
-  /// In en, this message translates to:
-  /// **'Sent: {body}'**
-  String settingsTestSent(String body);
-
-  /// No description provided for @settingsTest1Enabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Feature test1 is enabled'**
-  String get settingsTest1Enabled;
-
-  /// No description provided for @settingsTest1Dialog.
-  ///
-  /// In en, this message translates to:
-  /// **'This is enabled'**
-  String get settingsTest1Dialog;
 
   /// No description provided for @notificationsOffTitle.
   ///

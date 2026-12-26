@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:app/core/featureflags/feature_flags.dart';
+import 'package:app/features/auth/data/guest_mode.dart';
+import 'package:app/features/auth/presentation/auth_controller.dart';
 import 'package:app/core/theme/app_dimens.dart';
 import 'package:app/features/scanning/data/barcode_database_store.dart';
 import 'package:app/features/scanning/presentation/barcode_databases_page.dart';
@@ -49,9 +51,12 @@ void showSettings(BuildContext context) {
 }
 
 class SettingsHome extends ConsumerWidget {
-  const SettingsHome({super.key, this.scrollController});
+  const SettingsHome({super.key, this.scrollController, this.isTab = false});
 
   final ScrollController? scrollController;
+
+  /// Shown as the Settings tab instead of in a sheet or pushed page.
+  final bool isTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,6 +64,7 @@ class SettingsHome extends ConsumerWidget {
     final settings =
         ref.watch(settingsControllerProvider).value ?? const AppSettings();
     final controller = ref.read(settingsControllerProvider.notifier);
+    final signedIn = ref.watch(authControllerProvider).value != null;
     final scanning =
         ref.watch(featureEnabledProvider('barcodeScanning')).value ?? false;
     final dbUpdates = scanning
@@ -70,6 +76,7 @@ class SettingsHome extends ConsumerWidget {
     return SettingsScaffold(
       title: l10n.settings,
       scrollController: scrollController,
+      isTab: isTab,
       children: [
         if (monetization)
           SettingsSection(
@@ -90,18 +97,28 @@ class SettingsHome extends ConsumerWidget {
         SettingsSection(
           label: l10n.accountSection,
           children: [
-            SettingsTile(
-              icon: LucideIcons.userRound,
-              title: l10n.userSettings,
-              showChevron: true,
-              onTap: () => pushSettingsPage(context, const AccountPage()),
-            ),
-            SettingsTile(
-              icon: LucideIcons.smartphone,
-              title: l10n.devices,
-              showChevron: true,
-              onTap: () => pushSettingsPage(context, const DevicesPage()),
-            ),
+            if (!signedIn)
+              // A guest has no account to edit or devices to list.
+              SettingsTile(
+                icon: LucideIcons.logIn,
+                title: l10n.settingsSignInOrCreate,
+                subtitle: l10n.settingsGuestBody,
+                onTap: () => ref.read(guestModeProvider.notifier).leave(),
+              )
+            else ...[
+              SettingsTile(
+                icon: LucideIcons.userRound,
+                title: l10n.userSettings,
+                showChevron: true,
+                onTap: () => pushSettingsPage(context, const AccountPage()),
+              ),
+              SettingsTile(
+                icon: LucideIcons.smartphone,
+                title: l10n.devices,
+                showChevron: true,
+                onTap: () => pushSettingsPage(context, const DevicesPage()),
+              ),
+            ],
           ],
         ),
         SettingsSection(
