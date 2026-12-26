@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'package:app/core/api/api_config.dart';
 import 'package:app/core/featureflags/feature_flags.dart';
@@ -17,7 +18,27 @@ import 'package:app/l10n/l10n.dart';
 Future<void> main() async {
   ApiConfig.validate();
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ProviderScope(child: FridgeFriendApp()));
+  const app = ProviderScope(child: FridgeFriendApp());
+  // Without a DSN Sentry does nothing, so local builds report no errors.
+  if (ApiConfig.sentryDsn.isEmpty) return runApp(app);
+  await SentryFlutter.init((options) {
+    options.dsn = ApiConfig.sentryDsn;
+    options.beforeSend = withoutSqlValues;
+  }, appRunner: () => runApp(SentryWidget(child: app)));
+}
+
+/// A database error's text ends with the SQL statement and its values, which
+/// are the user's food and id. Only what comes before is sent.
+@visibleForTesting
+SentryEvent? withoutSqlValues(SentryEvent event, Hint hint) {
+  const marker = 'Causing statement';
+  for (final e in event.exceptions ?? const <SentryException>[]) {
+    final text = e.value;
+    if (text != null && text.contains(marker)) {
+      e.value = text.split(marker).first.trimRight();
+    }
+  }
+  return event;
 }
 
 class FridgeFriendApp extends ConsumerWidget {

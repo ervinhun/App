@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPage;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:app/core/router/home_shell.dart';
@@ -44,6 +45,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(authChanges.dispose);
 
   final router = GoRouter(
+    // Screens the user went through, as breadcrumbs on Sentry reports.
+    observers: [SentryNavigatorObserver()],
     initialLocation: Routes.splash,
     refreshListenable: authChanges,
     redirect: (context, state) {
