@@ -455,10 +455,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           Expanded(
                             child: Text(
                               title,
+                              // In the Dashboard's own colours, like its
+                              // cards: it has no dark look yet.
                               style: AppText.nunito(
                                 20,
                                 FontWeight.w800,
-                                Theme.of(context).colorScheme.onSurface,
+                                AppColors.textPrimary,
                               ),
                             ),
                           ),
