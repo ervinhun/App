@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:app/core/api/api_config.dart';
 import 'package:app/core/featureflags/feature_flags_countries.dart';
@@ -23,7 +24,8 @@ class FeatureFlags {
   DateTime? lastFetched;
 
   /// Same contract as the backend's `IsEnabledAsync`. Returns false when
-  /// FeatureHub isn't configured or can't be reached, so a flag never breaks the app.
+  /// FeatureHub isn't configured, and the last answer it gave (false if none)
+  /// when it can't be reached, so a flag never breaks the app, even offline.
   Future<bool> isEnabled(
     String feature, {
     String? userKey,
@@ -41,6 +43,7 @@ class FeatureFlags {
       'plan_tier':
           ?planTier, // must match the attribute key in the FeatureHub strategy
     };
+    final cacheKey = 'featureFlag:$feature:${userKey ?? ''}';
     try {
       final res = await _dio.get<List<dynamic>>(
         // The path-style `/features/<key>` is an SSE stream (406 for JSON).
@@ -59,13 +62,32 @@ class FeatureFlags {
       // Response: one entry per environment, each a list of features.
       for (final env in res.data ?? const []) {
         for (final f in (env['features'] as List? ?? const [])) {
-          if (f['key'] == feature) return f['value'] == true;
+          if (f['key'] == feature) {
+            final on = f['value'] == true;
+            await _remember(cacheKey, on);
+            return on;
+          }
         }
       }
     } on DioException {
-      // fall through: treat an unreachable FeatureHub as "off"
+      // Unreachable (offline): fall back to the last answer we got.
+      return await _remembered(cacheKey) ?? false;
     }
     return false;
+  }
+}
+
+Future<void> _remember(String key, bool on) async {
+  try {
+    await (await SharedPreferences.getInstance()).setBool(key, on);
+  } catch (_) {} // the cache is a nicety; never fail a flag over it
+}
+
+Future<bool?> _remembered(String key) async {
+  try {
+    return (await SharedPreferences.getInstance()).getBool(key);
+  } catch (_) {
+    return null;
   }
 }
 

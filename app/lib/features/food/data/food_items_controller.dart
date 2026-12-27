@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'package:app/core/sync/sync_controller.dart';
 import 'package:app/core/utils/ids.dart';
@@ -84,6 +85,7 @@ class FoodItemsController extends AsyncNotifier<List<FoodItem>> {
       },
       onError: (Object e, StackTrace stackTrace) {
         debugPrint('Could not save a food change: $e\n$stackTrace');
+        unawaited(Sentry.captureException(e, stackTrace: stackTrace));
         // The change shows but wasn't saved, so it would vanish on restart:
         // show what the phone has instead.
         if (!ref.mounted) return;

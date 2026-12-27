@@ -16,6 +16,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>FridgeFriend uses the camera to scan product barcodes.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>FridgeFriend connects to its server on your local network.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

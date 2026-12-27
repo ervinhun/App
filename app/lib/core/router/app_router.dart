@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPage;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:app/core/router/home_shell.dart';
@@ -12,6 +13,8 @@ import 'package:app/features/auth/presentation/startup_error_screen.dart';
 import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/presentation/add_food_screen.dart';
+import 'package:app/features/scanning/domain/scanned_product.dart';
+import 'package:app/features/scanning/presentation/scan_screen.dart';
 import 'package:app/features/notifications/presentation/notifications_bootstrap.dart';
 import 'package:app/features/settings/presentation/settings_screen.dart';
 
@@ -23,8 +26,12 @@ abstract final class Routes {
 
   static const settings = '/settings';
 
-  /// Takes `?storage=fridge|freezer|pantry` for where it goes by default.
+  /// Takes `?storage=fridge|freezer|pantry` for where it goes by default, and
+  /// a `ScannedProduct` as `extra` to start filled in.
   static const addFood = '/add-food';
+
+  /// Pops with a `ScannedProduct`.
+  static const scan = '/scan';
 }
 
 /// Sends signed-out users to the login screen, and signed-in users and guests
@@ -38,6 +45,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(authChanges.dispose);
 
   final router = GoRouter(
+    // Screens the user went through, as breadcrumbs on Sentry reports.
+    observers: [SentryNavigatorObserver()],
     initialLocation: Routes.splash,
     refreshListenable: authChanges,
     redirect: (context, state) {
@@ -75,6 +84,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (_, state) => CupertinoPage(
           key: state.pageKey,
           child: AddFoodScreen(
+            initialProduct: switch (state.extra) {
+              final ScannedProduct p => p,
+              _ => null,
+            },
             storage:
                 StorageLocation.values
                     .asNameMap()[state.uri.queryParameters['storage']] ??
@@ -82,6 +95,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ),
       ),
+      GoRoute(path: Routes.scan, builder: (_, _) => const ScanScreen()),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) =>
             NotificationsBootstrap(child: HomeShell(shell: shell)),
