@@ -563,6 +563,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typePickerOtherCategory => 'Other';
 
   @override
+  String typePickerGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(group, {
+      'meatFish': 'Meat & Fish',
+      'dairyEggs': 'Dairy & Eggs',
+      'fruitVeg': 'Fruit & Veg',
+      'breadGrains': 'Bread & Grains',
+      'cupboard': 'Cupboard',
+      'drinks': 'Drinks',
+      'other': 'Other',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String typePickerTypeCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

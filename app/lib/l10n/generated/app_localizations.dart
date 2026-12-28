@@ -940,6 +940,12 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get typePickerOtherCategory;
 
+  /// A main group of food categories in the type picker, by FoodGroup name.
+  ///
+  /// In en, this message translates to:
+  /// **'{group, select, meatFish{Meat & Fish} dairyEggs{Dairy & Eggs} fruitVeg{Fruit & Veg} breadGrains{Bread & Grains} cupboard{Cupboard} drinks{Drinks} other{Other}}'**
+  String typePickerGroup(String group);
+
   /// No description provided for @typePickerTypeCount.
   ///
   /// In en, this message translates to:

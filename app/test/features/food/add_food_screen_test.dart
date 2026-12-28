@@ -8,6 +8,7 @@ import 'package:app/features/auth/data/google_auth.dart';
 import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:app/features/food/data/product_catalog_api.dart';
 import 'package:app/features/food/data/sample_food.dart';
+import 'package:app/features/food/domain/food_groups.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
 import 'package:app/features/food/presentation/add_food_screen.dart';
@@ -268,6 +269,26 @@ void main() {
       expect(find.text('Fresh fish'), findsNWidgets(2), reason: 'type, name');
     });
 
+    testWidgets('lists the categories under their main groups', (tester) async {
+      await pumpApp(tester);
+      await openAddFood(tester);
+      await tester.tap(find.text('Choose a type'));
+      await tester.pumpAndSettle();
+
+      final top = [
+        'MEAT & FISH',
+        'Fish & Seafood',
+        'DAIRY & EGGS',
+        'Dairy & Eggs',
+        'FRUIT & VEG',
+        'Fruit',
+      ].map((text) => tester.getTopLeft(find.text(text)).dy).toList();
+      expect(top, orderedEquals([...top]..sort()));
+      expect(find.text('CUPBOARD'), findsNothing, reason: 'no types in it');
+      expect(FoodGroup.of('Nuts & Seeds'), FoodGroup.cupboard);
+      expect(FoodGroup.of('My own category'), FoodGroup.other);
+    });
+
     testWidgets('back steps out of a category before closing', (tester) async {
       await pumpApp(tester);
       await openAddFood(tester);
@@ -474,8 +495,8 @@ void main() {
       ('Dairy & Eggs', 'Milk (plain or flavored)', FoodCategory.dairy),
       ('Fruit', 'Strawberries', FoodCategory.veg),
       ('Vegetables', 'Eggplant', FoodCategory.veg),
-      ('Pantry', 'Tuna (canned)', FoodCategory.fish),
-      ('Pantry', 'Peanut butter (commercial)', FoodCategory.other),
+      ('Canned & Jarred', 'Tuna (canned)', FoodCategory.fish),
+      ('Nuts & Seeds', 'Peanut butter (commercial)', FoodCategory.other),
     ]) {
       test('$category / $type', () {
         expect(FoodCategory.fromProduct(category, type), group);

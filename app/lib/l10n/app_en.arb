@@ -331,6 +331,15 @@
   },
   "typePickerAllCategories": "All categories",
   "typePickerOtherCategory": "Other",
+  "typePickerGroup": "{group, select, meatFish{Meat & Fish} dairyEggs{Dairy & Eggs} fruitVeg{Fruit & Veg} breadGrains{Bread & Grains} cupboard{Cupboard} drinks{Drinks} other{Other}}",
+  "@typePickerGroup": {
+    "description": "A main group of food categories in the type picker, by FoodGroup name.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
   "typePickerTypeCount": "{count, plural, one{{count} type} other{{count} types}}",
   "@typePickerTypeCount": {
     "placeholders": {
