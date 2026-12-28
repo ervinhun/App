@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/router/add_food_requests.dart';
 import 'package:app/core/router/native_tab_bar.dart';
+import 'package:app/features/settings/presentation/settings_home.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/presentation/guest_food_prompt.dart';
@@ -33,9 +34,18 @@ class HomeShell extends ConsumerWidget {
   static NativeTab addAction(AppLocalizations l10n) =>
       NativeTab(label: l10n.navAddFood, icon: LucideIcons.plus);
 
-  void _select(int index) =>
-      // Tapping the current tab again goes back to its start.
-      shell.goBranch(index, initialLocation: index == shell.currentIndex);
+  static const _settingsIndex = 1;
+
+  void _select(BuildContext context, int index) {
+    // On iPhone Settings is a sheet over the current tab, not a tab of its own.
+    if (index == _settingsIndex &&
+        Theme.of(context).platform == TargetPlatform.iOS) {
+      showSettings(context);
+      return;
+    }
+    // Tapping the current tab again goes back to its start.
+    shell.goBranch(index, initialLocation: index == shell.currentIndex);
+  }
 
   void _add(WidgetRef ref) {
     if (shell.currentIndex != 0) shell.goBranch(0);
@@ -55,12 +65,12 @@ class HomeShell extends ConsumerWidget {
             tabs: destinations(context.l10n),
             selectedIndex: shell.currentIndex,
             action: addAction(context.l10n),
-            onSelected: _select,
+            onSelected: (i) => _select(context, i),
             onAction: () => _add(ref),
           )
         : _FloatingBar(
             selectedIndex: shell.currentIndex,
-            onSelected: _select,
+            onSelected: (i) => _select(context, i),
             onAdd: () => _add(ref),
           ),
   );

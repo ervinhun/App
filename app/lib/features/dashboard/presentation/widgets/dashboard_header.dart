@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/widgets/logo_mark.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/l10n/l10n.dart';
 
@@ -52,26 +52,12 @@ class _Brand extends StatelessWidget {
           padding: const EdgeInsets.only(left: 3.67, top: 3.67),
           child: Align(
             alignment: Alignment.topLeft,
-            child: SvgPicture.asset(
-              'assets/images/logo_mark.svg',
-              width: 26.66,
-              height: 27.12,
-            ),
+            child: const LogoMark(width: 26.66, height: 27.12),
           ),
         ),
       ),
       const SizedBox(width: 7),
-      Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(text: 'Fridge', style: AppText.brand(Colors.black)),
-            TextSpan(
-              text: 'Friend',
-              style: AppText.brand(AppColors.brandPrimary),
-            ),
-          ],
-        ),
-      ),
+      Text.rich(brandWordmark(context)),
     ],
   );
 }

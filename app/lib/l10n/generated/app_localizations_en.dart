@@ -117,45 +117,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginTermsPrivacy => 'Terms · Privacy';
 
   @override
-  String get settingsTitle => 'Settings';
-
-  @override
-  String get settingsAccount => 'Account';
-
-  @override
   String get settingsGuestBody =>
       'You\'re using FridgeFriend as a guest. Your food is saved on this phone only. Sign in to keep it safe and share your fridge: your food comes with you.';
 
   @override
   String get settingsSignInOrCreate => 'Sign in or create an account';
-
-  @override
-  String settingsSignedInAs(String name) {
-    return 'Signed in as $name';
-  }
-
-  @override
-  String get settingsCreateContainerOn => 'createContainer is on';
-
-  @override
-  String get settingsFridges => 'Your fridges';
-
-  @override
-  String get settingsFridgesComingSoon => 'Fridge management is coming soon.';
-
-  @override
-  String get settingsSendTest => 'Send test notification';
-
-  @override
-  String settingsTestSent(String body) {
-    return 'Sent: $body';
-  }
-
-  @override
-  String get settingsTest1Enabled => 'Feature test1 is enabled';
-
-  @override
-  String get settingsTest1Dialog => 'This is enabled';
 
   @override
   String get notificationsOffTitle => 'Notifications are off';
