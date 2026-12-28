@@ -78,6 +78,18 @@ void main() {
     await tap(tester, 'Create account');
   }
 
+  testWidgets('on a wide screen the login form is centred', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1000, 2000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester);
+    expect(
+      tester.getCenter(find.text('Less waste. More ease.')).dx,
+      closeTo(500, 1),
+    );
+  });
+
   testWidgets('emailLogin off: no way to continue with email', (tester) async {
     emailLogin = false;
 

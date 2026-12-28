@@ -47,32 +47,8 @@
   "loginOtherWays": "Other ways to sign in",
   "loginTagline": "Less waste. More ease.",
   "loginTermsPrivacy": "Terms · Privacy",
-  "settingsTitle": "Settings",
-  "settingsAccount": "Account",
   "settingsGuestBody": "You're using FridgeFriend as a guest. Your food is saved on this phone only. Sign in to keep it safe and share your fridge: your food comes with you.",
   "settingsSignInOrCreate": "Sign in or create an account",
-  "settingsSignedInAs": "Signed in as {name}",
-  "@settingsSignedInAs": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsCreateContainerOn": "createContainer is on",
-  "settingsFridges": "Your fridges",
-  "settingsFridgesComingSoon": "Fridge management is coming soon.",
-  "settingsSendTest": "Send test notification",
-  "settingsTestSent": "Sent: {body}",
-  "@settingsTestSent": {
-    "placeholders": {
-      "body": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsTest1Enabled": "Feature test1 is enabled",
-  "settingsTest1Dialog": "This is enabled",
   "notificationsOffTitle": "Notifications are off",
   "notificationsOffBody": "You won't be told about food that is about to expire until you turn notifications on for FridgeFriend.",
   "notificationsOffNotNow": "Not now",
@@ -139,6 +115,46 @@
   "dashboardSwipeHintTitle": "Tip:",
   "dashboardSwipeHintBody": "swipe a card → to mark it opened, or ← to remove it.",
   "dashboardSwipeHintClose": "Close tip",
+  "dashboardCantAddTo": "You can't add food to {space}.",
+  "@dashboardCantAddTo": {
+    "placeholders": {
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardMovedUndo": "{name} moved to {storage}",
+  "@dashboardMovedUndo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "storage": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardRemovedCount": "{count} removed",
+  "@dashboardRemovedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardSignInForSpaces": "Sign in to keep your food in fridge spaces you share.",
+  "dashboardSpacesFailed": "Your fridge spaces couldn't be loaded. Trying again.",
+  "dashboardSwitchedTo": "Switched to {space}",
+  "@dashboardSwitchedTo": {
+    "placeholders": {
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardFirstDibs": "First dibs",
+  "dashboardFineForAWhile": "Fine for a while",
+  "dashboardRemoveAll": "Remove all",
   "filtersTitle": "Sort & filter",
   "filtersButton": "Sort and filter",
   "filtersReset": "Reset",
@@ -202,6 +218,64 @@
   },
   "foodMarkOpened": "Mark opened",
   "foodRemove": "Remove",
+  "foodDetailsType": "Type",
+  "foodDetailsOpened": "Opened",
+  "foodDetailsEatBy": "Eat by",
+  "foodDetailsExpiredDaysAgo": "expired {days} d ago",
+  "@foodDetailsExpiredDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "foodDetailsToday": "today",
+  "foodDetailsInDays": "in {days} d",
+  "@foodDetailsInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "foodDetailsMoveTo": "Move to {storage}",
+  "@foodDetailsMoveTo": {
+    "placeholders": {
+      "storage": {
+        "type": "String"
+      }
+    }
+  },
+  "fridgeSpaceNoneTitle": "You don't have a fridge space yet",
+  "fridgeSpaceNoneBody": "A fridge space is where your food lives: your home, your office or a flat you share. Make your own, or join one with the invite code from its owner.",
+  "fridgeSpaceCreate": "Create a fridge space",
+  "fridgeSpaceJoinWithCode": "Join with an invite code",
+  "fridgeSpaceOwner": "Owner",
+  "fridgeSpaceMember": "Member",
+  "fridgeSpaceInvite": "Invite people to {space}",
+  "@fridgeSpaceInvite": {
+    "placeholders": {
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "fridgeSpaceNewCodeTitle": "Make a new code?",
+  "fridgeSpaceNewCodeBody": "The old code stops working. Members stay.",
+  "fridgeSpaceCancel": "Cancel",
+  "fridgeSpaceNewCodeConfirm": "Make new code",
+  "fridgeSpaceInviteHint": "They tap \"Join with an invite code\" and enter:",
+  "fridgeSpaceCopyCode": "Copy code",
+  "fridgeSpaceCopied": "Copied",
+  "fridgeSpaceMakeNewCode": "Make a new code",
+  "fridgeSpaceNewTitle": "New fridge space",
+  "fridgeSpaceName": "Name",
+  "fridgeSpaceCreateAction": "Create",
+  "fridgeSpacePickStorage": "Pick at least one.",
+  "fridgeSpaceJoinTitle": "Join a fridge space",
+  "fridgeSpaceInviteCode": "Invite code",
+  "fridgeSpaceJoinAction": "Join",
+  "fridgeSpaceFillIn": "Please fill this in.",
   "addFoodTitle": "Add food by hand.",
   "addFoodSubtitle": "Pick what it is and we'll suggest when it needs eating.",
   "addFoodWhereDoesItGo": "Where does it go?",

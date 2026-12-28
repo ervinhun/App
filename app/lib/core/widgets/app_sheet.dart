@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_palette.dart';
 import 'package:app/core/theme/app_text.dart';
 
 /// Space either side of a sheet's content.
@@ -59,7 +59,11 @@ class SheetHeader extends StatelessWidget {
           children: [
             Text(
               title,
-              style: AppText.nunito(20, FontWeight.w800, AppColors.textPrimary),
+              style: AppText.nunito(
+                20,
+                FontWeight.w800,
+                context.palette.textPrimary,
+              ),
             ),
             if (subtitle case final subtitle?)
               Text(
@@ -67,7 +71,7 @@ class SheetHeader extends StatelessWidget {
                 style: AppText.nunito(
                   12,
                   FontWeight.w500,
-                  AppColors.textSecondary,
+                  context.palette.textSecondary,
                 ),
               ),
           ],

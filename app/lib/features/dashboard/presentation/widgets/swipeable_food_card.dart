@@ -24,10 +24,14 @@ class SwipeableFoodCard extends StatefulWidget {
     this.onSwiped,
     this.compact = false,
     this.peek = false,
+    this.thresholds = defaultThresholds,
+    this.onTap,
   });
 
   final FoodItem item;
   final DateTime today;
+  final ExpiryThresholds thresholds;
+  final VoidCallback? onTap;
 
   /// Marks the item opened. Never called for items that already are.
   final VoidCallback onOpened;
@@ -123,11 +127,12 @@ class _SwipeableFoodCardState extends State<SwipeableFoodCard>
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
-    final canOpen = !item.isOpened;
+    final canOpen = item.canBeOpened;
     final card = FoodCard(
       item: item,
       today: widget.today,
       compact: widget.compact,
+      thresholds: widget.thresholds,
     );
 
     // One rounded outline for the card and what's behind it: the card's
@@ -178,7 +183,9 @@ class _SwipeableFoodCardState extends State<SwipeableFoodCard>
               animation: _peekOffset,
               builder: (context, _) {
                 final dx = _peekOffset.value;
-                if (dx == 0) return card;
+                if (dx == 0) {
+                  return GestureDetector(onTap: widget.onTap, child: card);
+                }
                 return Stack(
                   children: [
                     Positioned.fill(

@@ -117,45 +117,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get loginTermsPrivacy => 'Regulamin · Prywatność';
 
   @override
-  String get settingsTitle => 'Ustawienia';
-
-  @override
-  String get settingsAccount => 'Konto';
-
-  @override
   String get settingsGuestBody =>
       'Korzystasz z FridgeFriend jako gość. Twoje jedzenie jest zapisane tylko na tym telefonie. Zaloguj się, aby je zabezpieczyć i udostępniać lodówkę: Twoje jedzenie przejdzie z Tobą.';
 
   @override
   String get settingsSignInOrCreate => 'Zaloguj się lub utwórz konto';
-
-  @override
-  String settingsSignedInAs(String name) {
-    return 'Zalogowano jako $name';
-  }
-
-  @override
-  String get settingsCreateContainerOn => 'Tworzenie pokoi jest włączone';
-
-  @override
-  String get settingsFridges => 'Twoje lodówki';
-
-  @override
-  String get settingsFridgesComingSoon => 'Zarządzanie lodówkami już wkrótce.';
-
-  @override
-  String get settingsSendTest => 'Wyślij testowe powiadomienie';
-
-  @override
-  String settingsTestSent(String body) {
-    return 'Wysłano: $body';
-  }
-
-  @override
-  String get settingsTest1Enabled => 'Funkcja test1 jest włączona';
-
-  @override
-  String get settingsTest1Dialog => 'To jest włączone';
 
   @override
   String get notificationsOffTitle => 'Powiadomienia są wyłączone';
@@ -266,6 +232,43 @@ class AppLocalizationsPl extends AppLocalizations {
   String get dashboardSwipeHintClose => 'Zamknij wskazówkę';
 
   @override
+  String dashboardCantAddTo(String space) {
+    return 'Nie możesz dodawać jedzenia do: $space.';
+  }
+
+  @override
+  String dashboardMovedUndo(String name, String storage) {
+    return '$name przeniesiono do: $storage';
+  }
+
+  @override
+  String dashboardRemovedCount(int count) {
+    return 'Usunięto: $count';
+  }
+
+  @override
+  String get dashboardSignInForSpaces =>
+      'Zaloguj się, aby trzymać jedzenie w lodówkach, które dzielisz z innymi.';
+
+  @override
+  String get dashboardSpacesFailed =>
+      'Nie udało się wczytać Twoich lodówek. Próbuję ponownie.';
+
+  @override
+  String dashboardSwitchedTo(String space) {
+    return 'Przełączono na: $space';
+  }
+
+  @override
+  String get dashboardFirstDibs => 'Zjedz najpierw';
+
+  @override
+  String get dashboardFineForAWhile => 'Jeszcze poleży';
+
+  @override
+  String get dashboardRemoveAll => 'Usuń wszystko';
+
+  @override
   String get filtersTitle => 'Sortuj i filtruj';
 
   @override
@@ -364,6 +367,107 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get foodRemove => 'Usuń';
+
+  @override
+  String get foodDetailsType => 'Rodzaj';
+
+  @override
+  String get foodDetailsOpened => 'Otwarto';
+
+  @override
+  String get foodDetailsEatBy => 'Zjedz do';
+
+  @override
+  String foodDetailsExpiredDaysAgo(int days) {
+    return 'minęło $days d. temu';
+  }
+
+  @override
+  String get foodDetailsToday => 'dziś';
+
+  @override
+  String foodDetailsInDays(int days) {
+    return 'za $days d.';
+  }
+
+  @override
+  String foodDetailsMoveTo(String storage) {
+    return 'Przenieś do: $storage';
+  }
+
+  @override
+  String get fridgeSpaceNoneTitle => 'Nie masz jeszcze lodówki';
+
+  @override
+  String get fridgeSpaceNoneBody =>
+      'Lodówka to miejsce, w którym trzymasz jedzenie: dom, biuro albo wspólne mieszkanie. Utwórz własną lub dołącz do istniejącej za pomocą kodu zaproszenia od jej właściciela.';
+
+  @override
+  String get fridgeSpaceCreate => 'Utwórz lodówkę';
+
+  @override
+  String get fridgeSpaceJoinWithCode => 'Dołącz za pomocą kodu zaproszenia';
+
+  @override
+  String get fridgeSpaceOwner => 'Właściciel';
+
+  @override
+  String get fridgeSpaceMember => 'Członek';
+
+  @override
+  String fridgeSpaceInvite(String space) {
+    return 'Zaproś osoby do: $space';
+  }
+
+  @override
+  String get fridgeSpaceNewCodeTitle => 'Utworzyć nowy kod?';
+
+  @override
+  String get fridgeSpaceNewCodeBody =>
+      'Stary kod przestanie działać. Członkowie zostają.';
+
+  @override
+  String get fridgeSpaceCancel => 'Anuluj';
+
+  @override
+  String get fridgeSpaceNewCodeConfirm => 'Utwórz nowy kod';
+
+  @override
+  String get fridgeSpaceInviteHint =>
+      'Wybierają „Dołącz za pomocą kodu zaproszenia” i wpisują:';
+
+  @override
+  String get fridgeSpaceCopyCode => 'Kopiuj kod';
+
+  @override
+  String get fridgeSpaceCopied => 'Skopiowano';
+
+  @override
+  String get fridgeSpaceMakeNewCode => 'Utwórz nowy kod';
+
+  @override
+  String get fridgeSpaceNewTitle => 'Nowa lodówka';
+
+  @override
+  String get fridgeSpaceName => 'Nazwa';
+
+  @override
+  String get fridgeSpaceCreateAction => 'Utwórz';
+
+  @override
+  String get fridgeSpacePickStorage => 'Wybierz co najmniej jedno.';
+
+  @override
+  String get fridgeSpaceJoinTitle => 'Dołącz do lodówki';
+
+  @override
+  String get fridgeSpaceInviteCode => 'Kod zaproszenia';
+
+  @override
+  String get fridgeSpaceJoinAction => 'Dołącz';
+
+  @override
+  String get fridgeSpaceFillIn => 'Uzupełnij to pole.';
 
   @override
   String get addFoodTitle => 'Dodaj jedzenie ręcznie.';
@@ -513,7 +617,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get devices => 'Urządzenia';
 
   @override
-  String get barcodeDatabases => 'Barcode databases';
+  String get barcodeDatabases => 'Bazy kodów kreskowych';
 
   @override
   String get language => 'Język';
@@ -635,72 +739,72 @@ class AppLocalizationsPl extends AppLocalizations {
       'Powiadomienia są wyłączone w ustawieniach systemu.';
 
   @override
-  String get scanTitle => 'Scan a barcode';
+  String get scanTitle => 'Zeskanuj kod kreskowy';
 
   @override
-  String get scanConsentTitle => 'Product data from Open Food Facts';
+  String get scanConsentTitle => 'Dane produktów z Open Food Facts';
 
   @override
   String get scanConsentBody =>
-      'Barcodes are looked up in a database from Open Food Facts (openfoodfacts.org). When a product is not in a database on your phone, the barcode is sent to their website. We do not share your account or fridge data with them, but like any website they can see your internet address.';
+      'Kody kreskowe są wyszukiwane w bazie Open Food Facts (openfoodfacts.org). Gdy produktu nie ma w bazie na telefonie, kod kreskowy jest wysyłany na ich stronę. Nie udostępniamy im danych Twojego konta ani lodówki, ale jak każda strona internetowa mogą zobaczyć Twój adres IP.';
 
   @override
-  String get scanConsentAccept => 'I understand';
+  String get scanConsentAccept => 'Rozumiem';
 
   @override
-  String get scanNotProduct => 'That is not a product barcode.';
+  String get scanNotProduct => 'To nie jest kod kreskowy produktu.';
 
   @override
   String scanNotFound(String code) {
-    return 'Product $code was not found.';
+    return 'Nie znaleziono produktu $code.';
   }
 
   @override
   String get scanOffline =>
-      'Not in your downloaded databases, and Open Food Facts could not be reached.';
+      'Brak w pobranych bazach, a z Open Food Facts nie udało się połączyć.';
 
   @override
   String scanFailed(String code) {
-    return 'Could not look up $code.';
+    return 'Nie udało się wyszukać $code.';
   }
 
   @override
   String get scanAttribution =>
-      'Contains data from Open Food Facts (openfoodfacts.org), available under the Open Database License (ODbL).';
+      'Zawiera dane z Open Food Facts (openfoodfacts.org), udostępnione na licencji Open Database License (ODbL).';
 
   @override
   String get cameraDenied =>
-      'Camera access is needed to scan barcodes. Allow it for FridgeFriend in your phone settings.';
+      'Do skanowania kodów kreskowych potrzebny jest dostęp do aparatu. Zezwól na niego FridgeFriend w ustawieniach telefonu.';
 
   @override
-  String get cameraFailed => 'The camera could not be started.';
+  String get cameraFailed => 'Nie udało się uruchomić aparatu.';
 
   @override
-  String get openSettings => 'Open settings';
+  String get openSettings => 'Otwórz ustawienia';
 
   @override
   String get databasesIntro =>
-      'Download the countries you shop in to scan products without internet. Anything not found is looked up on Open Food Facts.';
+      'Pobierz kraje, w których robisz zakupy, aby skanować produkty bez internetu. Czego nie ma w bazie, wyszukamy w Open Food Facts.';
 
   @override
   String databaseDeleteConfirm(String name) {
-    return 'Delete the $name database? Scanning falls back to the internet for its products.';
+    return 'Usunąć bazę $name? Skanowanie jej produktów będzie korzystać z internetu.';
   }
 
   @override
-  String get tapToRetry => 'Tap to retry';
+  String get tapToRetry => 'Dotknij, aby spróbować ponownie';
 
   @override
-  String get databaseDownloaded => 'Downloaded';
+  String get databaseDownloaded => 'Pobrano';
 
   @override
-  String get databaseUpdateAvailable => 'Update available';
+  String get databaseUpdateAvailable => 'Dostępna aktualizacja';
 
   @override
-  String get databaseUpdate => 'Update';
+  String get databaseUpdate => 'Aktualizuj';
 
   @override
-  String get databaseDownload => 'Download';
+  String get databaseDownload => 'Pobierz';
 
   @override
   String databaseProducts(int count) {
@@ -708,14 +812,14 @@ class AppLocalizationsPl extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '$countString products';
+    return 'Produkty: $countString';
   }
 
   @override
   String databaseUpdated(String date) {
-    return 'updated $date';
+    return 'zaktualizowano $date';
   }
 
   @override
-  String get databaseInvalid => 'The downloaded database is not valid.';
+  String get databaseInvalid => 'Pobrana baza jest nieprawidłowa.';
 }

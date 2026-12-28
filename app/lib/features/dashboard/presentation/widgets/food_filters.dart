@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_palette.dart';
 import 'package:app/core/widgets/app_sheet.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/domain/food_images.dart';
@@ -101,9 +102,9 @@ class FoodSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const border = OutlineInputBorder(
+    final border = OutlineInputBorder(
       borderRadius: BorderRadius.all(Radius.circular(10)),
-      borderSide: BorderSide(color: AppColors.textSecondary),
+      borderSide: BorderSide(color: context.palette.textSecondary),
     );
     return DecoratedBox(
       decoration: const BoxDecoration(
@@ -125,32 +126,36 @@ class FoodSearchField extends StatelessWidget {
           textAlignVertical: TextAlignVertical.center,
           onChanged: onChanged,
           textInputAction: TextInputAction.search,
-          cursorColor: AppColors.brandAccent,
-          style: AppText.nunito(13, FontWeight.w500, AppColors.textPrimary),
+          cursorColor: context.palette.brandAccent,
+          style: AppText.nunito(
+            13,
+            FontWeight.w500,
+            context.palette.textPrimary,
+          ),
           decoration: InputDecoration(
             hintText: context.l10n.dashboardSearchFood,
             hintStyle: AppText.nunito(
               13,
               FontWeight.w500,
-              AppColors.textSecondary,
+              context.palette.textSecondary,
             ),
-            prefixIcon: const Padding(
+            prefixIcon: Padding(
               padding: EdgeInsets.only(left: 14, right: 9),
               child: Icon(
                 LucideIcons.search,
                 size: 18,
-                color: AppColors.brandAccent,
+                color: context.palette.brandAccent,
               ),
             ),
             prefixIconConstraints: const BoxConstraints(),
             filled: true,
-            fillColor: AppColors.surfaceBlue,
+            fillColor: context.palette.surfaceBlue,
             isDense: true,
             contentPadding: const EdgeInsets.only(right: 14),
             border: border,
             enabledBorder: border,
             focusedBorder: border.copyWith(
-              borderSide: const BorderSide(color: AppColors.brandAccent),
+              borderSide: BorderSide(color: context.palette.brandAccent),
             ),
           ),
         ),
@@ -248,11 +253,11 @@ class _FilterSheetState extends State<_FilterSheet> {
                 icon: const Icon(LucideIcons.rotateCcw, size: 16),
                 label: Text(context.l10n.filtersReset),
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.brandAccent,
+                  foregroundColor: context.palette.brandAccent,
                   textStyle: AppText.nunito(
                     13,
                     FontWeight.w800,
-                    AppColors.brandAccent,
+                    context.palette.brandAccent,
                   ),
                 ),
               ),
@@ -261,7 +266,7 @@ class _FilterSheetState extends State<_FilterSheet> {
             _SectionLabel(context.l10n.filtersSortBy),
             DecoratedBox(
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: context.palette.surface,
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: const [
                   BoxShadow(
@@ -277,10 +282,10 @@ class _FilterSheetState extends State<_FilterSheet> {
                   children: [
                     for (final (i, sort) in FoodSort.values.indexed) ...[
                       if (i > 0)
-                        const Divider(
+                        Divider(
                           height: 1,
                           indent: 52,
-                          color: AppColors.surfaceBlue,
+                          color: context.palette.surfaceBlue,
                         ),
                       _SortOption(
                         sort: sort,
@@ -322,7 +327,7 @@ class _FilterSheetState extends State<_FilterSheet> {
             FilledButton(
               onPressed: () => Navigator.pop(context, (category: category)),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.brandPrimary,
+                backgroundColor: context.palette.brandPrimary,
                 minimumSize: const Size.fromHeight(52),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -330,7 +335,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                 textStyle: AppText.nunito(
                   15,
                   FontWeight.w800,
-                  AppColors.surface,
+                  context.palette.surface,
                 ),
               ),
               child: Text(context.l10n.filtersShowCount(count)),
@@ -355,7 +360,7 @@ class _SectionLabel extends StatelessWidget {
       style: AppText.nunito(
         11,
         FontWeight.w800,
-        AppColors.textSecondary,
+        context.palette.textSecondary,
       ).copyWith(letterSpacing: 0.8),
     ),
   );
@@ -401,13 +406,17 @@ class _SortOption extends StatelessWidget {
               width: 26,
               height: 26,
               decoration: BoxDecoration(
-                color: selected ? AppColors.brandAccent : AppColors.surfaceBlue,
+                color: selected
+                    ? context.palette.brandAccent
+                    : context.palette.surfaceBlue,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
                 sort.iconFor(reversed: order?.reversed ?? false),
                 size: 15,
-                color: selected ? AppColors.surface : AppColors.brandAccent,
+                color: selected
+                    ? context.palette.surface
+                    : context.palette.brandAccent,
               ),
             ),
             Expanded(
@@ -419,7 +428,7 @@ class _SortOption extends StatelessWidget {
                     style: AppText.nunito(
                       14,
                       selected ? FontWeight.w800 : FontWeight.w600,
-                      AppColors.textPrimary,
+                      context.palette.textPrimary,
                     ),
                   ),
                   Text(
@@ -427,7 +436,7 @@ class _SortOption extends StatelessWidget {
                     style: AppText.nunito(
                       11,
                       FontWeight.w500,
-                      AppColors.textSecondary,
+                      context.palette.textSecondary,
                     ),
                   ),
                 ],
@@ -438,18 +447,18 @@ class _SortOption extends StatelessWidget {
               duration: const Duration(milliseconds: 150),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: const ShapeDecoration(
-                  color: AppColors.surfaceBlue,
+                decoration: ShapeDecoration(
+                  color: context.palette.surfaceBlue,
                   shape: StadiumBorder(),
                 ),
                 child: AnimatedRotation(
                   // Half a turn each time it flips.
                   turns: (order?.reversed ?? false) ? 0.5 : 0,
                   duration: const Duration(milliseconds: 200),
-                  child: const Icon(
+                  child: Icon(
                     LucideIcons.arrowUpDown,
                     size: 15,
-                    color: AppColors.brandAccent,
+                    color: context.palette.brandAccent,
                   ),
                 ),
               ),
@@ -478,17 +487,19 @@ class _CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? AppColors.surface : AppColors.textPrimary;
+    final foreground = selected
+        ? context.palette.surface
+        : context.palette.textPrimary;
     return Semantics(
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? AppColors.brandAccent : AppColors.surface,
+        color: selected ? context.palette.brandAccent : context.palette.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: selected
               ? BorderSide.none
-              : const BorderSide(color: AppColors.surfaceBlue, width: 1.5),
+              : BorderSide(color: context.palette.surfaceBlue, width: 1.5),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -507,7 +518,9 @@ class _CategoryTile extends StatelessWidget {
                       style: AppText.nunito(
                         12,
                         FontWeight.w700,
-                        selected ? AppColors.surface : AppColors.textSecondary,
+                        selected
+                            ? context.palette.surface
+                            : context.palette.textSecondary,
                       ),
                     ),
                   ],
@@ -546,12 +559,12 @@ class _CategoryArt extends StatelessWidget {
       width: 26,
       height: 26,
       padding: const EdgeInsets.all(4),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
+      decoration: BoxDecoration(
+        color: context.palette.surface,
         shape: BoxShape.circle,
       ),
       child: art == null
-          ? const Icon(LucideIcons.tag, size: 16, color: AppColors.brandAccent)
+          ? Icon(LucideIcons.tag, size: 16, color: context.palette.brandAccent)
           : SvgPicture.asset(art),
     );
   }
@@ -572,11 +585,13 @@ class FiltersButton extends StatelessWidget {
       button: true,
       selected: active,
       child: Material(
-        color: active ? AppColors.brandAccent : AppColors.surfaceBlue,
+        color: active
+            ? context.palette.brandAccent
+            : context.palette.surfaceBlue,
         shape: CircleBorder(
           side: active
               ? BorderSide.none
-              : const BorderSide(color: AppColors.textSecondary),
+              : BorderSide(color: context.palette.textSecondary),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -586,7 +601,9 @@ class FiltersButton extends StatelessWidget {
             child: Icon(
               LucideIcons.slidersHorizontal,
               size: 20,
-              color: active ? AppColors.surface : AppColors.textPrimary,
+              color: active
+                  ? context.palette.surface
+                  : context.palette.textPrimary,
             ),
           ),
         ),
@@ -604,9 +621,11 @@ class ViewToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(4),
-    decoration: const ShapeDecoration(
-      color: AppColors.surfaceBlue,
-      shape: StadiumBorder(side: BorderSide(color: AppColors.textSecondary)),
+    decoration: ShapeDecoration(
+      color: context.palette.surfaceBlue,
+      shape: StadiumBorder(
+        side: BorderSide(color: context.palette.textSecondary),
+      ),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -626,8 +645,8 @@ class ViewToggle extends StatelessWidget {
               selected: option == view,
               child: Material(
                 color: option == view
-                    ? AppColors.brandAccent
-                    : AppColors.surfaceBlue,
+                    ? context.palette.brandAccent
+                    : context.palette.surfaceBlue,
                 shape: const StadiumBorder(),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
@@ -640,8 +659,8 @@ class ViewToggle extends StatelessWidget {
                         icon,
                         size: 18,
                         color: option == view
-                            ? AppColors.surface
-                            : AppColors.textSecondary,
+                            ? context.palette.surface
+                            : context.palette.textSecondary,
                       ),
                     ),
                   ),
@@ -658,11 +677,18 @@ class ViewToggle extends StatelessWidget {
 class StorageTabs extends StatelessWidget {
   const StorageTabs({
     super.key,
+    this.storages = StorageLocation.values,
+    this.labelFor,
     required this.selected,
     required this.counts,
     required this.onSelected,
   });
 
+  /// The fridge space's kinds of storage; all of them without one.
+  final List<StorageLocation> storages;
+
+  /// A container's own name for a tab, or null for the usual name.
+  final String? Function(StorageLocation)? labelFor;
   final StorageLocation selected;
   final Map<StorageLocation, int> counts;
   final ValueChanged<StorageLocation> onSelected;
@@ -675,11 +701,12 @@ class StorageTabs extends StatelessWidget {
         (StorageLocation.fridge, LucideIcons.refrigerator),
         (StorageLocation.freezer, LucideIcons.snowflake),
         (StorageLocation.pantry, LucideIcons.archive),
-      ])
+      ].where((s) => storages.contains(s.$1)))
         Expanded(
           child: _StorageTab(
             icon: icon,
-            label: context.l10n.storage(location.name),
+            label:
+                labelFor?.call(location) ?? context.l10n.storage(location.name),
             count: counts[location] ?? 0,
             active: location == selected,
             onTap: () => onSelected(location),
@@ -710,7 +737,7 @@ class _StorageTab extends StatelessWidget {
       borderRadius: BorderRadius.circular(14),
       side: active
           ? BorderSide.none
-          : const BorderSide(color: AppColors.textSecondary),
+          : BorderSide(color: context.palette.textSecondary),
     );
     return Semantics(
       selected: active,
@@ -729,7 +756,9 @@ class _StorageTab extends StatelessWidget {
               : null,
         ),
         child: Material(
-          color: active ? AppColors.brandPrimary : AppColors.surfaceBlue,
+          color: active
+              ? context.palette.brandPrimary
+              : context.palette.surfaceBlue,
           shape: shape,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -747,8 +776,8 @@ class _StorageTab extends StatelessWidget {
                         icon,
                         size: 14,
                         color: active
-                            ? AppColors.surface
-                            : AppColors.brandAccent,
+                            ? context.palette.surface
+                            : context.palette.brandAccent,
                       ),
                       const SizedBox(width: 5),
                       Text(
@@ -756,7 +785,9 @@ class _StorageTab extends StatelessWidget {
                         style: AppText.nunito(
                           10,
                           active ? FontWeight.w800 : FontWeight.w700,
-                          active ? AppColors.surface : AppColors.brandPrimary,
+                          active
+                              ? context.palette.surface
+                              : context.palette.brandPrimary,
                         ),
                       ),
                       const SizedBox(width: 5),
@@ -765,7 +796,9 @@ class _StorageTab extends StatelessWidget {
                         style: AppText.nunito(
                           10,
                           FontWeight.w500,
-                          active ? AppColors.surface : AppColors.textSecondary,
+                          active
+                              ? context.palette.surface
+                              : context.palette.textSecondary,
                         ),
                       ),
                     ],

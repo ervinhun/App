@@ -117,46 +117,11 @@ class AppLocalizationsSk extends AppLocalizations {
   String get loginTermsPrivacy => 'Podmienky · Súkromie';
 
   @override
-  String get settingsTitle => 'Nastavenia';
-
-  @override
-  String get settingsAccount => 'Účet';
-
-  @override
   String get settingsGuestBody =>
       'FridgeFriend používate ako hosť. Vaše jedlo je uložené len v tomto telefóne. Prihláste sa, aby bolo v bezpečí a mohli ste zdieľať chladničku: vaše jedlo pôjde s vami.';
 
   @override
   String get settingsSignInOrCreate => 'Prihláste sa alebo vytvorte účet';
-
-  @override
-  String settingsSignedInAs(String name) {
-    return 'Ste prihlásení ako $name';
-  }
-
-  @override
-  String get settingsCreateContainerOn => 'createContainer je zapnuté';
-
-  @override
-  String get settingsFridges => 'Vaše chladničky';
-
-  @override
-  String get settingsFridgesComingSoon =>
-      'Správa chladničiek bude čoskoro k dispozícii.';
-
-  @override
-  String get settingsSendTest => 'Odoslať testovacie upozornenie';
-
-  @override
-  String settingsTestSent(String body) {
-    return 'Odoslané: $body';
-  }
-
-  @override
-  String get settingsTest1Enabled => 'Funkcia test1 je zapnutá';
-
-  @override
-  String get settingsTest1Dialog => 'Toto je zapnuté';
 
   @override
   String get notificationsOffTitle => 'Upozornenia sú vypnuté';
@@ -267,6 +232,43 @@ class AppLocalizationsSk extends AppLocalizations {
   String get dashboardSwipeHintClose => 'Zavrieť tip';
 
   @override
+  String dashboardCantAddTo(String space) {
+    return 'Do $space nemôžete pridávať jedlo.';
+  }
+
+  @override
+  String dashboardMovedUndo(String name, String storage) {
+    return '$name presunuté do: $storage';
+  }
+
+  @override
+  String dashboardRemovedCount(int count) {
+    return 'Odstránené: $count';
+  }
+
+  @override
+  String get dashboardSignInForSpaces =>
+      'Prihláste sa, aby ste mali jedlo v chladničkách, ktoré zdieľate s ostatnými.';
+
+  @override
+  String get dashboardSpacesFailed =>
+      'Vaše chladničky sa nepodarilo načítať. Skúšam znova.';
+
+  @override
+  String dashboardSwitchedTo(String space) {
+    return 'Prepnuté na: $space';
+  }
+
+  @override
+  String get dashboardFirstDibs => 'Zjesť ako prvé';
+
+  @override
+  String get dashboardFineForAWhile => 'Ešte vydrží';
+
+  @override
+  String get dashboardRemoveAll => 'Odstrániť všetko';
+
+  @override
   String get filtersTitle => 'Zoradiť a filtrovať';
 
   @override
@@ -365,6 +367,107 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get foodRemove => 'Odstrániť';
+
+  @override
+  String get foodDetailsType => 'Druh';
+
+  @override
+  String get foodDetailsOpened => 'Otvorené';
+
+  @override
+  String get foodDetailsEatBy => 'Spotrebovať do';
+
+  @override
+  String foodDetailsExpiredDaysAgo(int days) {
+    return 'expirovalo pred $days d.';
+  }
+
+  @override
+  String get foodDetailsToday => 'dnes';
+
+  @override
+  String foodDetailsInDays(int days) {
+    return 'o $days d.';
+  }
+
+  @override
+  String foodDetailsMoveTo(String storage) {
+    return 'Presunúť do: $storage';
+  }
+
+  @override
+  String get fridgeSpaceNoneTitle => 'Zatiaľ nemáte chladničku';
+
+  @override
+  String get fridgeSpaceNoneBody =>
+      'Chladnička je miesto, kde býva vaše jedlo: domov, kancelária alebo spoločný byt. Vytvorte si vlastnú alebo sa pripojte k existujúcej pomocou kódu pozvánky od jej vlastníka.';
+
+  @override
+  String get fridgeSpaceCreate => 'Vytvoriť chladničku';
+
+  @override
+  String get fridgeSpaceJoinWithCode => 'Pripojiť sa pomocou kódu pozvánky';
+
+  @override
+  String get fridgeSpaceOwner => 'Vlastník';
+
+  @override
+  String get fridgeSpaceMember => 'Člen';
+
+  @override
+  String fridgeSpaceInvite(String space) {
+    return 'Pozvať ľudí do: $space';
+  }
+
+  @override
+  String get fridgeSpaceNewCodeTitle => 'Vytvoriť nový kód?';
+
+  @override
+  String get fridgeSpaceNewCodeBody =>
+      'Starý kód prestane fungovať. Členovia zostanú.';
+
+  @override
+  String get fridgeSpaceCancel => 'Zrušiť';
+
+  @override
+  String get fridgeSpaceNewCodeConfirm => 'Vytvoriť nový kód';
+
+  @override
+  String get fridgeSpaceInviteHint =>
+      'Klepnú na „Pripojiť sa pomocou kódu pozvánky“ a zadajú:';
+
+  @override
+  String get fridgeSpaceCopyCode => 'Kopírovať kód';
+
+  @override
+  String get fridgeSpaceCopied => 'Skopírované';
+
+  @override
+  String get fridgeSpaceMakeNewCode => 'Vytvoriť nový kód';
+
+  @override
+  String get fridgeSpaceNewTitle => 'Nová chladnička';
+
+  @override
+  String get fridgeSpaceName => 'Názov';
+
+  @override
+  String get fridgeSpaceCreateAction => 'Vytvoriť';
+
+  @override
+  String get fridgeSpacePickStorage => 'Vyberte aspoň jedno.';
+
+  @override
+  String get fridgeSpaceJoinTitle => 'Pripojiť sa k chladničke';
+
+  @override
+  String get fridgeSpaceInviteCode => 'Kód pozvánky';
+
+  @override
+  String get fridgeSpaceJoinAction => 'Pripojiť sa';
+
+  @override
+  String get fridgeSpaceFillIn => 'Vyplňte toto pole.';
 
   @override
   String get addFoodTitle => 'Pridajte jedlo ručne.';
@@ -514,7 +617,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get devices => 'Zariadenia';
 
   @override
-  String get barcodeDatabases => 'Barcode databases';
+  String get barcodeDatabases => 'Databázy čiarových kódov';
 
   @override
   String get language => 'Jazyk';
@@ -635,72 +738,72 @@ class AppLocalizationsSk extends AppLocalizations {
       'Upozornenia sú vypnuté v nastaveniach systému.';
 
   @override
-  String get scanTitle => 'Scan a barcode';
+  String get scanTitle => 'Naskenovať čiarový kód';
 
   @override
-  String get scanConsentTitle => 'Product data from Open Food Facts';
+  String get scanConsentTitle => 'Údaje o produktoch z Open Food Facts';
 
   @override
   String get scanConsentBody =>
-      'Barcodes are looked up in a database from Open Food Facts (openfoodfacts.org). When a product is not in a database on your phone, the barcode is sent to their website. We do not share your account or fridge data with them, but like any website they can see your internet address.';
+      'Čiarové kódy sa vyhľadávajú v databáze Open Food Facts (openfoodfacts.org). Ak produkt nie je v databáze v telefóne, čiarový kód sa odošle na ich web. Údaje o vašom účte ani chladničke im neposkytujeme, ale ako každý web môžu vidieť vašu internetovú adresu.';
 
   @override
-  String get scanConsentAccept => 'I understand';
+  String get scanConsentAccept => 'Rozumiem';
 
   @override
-  String get scanNotProduct => 'That is not a product barcode.';
+  String get scanNotProduct => 'Toto nie je čiarový kód produktu.';
 
   @override
   String scanNotFound(String code) {
-    return 'Product $code was not found.';
+    return 'Produkt $code sa nenašiel.';
   }
 
   @override
   String get scanOffline =>
-      'Not in your downloaded databases, and Open Food Facts could not be reached.';
+      'Nie je v stiahnutých databázach a Open Food Facts sa nepodarilo kontaktovať.';
 
   @override
   String scanFailed(String code) {
-    return 'Could not look up $code.';
+    return 'Nepodarilo sa vyhľadať $code.';
   }
 
   @override
   String get scanAttribution =>
-      'Contains data from Open Food Facts (openfoodfacts.org), available under the Open Database License (ODbL).';
+      'Obsahuje údaje z Open Food Facts (openfoodfacts.org), dostupné pod licenciou Open Database License (ODbL).';
 
   @override
   String get cameraDenied =>
-      'Camera access is needed to scan barcodes. Allow it for FridgeFriend in your phone settings.';
+      'Na skenovanie čiarových kódov je potrebný prístup ku kamere. Povoľte ho pre FridgeFriend v nastaveniach telefónu.';
 
   @override
-  String get cameraFailed => 'The camera could not be started.';
+  String get cameraFailed => 'Kameru sa nepodarilo spustiť.';
 
   @override
-  String get openSettings => 'Open settings';
+  String get openSettings => 'Otvoriť nastavenia';
 
   @override
   String get databasesIntro =>
-      'Download the countries you shop in to scan products without internet. Anything not found is looked up on Open Food Facts.';
+      'Stiahnite si krajiny, v ktorých nakupujete, aby ste mohli skenovať produkty bez internetu. Čo sa nenájde, vyhľadá sa v Open Food Facts.';
 
   @override
   String databaseDeleteConfirm(String name) {
-    return 'Delete the $name database? Scanning falls back to the internet for its products.';
+    return 'Odstrániť databázu $name? Skenovanie jej produktov bude používať internet.';
   }
 
   @override
-  String get tapToRetry => 'Tap to retry';
+  String get tapToRetry => 'Klepnutím skúste znova';
 
   @override
-  String get databaseDownloaded => 'Downloaded';
+  String get databaseDownloaded => 'Stiahnuté';
 
   @override
-  String get databaseUpdateAvailable => 'Update available';
+  String get databaseUpdateAvailable => 'Dostupná aktualizácia';
 
   @override
-  String get databaseUpdate => 'Update';
+  String get databaseUpdate => 'Aktualizovať';
 
   @override
-  String get databaseDownload => 'Download';
+  String get databaseDownload => 'Stiahnuť';
 
   @override
   String databaseProducts(int count) {
@@ -708,14 +811,14 @@ class AppLocalizationsSk extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '$countString products';
+    return 'Produkty: $countString';
   }
 
   @override
   String databaseUpdated(String date) {
-    return 'updated $date';
+    return 'aktualizované $date';
   }
 
   @override
-  String get databaseInvalid => 'The downloaded database is not valid.';
+  String get databaseInvalid => 'Stiahnutá databáza je neplatná.';
 }

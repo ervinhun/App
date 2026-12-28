@@ -8,6 +8,7 @@ import 'package:app/features/auth/data/guest_mode.dart';
 import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:app/features/food/data/food_items_controller.dart';
 import 'package:app/features/food/data/product_catalog_api.dart';
+import 'package:app/features/food/data/sample_food.dart';
 import 'package:app/features/food/presentation/add_food_screen.dart';
 import 'package:app/features/notifications/data/background_refresh.dart';
 import 'package:app/features/notifications/data/notification_api.dart';
@@ -24,6 +25,7 @@ import 'core/db/test_database.dart';
 import 'core/storage/fake_hint_storage.dart';
 import 'features/notifications/fakes.dart';
 import 'features/auth/fakes.dart';
+import 'features/fridges/fakes.dart';
 import 'features/food/food_store_test.dart' show food;
 
 void main() {
@@ -43,6 +45,10 @@ void main() {
           googleAuthProvider.overrideWithValue(FakeGoogleAuth()),
           hintStorageProvider.overrideWithValue(FakeHintStorage()),
           guestStorageProvider.overrideWithValue(guests),
+          // The app starts empty; this is the food already on the phone.
+          initialFoodProvider.overrideWithValue([
+            food('chicken', name: 'Chicken breasts'),
+          ]),
           productTypesProvider.overrideWith((ref) => Stream.value(const [])),
           notificationServiceProvider.overrideWithValue(
             FakeNotificationService(),
@@ -52,6 +58,7 @@ void main() {
           notificationApiProvider.overrideWithValue(
             FakeNotificationApi(fails: true),
           ),
+          ...fridgeOverrides(),
           featureEnabledProvider.overrideWith(
             (ref, feature) => feature == 'emailLogin',
           ),
@@ -64,6 +71,21 @@ void main() {
 
   Future<void> openSettings(WidgetTester tester) async {
     await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+  }
+
+  /// From the Settings tab: User settings, Sign out, and confirm.
+  Future<void> signOut(WidgetTester tester) async {
+    await tester.tap(find.text('User settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Sign out'),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -92,7 +114,7 @@ void main() {
 
     expect(find.byType(DashboardScreen), findsOneWidget);
     await openSettings(tester);
-    expect(find.text('Signed in as Anna'), findsOneWidget);
+    expect(find.text('User settings'), findsOneWidget);
   }, variant: android);
 
   testWidgets('offline with a stored session: goes straight to home', (
@@ -106,7 +128,7 @@ void main() {
 
     expect(find.byType(DashboardScreen), findsOneWidget);
     await openSettings(tester);
-    expect(find.text('Signed in as Anna'), findsOneWidget);
+    expect(find.text('User settings'), findsOneWidget);
   }, variant: android);
 
   testWidgets('Continue as guest opens the app; Settings offers signing in', (
@@ -145,10 +167,9 @@ void main() {
     expect(find.byType(DashboardScreen), findsOneWidget);
 
     await openSettings(tester);
-    expect(find.text('Signed in as Anna'), findsOneWidget);
+    expect(find.text('User settings'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Sign out'));
-    await tester.pumpAndSettle();
+    await signOut(tester);
     expect(find.text('Continue with Google'), findsOneWidget);
   }, variant: android);
 
@@ -160,8 +181,7 @@ void main() {
     expect(find.text('Chicken breasts'), findsOneWidget);
 
     await openSettings(tester);
-    await tester.tap(find.byTooltip('Sign out'));
-    await tester.pumpAndSettle();
+    await signOut(tester);
     expect(tokens.token, isNull);
     await tester.tap(find.text('Continue as guest'));
     await tester.pumpAndSettle();
