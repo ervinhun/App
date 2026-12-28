@@ -47,32 +47,8 @@
   "loginOtherWays": "Other ways to sign in",
   "loginTagline": "Less waste. More ease.",
   "loginTermsPrivacy": "Terms · Privacy",
-  "settingsTitle": "Settings",
-  "settingsAccount": "Account",
   "settingsGuestBody": "You're using FridgeFriend as a guest. Your food is saved on this phone only. Sign in to keep it safe and share your fridge: your food comes with you.",
   "settingsSignInOrCreate": "Sign in or create an account",
-  "settingsSignedInAs": "Signed in as {name}",
-  "@settingsSignedInAs": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsCreateContainerOn": "createContainer is on",
-  "settingsFridges": "Your fridges",
-  "settingsFridgesComingSoon": "Fridge management is coming soon.",
-  "settingsSendTest": "Send test notification",
-  "settingsTestSent": "Sent: {body}",
-  "@settingsTestSent": {
-    "placeholders": {
-      "body": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsTest1Enabled": "Feature test1 is enabled",
-  "settingsTest1Dialog": "This is enabled",
   "notificationsOffTitle": "Notifications are off",
   "notificationsOffBody": "You won't be told about food that is about to expire until you turn notifications on for FridgeFriend.",
   "notificationsOffNotNow": "Not now",
@@ -381,6 +357,7 @@
   "generalSection": "General",
   "userSettings": "User settings",
   "devices": "Devices",
+  "barcodeDatabases": "Barcode databases",
   "language": "Language",
   "theme": "Theme",
   "privacyPolicy": "Privacy policy",
@@ -436,6 +413,88 @@
   },
   "sendTestNotification": "Send test notification",
   "notificationsAllowSystem": "Notifications are off in the system settings.",
+  "scanTitle": "Scan a barcode",
+  "scanConsentTitle": "Product data from Open Food Facts",
+  "scanConsentBody": "Barcodes are looked up in a database from Open Food Facts (openfoodfacts.org). When a product is not in a database on your phone, the barcode is sent to their website. We do not share your account or fridge data with them, but like any website they can see your internet address.",
+  "scanConsentAccept": "I understand",
+  "scanNotProduct": "That is not a product barcode.",
+  "scanNotFound": "Product {code} was not found.",
+  "@scanNotFound": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scanOffline": "Not in your downloaded databases, and Open Food Facts could not be reached.",
+  "scanFailed": "Could not look up {code}.",
+  "@scanFailed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scanAttribution": "Contains data from Open Food Facts (openfoodfacts.org), available under the Open Database License (ODbL).",
+  "cameraDenied": "Camera access is needed to scan barcodes. Allow it for FridgeFriend in your phone settings.",
+  "cameraFailed": "The camera could not be started.",
+  "openSettings": "Open settings",
+  "databasesIntro": "Download the countries you shop in to scan products without internet. Anything not found is looked up on Open Food Facts.",
+  "databaseDeleteConfirm": "Delete the {name} database? Scanning falls back to the internet for its products.",
+  "@databaseDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tapToRetry": "Tap to retry",
+  "databaseDownloaded": "Downloaded",
+  "databaseUpdateAvailable": "Update available",
+  "databaseUpdate": "Update",
+  "databaseDownload": "Download",
+  "databaseProducts": "{count} products",
+  "@databaseProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "databaseUpdated": "updated {date}",
+  "@databaseUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "databaseInvalid": "The downloaded database is not valid.",
+  "settingsTitle": "Settings",
+  "settingsAccount": "Account",
+  "settingsSignedInAs": "Signed in as {name}",
+  "@settingsSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCreateContainerOn": "createContainer is on",
+  "settingsFridges": "Your fridges",
+  "settingsFridgesComingSoon": "Fridge management is coming soon.",
+  "settingsSendTest": "Send test notification",
+  "settingsTestSent": "Sent: {body}",
+  "@settingsTestSent": {
+    "placeholders": {
+      "body": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTest1Enabled": "Feature test1 is enabled",
+  "settingsTest1Dialog": "This is enabled",
   "fridgesManage": "Manage fridges",
   "fridgeRenameTitle": "Rename fridge space",
   "fridgeYourRole": "Your role",

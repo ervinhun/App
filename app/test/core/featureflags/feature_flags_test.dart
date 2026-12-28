@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:app/core/featureflags/feature_flags.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _Hub implements HttpClientAdapter {
   RequestOptions? last;
@@ -30,6 +31,7 @@ void main() {
   late _Hub hub;
   late FeatureFlags flags;
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     hub = _Hub();
     flags = FeatureFlags(
       Dio()..httpClientAdapter = hub,
@@ -56,4 +58,29 @@ void main() {
   test('is off when FeatureHub is not configured', () async {
     expect(await FeatureFlags(Dio()).isEnabled('createContainer'), isFalse);
   });
+
+  test('offline, uses the last answer FeatureHub gave', () async {
+    expect(await flags.isEnabled('createContainer', userKey: 'u'), isTrue);
+    final offline = FeatureFlags(
+      Dio()..httpClientAdapter = _Down(),
+      url: 'http://hub',
+      apiKey: 'k',
+    );
+    expect(await offline.isEnabled('createContainer', userKey: 'u'), isTrue);
+    // Never answered for this flag: still off.
+    expect(await offline.isEnabled('other', userKey: 'u'), isFalse);
+  });
+}
+
+class _Down implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions o,
+    Stream<Uint8List>? s,
+    Future<void>? c,
+  ) async =>
+      throw DioException.connectionError(requestOptions: o, reason: 'offline');
+
+  @override
+  void close({bool force = false}) {}
 }

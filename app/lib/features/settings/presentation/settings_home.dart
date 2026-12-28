@@ -7,8 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:app/core/featureflags/feature_flags.dart';
+import 'package:app/features/auth/data/guest_mode.dart';
+import 'package:app/features/auth/presentation/auth_controller.dart';
 import 'package:app/core/theme/app_dimens.dart';
 import 'package:app/features/fridges/presentation/fridges_page.dart';
+import 'package:app/features/scanning/data/barcode_database_store.dart';
+import 'package:app/features/scanning/presentation/barcode_databases_page.dart';
 import 'package:app/features/settings/data/settings_controller.dart';
 import 'package:app/features/settings/domain/app_settings.dart';
 import 'package:app/features/settings/presentation/account_page.dart';
@@ -48,9 +52,12 @@ void showSettings(BuildContext context) {
 }
 
 class SettingsHome extends ConsumerWidget {
-  const SettingsHome({super.key, this.scrollController});
+  const SettingsHome({super.key, this.scrollController, this.isTab = false});
 
   final ScrollController? scrollController;
+
+  /// Shown as the Settings tab instead of in a sheet or pushed page.
+  final bool isTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,12 +65,19 @@ class SettingsHome extends ConsumerWidget {
     final settings =
         ref.watch(settingsControllerProvider).value ?? const AppSettings();
     final controller = ref.read(settingsControllerProvider.notifier);
+    final signedIn = ref.watch(authControllerProvider).value != null;
+    final scanning =
+        ref.watch(featureEnabledProvider('barcodeScanning')).value ?? false;
+    final dbUpdates = scanning
+        ? ref.watch(outdatedDatabasesProvider).value?.length ?? 0
+        : 0;
     final monetization =
         ref.watch(featureEnabledProvider('monetizationApp')).value ?? false;
 
     return SettingsScaffold(
       title: l10n.settings,
       scrollController: scrollController,
+      isTab: isTab,
       children: [
         if (monetization)
           SettingsSection(
@@ -84,24 +98,34 @@ class SettingsHome extends ConsumerWidget {
         SettingsSection(
           label: l10n.accountSection,
           children: [
-            SettingsTile(
-              icon: LucideIcons.userRound,
-              title: l10n.userSettings,
-              showChevron: true,
-              onTap: () => pushSettingsPage(context, const AccountPage()),
-            ),
-            SettingsTile(
-              icon: LucideIcons.smartphone,
-              title: l10n.devices,
-              showChevron: true,
-              onTap: () => pushSettingsPage(context, const DevicesPage()),
-            ),
-            SettingsTile(
-              icon: LucideIcons.refrigerator,
-              title: l10n.fridgesManage,
-              showChevron: true,
-              onTap: () => pushSettingsPage(context, const FridgesPage()),
-            ),
+            if (!signedIn)
+              // A guest has no account to edit or devices to list.
+              SettingsTile(
+                icon: LucideIcons.logIn,
+                title: l10n.settingsSignInOrCreate,
+                subtitle: l10n.settingsGuestBody,
+                onTap: () => ref.read(guestModeProvider.notifier).leave(),
+              )
+            else ...[
+              SettingsTile(
+                icon: LucideIcons.userRound,
+                title: l10n.userSettings,
+                showChevron: true,
+                onTap: () => pushSettingsPage(context, const AccountPage()),
+              ),
+              SettingsTile(
+                icon: LucideIcons.smartphone,
+                title: l10n.devices,
+                showChevron: true,
+                onTap: () => pushSettingsPage(context, const DevicesPage()),
+              ),
+              SettingsTile(
+                icon: LucideIcons.refrigerator,
+                title: l10n.fridgesManage,
+                showChevron: true,
+                onTap: () => pushSettingsPage(context, const FridgesPage()),
+              ),
+            ],
           ],
         ),
         SettingsSection(
@@ -159,6 +183,15 @@ class SettingsHome extends ConsumerWidget {
                 ),
               ),
             ),
+            if (scanning)
+              SettingsTile(
+                icon: LucideIcons.scanBarcode,
+                title: l10n.barcodeDatabases,
+                trailing: dbUpdates > 0 ? Badge.count(count: dbUpdates) : null,
+                showChevron: true,
+                onTap: () =>
+                    pushSettingsPage(context, const BarcodeDatabasesPage()),
+              ),
             SettingsTile(
               icon: LucideIcons.shieldCheck,
               title: l10n.privacyPolicy,

@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:app/core/api/api_client.dart';
 import 'package:app/core/featureflags/feature_flags.dart';
 import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/widgets/logo_mark.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/auth/data/apple_auth.dart';
 import 'package:app/features/auth/data/guest_mode.dart';
@@ -96,7 +97,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: LayoutBuilder(
             builder: (context, viewport) => SingleChildScrollView(
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: viewport.maxHeight),
+                // minWidth: the column is as wide as its form (max 430), so on a wider
+                // screen it would sit at the left edge.
+                constraints: BoxConstraints(
+                  minWidth: viewport.maxWidth,
+                  minHeight: viewport.maxHeight,
+                ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -294,28 +300,13 @@ class _Welcome extends StatelessWidget {
             padding: const EdgeInsets.only(left: 11.74, top: 11.74),
             child: Align(
               alignment: Alignment.topLeft,
-              child: SvgPicture.asset(
-                'assets/images/logo_mark.svg',
-                width: 85.31,
-                height: 86.77,
-              ),
+              child: const LogoMark(width: 85.31, height: 86.77),
             ),
           ),
         ),
         const SizedBox(height: 14),
         Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: 'Fridge',
-                style: AppText.brand(Colors.black, size: 32),
-              ),
-              TextSpan(
-                text: 'Friend',
-                style: AppText.brand(AppColors.brandPrimary, size: 32),
-              ),
-            ],
-          ),
+          brandWordmark(context, size: 32),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 18),

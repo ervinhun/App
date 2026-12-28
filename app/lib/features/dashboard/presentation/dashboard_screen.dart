@@ -10,7 +10,7 @@ import 'package:app/core/router/add_food_requests.dart';
 import 'package:app/core/router/app_router.dart';
 import 'package:app/core/router/expiring_requests.dart';
 import 'package:app/core/sync/sync_controller.dart';
-import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_palette.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/core/widgets/loading_screen.dart';
 import 'package:app/features/auth/presentation/auth_controller.dart';
@@ -364,9 +364,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return ScaffoldMessenger(
       key: _messenger,
       child: Scaffold(
-        backgroundColor: AppColors.canvas,
+        backgroundColor: context.palette.canvas,
         body: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle.dark,
+          value: Theme.of(context).brightness == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark,
           child: SafeArea(
             bottom: false,
             // Pulling down fetches what others changed in the fridge space.
@@ -442,7 +444,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         style: AppText.nunito(
                           14,
                           FontWeight.w600,
-                          AppColors.textSecondary,
+                          context.palette.textSecondary,
                         ),
                       ),
                     ),

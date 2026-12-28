@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_palette.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/domain/food_images.dart';
 import 'package:app/features/food/domain/food_item.dart';
@@ -43,7 +44,7 @@ class FoodCard extends StatelessWidget {
         minHeight: compact || urgency != ExpiryUrgency.soon ? 88 : 100,
       ),
       padding: const EdgeInsets.all(12),
-      color: AppColors.surface,
+      color: context.palette.surface,
       child: compact ? _buildCompact(statusColor) : _buildRow(statusColor),
     );
   }
@@ -116,7 +117,7 @@ class _FoodIcon extends StatelessWidget {
       height: 60,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.surface.withValues(alpha: 0.7),
+        color: context.palette.surface.withValues(alpha: 0.7),
         borderRadius: BorderRadius.circular(12),
       ),
       child: FoodImage(
@@ -125,7 +126,7 @@ class _FoodIcon extends StatelessWidget {
         fallback: Icon(
           item.icon,
           size: 30,
-          color: AppColors.brandPrimary,
+          color: context.palette.brandPrimary,
           semanticLabel: item.productType,
         ),
       ),
@@ -159,8 +160,8 @@ class _CategoryBadge extends StatelessWidget {
     width: 24,
     height: 24,
     padding: const EdgeInsets.all(4),
-    decoration: const BoxDecoration(
-      color: AppColors.surface,
+    decoration: BoxDecoration(
+      color: context.palette.surface,
       shape: BoxShape.circle,
       boxShadow: [
         BoxShadow(
@@ -188,7 +189,11 @@ class _Details extends StatelessWidget {
       children: [
         Text(
           item.name,
-          style: AppText.nunito(15, FontWeight.w800, AppColors.textPrimary),
+          style: AppText.nunito(
+            15,
+            FontWeight.w800,
+            context.palette.textPrimary,
+          ),
         ),
         const SizedBox(height: 3),
         Text(
@@ -198,7 +203,11 @@ class _Details extends StatelessWidget {
                 ? context.l10n.foodUnopened
                 : context.l10n.foodOpenedOn(openedOn),
           ].join(' · '),
-          style: AppText.nunito(12, FontWeight.w500, AppColors.brandPrimary),
+          style: AppText.nunito(
+            12,
+            FontWeight.w500,
+            context.palette.brandPrimary,
+          ),
         ),
         if (openedExpiresOn != null) ...[
           const SizedBox(height: 4),
@@ -220,17 +229,17 @@ class _ExpirySticker extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
     decoration: BoxDecoration(
-      color: AppColors.surfaceBlue,
-      border: Border.all(color: AppColors.textSecondary),
+      color: context.palette.surfaceBlue,
+      border: Border.all(color: context.palette.textSecondary),
       borderRadius: BorderRadius.circular(100),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(
+        Icon(
           LucideIcons.alarmClock,
           size: 11,
-          color: AppColors.brandAccent,
+          color: context.palette.brandAccent,
         ),
         const SizedBox(width: 4),
         Flexible(
@@ -238,7 +247,11 @@ class _ExpirySticker extends StatelessWidget {
             '${_shortDate(context).format(from)} → ${_shortDate(context).format(to)}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppText.nunito(10, FontWeight.w700, AppColors.brandPrimary),
+            style: AppText.nunito(
+              10,
+              FontWeight.w700,
+              context.palette.brandPrimary,
+            ),
           ),
         ),
       ],
@@ -270,7 +283,11 @@ class _ExpiryIndicator extends StatelessWidget {
         const SizedBox(height: 1),
         Text(
           _shortDate(context).format(item.expiresOn),
-          style: AppText.nunito(10, FontWeight.w500, AppColors.brandPrimary),
+          style: AppText.nunito(
+            10,
+            FontWeight.w500,
+            context.palette.brandPrimary,
+          ),
         ),
       ],
     );

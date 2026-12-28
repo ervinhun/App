@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sentry_dio/sentry_dio.dart';
 
 import 'package:app/core/api/api_config.dart';
 import 'package:app/core/api/auth_interceptor.dart';
@@ -8,13 +9,15 @@ import 'package:app/core/auth/token_storage.dart';
 import 'package:app/features/auth/presentation/auth_controller.dart';
 import 'package:app/l10n/l10n.dart';
 
+// addSentry: requests become breadcrumbs. Failed requests aren't reported by
+// it: an offline phone fails every request, and that is expected here.
 Dio _backendDio() => Dio(
   BaseOptions(
     baseUrl: ApiConfig.baseUrl,
     connectTimeout: const Duration(seconds: 10),
     receiveTimeout: const Duration(seconds: 15),
   ),
-);
+)..addSentry(captureFailedRequests: false);
 
 /// Dio for the FridgeFriend backend. See [AuthInterceptor] for how it handles
 /// the access token.
