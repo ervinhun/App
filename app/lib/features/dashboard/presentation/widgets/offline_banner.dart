@@ -4,7 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/sync/connectivity.dart';
 import 'package:app/core/sync/sync_controller.dart';
-import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_palette.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/l10n/l10n.dart';
 
@@ -23,17 +23,17 @@ class OfflineBanner extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.surfaceBlue,
-          border: Border.all(color: AppColors.textSecondary),
+          color: context.palette.surfaceBlue,
+          border: Border.all(color: context.palette.textSecondary),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           spacing: 8,
           children: [
-            const Icon(
+            Icon(
               LucideIcons.cloudOff,
               size: 18,
-              color: AppColors.brandAccent,
+              color: context.palette.brandAccent,
             ),
             Expanded(
               child: Text(
@@ -45,7 +45,7 @@ class OfflineBanner extends ConsumerWidget {
                 style: AppText.nunito(
                   12,
                   FontWeight.w600,
-                  AppColors.brandPrimary,
+                  context.palette.brandPrimary,
                 ),
               ),
             ),

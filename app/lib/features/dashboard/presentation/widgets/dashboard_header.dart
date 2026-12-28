@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/l10n/l10n.dart';
+import 'package:app/core/theme/app_palette.dart';
 
 /// The logo, fridge switcher and notifications.
 class DashboardHeader extends StatelessWidget {
@@ -91,13 +92,17 @@ class _FridgeSwitcher extends StatelessWidget {
       children: [
         Text(
           name,
-          style: AppText.nunito(12, FontWeight.w700, AppColors.brandAccent),
+          style: AppText.nunito(
+            12,
+            FontWeight.w700,
+            context.palette.brandAccent,
+          ),
         ),
         const SizedBox(width: 5),
-        const Icon(
+        Icon(
           LucideIcons.chevronDown,
           size: 11,
-          color: AppColors.brandAccent,
+          color: context.palette.brandAccent,
         ),
       ],
     ),
@@ -122,11 +127,11 @@ class _NotificationsButton extends StatelessWidget {
         dimension: 38,
         child: Stack(
           children: [
-            const Center(
+            Center(
               child: Icon(
                 LucideIcons.bell,
                 size: 18,
-                color: AppColors.brandAccent,
+                color: context.palette.brandAccent,
               ),
             ),
             if (hasUnread)
@@ -138,7 +143,7 @@ class _NotificationsButton extends StatelessWidget {
                   height: 7,
                   decoration: BoxDecoration(
                     color: AppColors.statusSoon,
-                    border: Border.all(color: AppColors.surface),
+                    border: Border.all(color: context.palette.surface),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -164,9 +169,9 @@ class _OutlinedPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.surfaceBlue,
-    shape: const StadiumBorder(
-      side: BorderSide(color: AppColors.textSecondary),
+    color: context.palette.surfaceBlue,
+    shape: StadiumBorder(
+      side: BorderSide(color: context.palette.textSecondary),
     ),
     clipBehavior: Clip.antiAlias,
     child: InkWell(

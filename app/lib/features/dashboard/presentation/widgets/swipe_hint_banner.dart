@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/storage/hint_storage.dart';
-import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_palette.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/l10n/l10n.dart';
 
@@ -35,13 +35,13 @@ class SwipeHintBanner extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
     decoration: BoxDecoration(
-      color: AppColors.surfaceBlue,
-      border: Border.all(color: AppColors.textSecondary),
+      color: context.palette.surfaceBlue,
+      border: Border.all(color: context.palette.textSecondary),
       borderRadius: BorderRadius.circular(14),
     ),
     child: Row(
       children: [
-        const Icon(LucideIcons.hand, size: 18, color: AppColors.brandAccent),
+        Icon(LucideIcons.hand, size: 18, color: context.palette.brandAccent),
         const SizedBox(width: 8),
         Expanded(
           child: Text.rich(
@@ -52,23 +52,27 @@ class SwipeHintBanner extends StatelessWidget {
                   style: AppText.nunito(
                     12,
                     FontWeight.w800,
-                    AppColors.textPrimary,
+                    context.palette.textPrimary,
                   ),
                 ),
                 TextSpan(text: context.l10n.dashboardSwipeHintBody),
               ],
             ),
-            style: AppText.nunito(12, FontWeight.w600, AppColors.brandPrimary),
+            style: AppText.nunito(
+              12,
+              FontWeight.w600,
+              context.palette.brandPrimary,
+            ),
           ),
         ),
         IconButton(
           tooltip: context.l10n.dashboardSwipeHintClose,
           onPressed: onClose,
           visualDensity: VisualDensity.compact,
-          icon: const Icon(
+          icon: Icon(
             LucideIcons.x,
             size: 18,
-            color: AppColors.textSecondary,
+            color: context.palette.textSecondary,
           ),
         ),
       ],
