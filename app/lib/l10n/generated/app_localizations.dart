@@ -1357,6 +1357,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The downloaded database is not valid.'**
   String get databaseInvalid;
+
+  /// No description provided for @settingsTestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent: {body}'**
+  String settingsTestSent(String body);
 }
 
 class _AppLocalizationsDelegate

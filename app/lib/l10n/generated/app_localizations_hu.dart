@@ -812,4 +812,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get databaseInvalid => 'A letöltött adatbázis érvénytelen.';
+
+  @override
+  String settingsTestSent(String body) {
+    return 'Elküldve: $body';
+  }
 }

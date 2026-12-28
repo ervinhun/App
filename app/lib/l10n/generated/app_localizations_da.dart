@@ -812,4 +812,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get databaseInvalid => 'Den downloadede database er ikke gyldig.';
+
+  @override
+  String settingsTestSent(String body) {
+    return 'Sendt: $body';
+  }
 }

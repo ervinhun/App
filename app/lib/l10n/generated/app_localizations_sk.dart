@@ -233,7 +233,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String dashboardCantAddTo(String space) {
-    return 'Do $space nemôžete pridávať jedlo.';
+    return 'Nemôžete pridávať jedlo do: $space.';
   }
 
   @override
@@ -821,4 +821,9 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get databaseInvalid => 'Stiahnutá databáza je neplatná.';
+
+  @override
+  String settingsTestSent(String body) {
+    return 'Odoslané: $body';
+  }
 }

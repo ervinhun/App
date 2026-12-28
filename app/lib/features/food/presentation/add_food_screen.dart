@@ -168,8 +168,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
       if (!_datePicked) _bestBefore = null;
       _typeNote = type == null
           ? null
-          : "${type.name} isn't usually kept in the ${_storage.name}. "
-                'Choose what it is again.';
+          : context.l10n.addFoodTypeNotKeptIn(_storage.name, type.name);
     }
   }
 

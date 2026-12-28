@@ -23,7 +23,7 @@ Future<void> sendTestNotification(BuildContext context, WidgetRef ref) async {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('Sent: $body'),
+          content: Text(l10n.settingsTestSent(body)),
           persist: false,
           duration: const Duration(seconds: 5),
         ),

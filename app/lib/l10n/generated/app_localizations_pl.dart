@@ -379,7 +379,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String foodDetailsExpiredDaysAgo(int days) {
-    return 'minęło $days d. temu';
+    return 'termin minął $days d. temu';
   }
 
   @override
@@ -822,4 +822,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get databaseInvalid => 'Pobrana baza jest nieprawidłowa.';
+
+  @override
+  String settingsTestSent(String body) {
+    return 'Wysłano: $body';
+  }
 }
