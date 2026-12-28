@@ -8,6 +8,7 @@ import 'package:app/features/auth/data/guest_mode.dart';
 import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:app/features/food/data/food_items_controller.dart';
 import 'package:app/features/food/data/product_catalog_api.dart';
+import 'package:app/features/food/data/sample_food.dart';
 import 'package:app/features/food/presentation/add_food_screen.dart';
 import 'package:app/features/notifications/data/background_refresh.dart';
 import 'package:app/features/notifications/data/notification_api.dart';
@@ -24,6 +25,7 @@ import 'core/db/test_database.dart';
 import 'core/storage/fake_hint_storage.dart';
 import 'features/notifications/fakes.dart';
 import 'features/auth/fakes.dart';
+import 'features/fridges/fakes.dart';
 import 'features/food/food_store_test.dart' show food;
 
 void main() {
@@ -43,6 +45,10 @@ void main() {
           googleAuthProvider.overrideWithValue(FakeGoogleAuth()),
           hintStorageProvider.overrideWithValue(FakeHintStorage()),
           guestStorageProvider.overrideWithValue(guests),
+          // The app starts empty; this is the food already on the phone.
+          initialFoodProvider.overrideWithValue([
+            food('chicken', name: 'Chicken breasts'),
+          ]),
           productTypesProvider.overrideWith((ref) => Stream.value(const [])),
           notificationServiceProvider.overrideWithValue(
             FakeNotificationService(),
@@ -52,6 +58,7 @@ void main() {
           notificationApiProvider.overrideWithValue(
             FakeNotificationApi(fails: true),
           ),
+          ...fridgeOverrides(),
           featureEnabledProvider.overrideWith(
             (ref, feature) => feature == 'emailLogin',
           ),

@@ -26,8 +26,8 @@ abstract final class AppTheme {
     ),
   );
 
-  /// Only the settings screens follow it so far: the rest of the app still
-  /// reads [AppColors] directly.
+  /// The settings screens, the dashboard and the sheets follow it so far
+  /// (see AppPalette): the rest of the app still reads [AppColors] directly.
   static ThemeData get dark => ThemeData(
     colorScheme: ColorScheme.fromSeed(
       brightness: Brightness.dark,
@@ -40,5 +40,15 @@ abstract final class AppTheme {
     ),
     scaffoldBackgroundColor: AppColors.darkCanvas,
     fontFamily: 'Nunito',
+    // Every sheet (see showAppSheet), as in [light].
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: AppColors.darkCanvas,
+      showDragHandle: true,
+      dragHandleColor: AppColors.darkTextSecondary,
+      dragHandleSize: Size(40, 4),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+    ),
   );
 }

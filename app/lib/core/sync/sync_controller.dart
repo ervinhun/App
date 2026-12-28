@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
@@ -60,7 +60,8 @@ class SyncStatus {
 /// takes the backend's list as the truth for everything else.
 ///
 /// Runs when a change is made, when the user signs in, when the connection
-/// comes back, and on a timer after a failure. Only for a signed-in user: a
+/// comes back, and on a timer after a failure; [syncRefreshProvider] also runs
+/// it to fetch what others changed. Only for a signed-in user: a
 /// guest's changes stay queued, and are uploaded if they sign in.
 class SyncController extends Notifier<SyncStatus> {
   static const _firstRetry = Duration(seconds: 5);
@@ -294,3 +295,20 @@ class _UserChanged implements Exception {
 final syncControllerProvider = NotifierProvider<SyncController, SyncStatus>(
   SyncController.new,
 );
+
+/// Fetches what others changed in a shared fridge space: every minute while
+/// the app is in the foreground, and on return to it. Watch it once near the
+/// root (see `FridgeFriendApp`).
+final syncRefreshProvider = Provider<void>((ref) {
+  void sync() => unawaited(ref.read(syncControllerProvider.notifier).syncNow());
+  final timer = Timer.periodic(const Duration(minutes: 1), (_) {
+    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      sync();
+    }
+  });
+  final listener = AppLifecycleListener(onResume: sync);
+  ref.onDispose(() {
+    timer.cancel();
+    listener.dispose();
+  });
+});
