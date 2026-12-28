@@ -233,7 +233,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String dashboardCantAddTo(String space) {
-    return 'Do $space nemôžete pridávať jedlo.';
+    return 'Nemôžete pridávať jedlo do: $space.';
   }
 
   @override
@@ -823,39 +823,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get databaseInvalid => 'Stiahnutá databáza je neplatná.';
 
   @override
-  String get settingsTitle => 'Nastavenia';
-
-  @override
-  String get settingsAccount => 'Účet';
-
-  @override
-  String settingsSignedInAs(String name) {
-    return 'Ste prihlásení ako $name';
-  }
-
-  @override
-  String get settingsCreateContainerOn => 'createContainer je zapnuté';
-
-  @override
-  String get settingsFridges => 'Vaše chladničky';
-
-  @override
-  String get settingsFridgesComingSoon =>
-      'Správa chladničiek bude čoskoro k dispozícii.';
-
-  @override
-  String get settingsSendTest => 'Odoslať testovacie upozornenie';
-
-  @override
   String settingsTestSent(String body) {
     return 'Odoslané: $body';
   }
-
-  @override
-  String get settingsTest1Enabled => 'Funkcia test1 je zapnutá';
-
-  @override
-  String get settingsTest1Dialog => 'Toto je zapnuté';
 
   @override
   String get fridgesManage => 'Spravovať chladničky';

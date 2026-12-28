@@ -379,7 +379,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String foodDetailsExpiredDaysAgo(int days) {
-    return 'minęło $days d. temu';
+    return 'termin minął $days d. temu';
   }
 
   @override
@@ -824,38 +824,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get databaseInvalid => 'Pobrana baza jest nieprawidłowa.';
 
   @override
-  String get settingsTitle => 'Ustawienia';
-
-  @override
-  String get settingsAccount => 'Konto';
-
-  @override
-  String settingsSignedInAs(String name) {
-    return 'Zalogowano jako $name';
-  }
-
-  @override
-  String get settingsCreateContainerOn => 'Tworzenie pokoi jest włączone';
-
-  @override
-  String get settingsFridges => 'Twoje lodówki';
-
-  @override
-  String get settingsFridgesComingSoon => 'Zarządzanie lodówkami już wkrótce.';
-
-  @override
-  String get settingsSendTest => 'Wyślij testowe powiadomienie';
-
-  @override
   String settingsTestSent(String body) {
     return 'Wysłano: $body';
   }
-
-  @override
-  String get settingsTest1Enabled => 'Funkcja test1 jest włączona';
-
-  @override
-  String get settingsTest1Dialog => 'To jest włączone';
 
   @override
   String get fridgesManage => 'Zarządzaj lodówkami';

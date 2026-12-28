@@ -814,39 +814,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get databaseInvalid => 'Den downloadede database er ikke gyldig.';
 
   @override
-  String get settingsTitle => 'Indstillinger';
-
-  @override
-  String get settingsAccount => 'Konto';
-
-  @override
-  String settingsSignedInAs(String name) {
-    return 'Logget ind som $name';
-  }
-
-  @override
-  String get settingsCreateContainerOn => 'createContainer er slået til';
-
-  @override
-  String get settingsFridges => 'Dine køleskabe';
-
-  @override
-  String get settingsFridgesComingSoon =>
-      'Administration af køleskabe kommer snart.';
-
-  @override
-  String get settingsSendTest => 'Send testnotifikation';
-
-  @override
   String settingsTestSent(String body) {
     return 'Sendt: $body';
   }
-
-  @override
-  String get settingsTest1Enabled => 'Funktionen test1 er slået til';
-
-  @override
-  String get settingsTest1Dialog => 'Dette er slået til';
 
   @override
   String get fridgesManage => 'Administrer køleskabe';

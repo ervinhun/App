@@ -471,20 +471,6 @@
     }
   },
   "databaseInvalid": "The downloaded database is not valid.",
-  "settingsTitle": "Settings",
-  "settingsAccount": "Account",
-  "settingsSignedInAs": "Signed in as {name}",
-  "@settingsSignedInAs": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsCreateContainerOn": "createContainer is on",
-  "settingsFridges": "Your fridges",
-  "settingsFridgesComingSoon": "Fridge management is coming soon.",
-  "settingsSendTest": "Send test notification",
   "settingsTestSent": "Sent: {body}",
   "@settingsTestSent": {
     "placeholders": {
@@ -493,8 +479,6 @@
       }
     }
   },
-  "settingsTest1Enabled": "Feature test1 is enabled",
-  "settingsTest1Dialog": "This is enabled",
   "fridgesManage": "Manage fridges",
   "fridgeRenameTitle": "Rename fridge space",
   "fridgeYourRole": "Your role",

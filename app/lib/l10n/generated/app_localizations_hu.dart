@@ -814,38 +814,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get databaseInvalid => 'A letöltött adatbázis érvénytelen.';
 
   @override
-  String get settingsTitle => 'Beállítások';
-
-  @override
-  String get settingsAccount => 'Fiók';
-
-  @override
-  String settingsSignedInAs(String name) {
-    return 'Bejelentkezve: $name';
-  }
-
-  @override
-  String get settingsCreateContainerOn => 'A createContainer be van kapcsolva';
-
-  @override
-  String get settingsFridges => 'Hűtőid';
-
-  @override
-  String get settingsFridgesComingSoon => 'A hűtők kezelése hamarosan érkezik.';
-
-  @override
-  String get settingsSendTest => 'Teszt értesítés küldése';
-
-  @override
   String settingsTestSent(String body) {
     return 'Elküldve: $body';
   }
-
-  @override
-  String get settingsTest1Enabled => 'A test1 funkció be van kapcsolva';
-
-  @override
-  String get settingsTest1Dialog => 'Ez be van kapcsolva';
 
   @override
   String get fridgesManage => 'Hűtők kezelése';
