@@ -13,5 +13,7 @@ class AppSettings {
     Locale('en'): 'English',
     Locale('hu'): 'Magyar',
     Locale('da'): 'Dansk',
+    Locale('pl'): 'Polski',
+    Locale('sk'): 'Slovenčina',
   };
 }
