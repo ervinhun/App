@@ -16,10 +16,8 @@ name: CD - Build & Distribute Android
 #     as a run artifact right now without failing, and start signing for
 #     real + distributing to testers the moment those secrets are added,
 #     with no further workflow change needed.
-#   - android/app/build.gradle.kts still signs release builds with the
-#     debug key (its own TODO comment says so) — key.properties written
-#     below isn't actually read by Gradle yet. Wire that up once a real
-#     keystore exists, alongside adding the KEYSTORE_* secrets.
+#   - android/app/build.gradle.kts signs release builds with android/key.properties
+#     (written below) when it exists, and falls back to the debug key otherwise.
 
 on:
   workflow_run:
@@ -126,11 +124,17 @@ jobs:
 
       - name: Create key.properties
         if: steps.signing.outputs.configured == 'true'
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}" > android/key.properties
-          echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> android/key.properties
-          echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> android/key.properties
-          echo "storeFile=keystore.jks" >> android/key.properties
+          {
+            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+            printf 'keyAlias=%s\n' "$KEY_ALIAS"
+            echo 'storeFile=keystore.jks'
+          } > android/key.properties
 
       - name: Check build configuration
         env:
@@ -169,7 +173,6 @@ jobs:
         run: dart run sentry_dart_plugin
 
       # Once the KEYSTORE_* secrets exist, a release signed with the debug key means Gradle ignored key.properties
-      # (android/app/build.gradle.kts still signs release builds with the debug key: wire key.properties up first)
       - name: Check the APK is not signed with the debug key
         if: steps.signing.outputs.configured == 'true'
         run: |
