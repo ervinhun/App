@@ -479,5 +479,13 @@
       }
     }
   },
-  "databaseInvalid": "The downloaded database is not valid."
+  "databaseInvalid": "The downloaded database is not valid.",
+  "settingsTestSent": "Sent: {body}",
+  "@settingsTestSent": {
+    "placeholders": {
+      "body": {
+        "type": "String"
+      }
+    }
+  }
 }

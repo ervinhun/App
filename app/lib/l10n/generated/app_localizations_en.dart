@@ -825,4 +825,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get databaseInvalid => 'The downloaded database is not valid.';
+
+  @override
+  String settingsTestSent(String body) {
+    return 'Sent: $body';
+  }
 }
