@@ -152,10 +152,10 @@ jobs:
           esac
 
       - name: Build APK
-        run: flutter build apk --release --obfuscate --split-debug-info=build/symbols --build-number=${{ steps.version.outputs.BUILD_NUMBER }} --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }} --dart-define=SENTRY_DSN=${{ vars.SENTRY_DSN }} --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
+        run: flutter build apk --release --obfuscate --split-debug-info=build/symbols --build-number=${{ steps.version.outputs.BUILD_NUMBER }} --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }} --dart-define=SENTRY_DSN=${{ vars.SENTRY_DSN }} --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }} --dart-define=FEATUREHUB_URL=${{ vars.FEATUREHUB_URL }} --dart-define=FEATUREHUB_API_KEY=${{ vars.FEATUREHUB_API_KEY }}
 
       - name: Build appBundle
-        run: flutter build appbundle --release --obfuscate --split-debug-info=build/symbols --build-number=${{ steps.version.outputs.BUILD_NUMBER }} --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }} --dart-define=SENTRY_DSN=${{ vars.SENTRY_DSN }} --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
+        run: flutter build appbundle --release --obfuscate --split-debug-info=build/symbols --build-number=${{ steps.version.outputs.BUILD_NUMBER }} --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }} --dart-define=SENTRY_DSN=${{ vars.SENTRY_DSN }} --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }} --dart-define=FEATUREHUB_URL=${{ vars.FEATUREHUB_URL }} --dart-define=FEATUREHUB_API_KEY=${{ vars.FEATUREHUB_API_KEY }}
 
       # Without the symbols, the obfuscated crashes in Sentry can't be read.
       - name: Check for Sentry secrets

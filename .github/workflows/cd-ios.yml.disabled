@@ -101,7 +101,9 @@ jobs:
             --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }} \
             --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }} \
             --dart-define=GOOGLE_IOS_CLIENT_ID=${{ vars.GOOGLE_IOS_CLIENT_ID }} \
-            --dart-define=SENTRY_DSN=${{ vars.SENTRY_DSN }}
+            --dart-define=SENTRY_DSN=${{ vars.SENTRY_DSN }} \
+            --dart-define=FEATUREHUB_URL=${{ vars.FEATUREHUB_URL }} \
+            --dart-define=FEATUREHUB_API_KEY=${{ vars.FEATUREHUB_API_KEY }}
 
       - name: Check for Sentry secrets
         id: sentry
