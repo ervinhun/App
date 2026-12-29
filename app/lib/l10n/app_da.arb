@@ -141,6 +141,7 @@
   "addFoodAddTo": "{storage, select, fridge{Tilføj til køleskab} freezer{Tilføj til fryser} pantry{Tilføj til spisekammer} other{}}",
   "typePickerTitle": "Hvad er det?",
   "typePickerKeepsIn": "{storage, select, fridge{Mad, der kan opbevares i køleskabet} freezer{Mad, der kan opbevares i fryseren} pantry{Mad, der kan opbevares i spisekammeret} other{}}",
+  "typePickerGroup": "{group, select, meatFish{Kød & fisk} dairyEggs{Mejeri & æg} fruitVeg{Frugt & grønt} breadGrains{Brød & korn} cupboard{Kolonial} drinks{Drikkevarer} other{Andet}}",
   "typePickerSearchAll": "Søg i alle typer",
   "typePickerSearchOther": "Søg i andet",
   "typePickerSearchCategory": "Søg i {category}",

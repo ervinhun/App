@@ -569,6 +569,20 @@ class AppLocalizationsSk extends AppLocalizations {
   String get typePickerOtherCategory => 'Iné';
 
   @override
+  String typePickerGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(group, {
+      'meatFish': 'Mäso a ryby',
+      'dairyEggs': 'Mliečne výrobky a vajcia',
+      'fruitVeg': 'Ovocie a zelenina',
+      'breadGrains': 'Pečivo a obilniny',
+      'cupboard': 'Trvanlivé potraviny',
+      'drinks': 'Nápoje',
+      'other': 'Ostatné',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String typePickerTypeCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

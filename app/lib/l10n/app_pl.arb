@@ -97,6 +97,7 @@
   "addFoodAddTo": "{storage, select, fridge{Dodaj do lodówki} freezer{Dodaj do zamrażarki} pantry{Dodaj do spiżarni} other{}}",
   "typePickerTitle": "Co to jest?",
   "typePickerKeepsIn": "{storage, select, fridge{Jedzenie do przechowywania w lodówce} freezer{Jedzenie do przechowywania w zamrażarce} pantry{Jedzenie do przechowywania w spiżarni} other{}}",
+  "typePickerGroup": "{group, select, meatFish{Mięso i ryby} dairyEggs{Nabiał i jajka} fruitVeg{Owoce i warzywa} breadGrains{Pieczywo i zboża} cupboard{Produkty suche} drinks{Napoje} other{Inne}}",
   "typePickerSearchAll": "Szukaj we wszystkich rodzajach",
   "typePickerSearchOther": "Szukaj w innych",
   "typePickerSearchCategory": "Szukaj: {category}",

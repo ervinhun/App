@@ -97,6 +97,7 @@
   "addFoodAddTo": "{storage, select, fridge{Pridať do chladničky} freezer{Pridať do mrazničky} pantry{Pridať do špajze} other{}}",
   "typePickerTitle": "Čo to je?",
   "typePickerKeepsIn": "{storage, select, fridge{Jedlo na uskladnenie v chladničke} freezer{Jedlo na uskladnenie v mrazničke} pantry{Jedlo na uskladnenie v špajzi} other{}}",
+  "typePickerGroup": "{group, select, meatFish{Mäso a ryby} dairyEggs{Mliečne výrobky a vajcia} fruitVeg{Ovocie a zelenina} breadGrains{Pečivo a obilniny} cupboard{Trvanlivé potraviny} drinks{Nápoje} other{Ostatné}}",
   "typePickerSearchAll": "Hľadať vo všetkých druhoch",
   "typePickerSearchOther": "Hľadať v iných",
   "typePickerSearchCategory": "Hľadať: {category}",

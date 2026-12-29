@@ -565,13 +565,13 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String typePickerGroup(String group) {
     String _temp0 = intl.Intl.selectLogic(group, {
-      'meatFish': 'Meat & Fish',
-      'dairyEggs': 'Dairy & Eggs',
-      'fruitVeg': 'Fruit & Veg',
-      'breadGrains': 'Bread & Grains',
-      'cupboard': 'Cupboard',
-      'drinks': 'Drinks',
-      'other': 'Other',
+      'meatFish': 'Kød & fisk',
+      'dairyEggs': 'Mejeri & æg',
+      'fruitVeg': 'Frugt & grønt',
+      'breadGrains': 'Brød & korn',
+      'cupboard': 'Kolonial',
+      'drinks': 'Drikkevarer',
+      'other': 'Andet',
     });
     return '$_temp0';
   }

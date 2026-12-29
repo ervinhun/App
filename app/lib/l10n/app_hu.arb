@@ -141,6 +141,7 @@
   "addFoodAddTo": "{storage, select, fridge{Hozzáadás a hűtőhöz} freezer{Hozzáadás a fagyasztóhoz} pantry{Hozzáadás a spájzhoz} other{}}",
   "typePickerTitle": "Mi ez?",
   "typePickerKeepsIn": "{storage, select, fridge{Hűtőben tárolható ételek} freezer{Fagyasztóban tárolható ételek} pantry{Spájzban tárolható ételek} other{}}",
+  "typePickerGroup": "{group, select, meatFish{Hús és hal} dairyEggs{Tejtermék és tojás} fruitVeg{Gyümölcs és zöldség} breadGrains{Pékáru és gabona} cupboard{Szárazáru} drinks{Italok} other{Egyéb}}",
   "typePickerSearchAll": "Keresés az összes típusban",
   "typePickerSearchOther": "Keresés: egyéb",
   "typePickerSearchCategory": "Keresés: {category}",
