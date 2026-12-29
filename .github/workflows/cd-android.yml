@@ -10,9 +10,10 @@ name: CD - Build & Distribute Android
 #     l10n.yaml or freezed/drift sources exist yet. Add them back once
 #     those are set up.
 #   - Signing (KEYSTORE_*) is gated on the secret being set: without it the
-#     workflow builds a debug-signed APK/AAB and uploads it as a run
-#     artifact; with it, android/app/build.gradle.kts signs the release
-#     build with the keystore written to android/key.properties below.
+#     workflow builds a debug-signed APK/AAB; with it, android/app/build.gradle.kts
+#     signs the release build with the keystore written to android/key.properties
+#     below. Either way the files are attached to the GitHub release matching the
+#     pubspec version if there is one, and uploaded as a run artifact if not.
 
 on:
   workflow_run:
