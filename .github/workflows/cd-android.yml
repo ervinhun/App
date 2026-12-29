@@ -9,17 +9,10 @@ name: CD - Build & Distribute Android
 #   - build_runner/gen-l10n steps are left out, same reason as ci.yml: no
 #     l10n.yaml or freezed/drift sources exist yet. Add them back once
 #     those are set up.
-#   - Signing (KEYSTORE_*) and Firebase App Distribution
-#     (FIREBASE_APP_ID / FIREBASE_SERVICE_CREDENTIALS) secrets don't exist
-#     yet, so those steps are each gated on their secret actually being
-#     set — this lets the workflow build & upload a debug-signed APK/AAB
-#     as a run artifact right now without failing, and start signing for
-#     real + distributing to testers the moment those secrets are added,
-#     with no further workflow change needed.
-#   - android/app/build.gradle.kts still signs release builds with the
-#     debug key (its own TODO comment says so) — key.properties written
-#     below isn't actually read by Gradle yet. Wire that up once a real
-#     keystore exists, alongside adding the KEYSTORE_* secrets.
+#   - Signing (KEYSTORE_*) is gated on the secret being set: without it the
+#     workflow builds a debug-signed APK/AAB and uploads it as a run
+#     artifact; with it, android/app/build.gradle.kts signs the release
+#     build with the keystore written to android/key.properties below.
 
 on:
   workflow_run:
@@ -169,7 +162,6 @@ jobs:
         run: dart run sentry_dart_plugin
 
       # Once the KEYSTORE_* secrets exist, a release signed with the debug key means Gradle ignored key.properties
-      # (android/app/build.gradle.kts still signs release builds with the debug key: wire key.properties up first)
       - name: Check the APK is not signed with the debug key
         if: steps.signing.outputs.configured == 'true'
         run: |
@@ -184,21 +176,6 @@ jobs:
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk "dist/${{ steps.version.outputs.BASENAME }}.apk"
           cp build/app/outputs/bundle/release/app-release.aab "dist/${{ steps.version.outputs.BASENAME }}.aab"
-
-      - name: Check for Firebase App Distribution secrets
-        id: firebase
-        env:
-          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
-        run: echo "configured=$([ -n "$FIREBASE_APP_ID" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-
-      - name: Distribute to Firebase App Distribution testers
-        if: steps.firebase.outputs.configured == 'true'
-        uses: wzieba/Firebase-Distribution-Github-Action@bd494989dd4bec0343f78adee87fe66e48279ad6 # v1
-        with:
-          appId: ${{ secrets.FIREBASE_APP_ID }}
-          serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_CREDENTIALS }}
-          groups: testers
-          file: app/dist/${{ steps.version.outputs.BASENAME }}.apk
 
       - name: Look for a release matching the pubspec version
         id: release
