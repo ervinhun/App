@@ -99,10 +99,6 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   generate: true
-  # Firebase and Google Sign-In need different versions of gtm-session-fetcher
-  # under Swift Package Manager, so iOS uses CocoaPods.
-  config:
-    enable-swift-package-manager: false
 
   assets:
     - assets/images/
