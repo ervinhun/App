@@ -9,17 +9,11 @@ name: CD - Build & Distribute Android
 #   - build_runner/gen-l10n steps are left out, same reason as ci.yml: no
 #     l10n.yaml or freezed/drift sources exist yet. Add them back once
 #     those are set up.
-#   - Signing (KEYSTORE_*) and Firebase App Distribution
-#     (FIREBASE_APP_ID / FIREBASE_SERVICE_CREDENTIALS) secrets don't exist
-#     yet, so those steps are each gated on their secret actually being
-#     set — this lets the workflow build & upload a debug-signed APK/AAB
-#     as a run artifact right now without failing, and start signing for
-#     real + distributing to testers the moment those secrets are added,
-#     with no further workflow change needed.
-#   - android/app/build.gradle.kts still signs release builds with the
-#     debug key (its own TODO comment says so) — key.properties written
-#     below isn't actually read by Gradle yet. Wire that up once a real
-#     keystore exists, alongside adding the KEYSTORE_* secrets.
+#   - Signing (KEYSTORE_*) is gated on the secret being set: without it the
+#     workflow builds a debug-signed APK/AAB; with it, android/app/build.gradle.kts
+#     signs the release build with the keystore written to android/key.properties
+#     below. Either way the files are attached to the GitHub release matching the
+#     pubspec version if there is one, and uploaded as a run artifact if not.
 
 on:
   workflow_run:
@@ -126,11 +120,17 @@ jobs:
 
       - name: Create key.properties
         if: steps.signing.outputs.configured == 'true'
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}" > android/key.properties
-          echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> android/key.properties
-          echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> android/key.properties
-          echo "storeFile=keystore.jks" >> android/key.properties
+          {
+            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+            printf 'keyAlias=%s\n' "$KEY_ALIAS"
+            echo 'storeFile=keystore.jks'
+          } > android/key.properties
 
       - name: Check build configuration
         env:
@@ -148,10 +148,10 @@ jobs:
           esac
 
       - name: Build APK
-        run: flutter build apk --release --obfuscate --split-debug-info=build/symbols --build-number=${{ steps.version.outputs.BUILD_NUMBER }} --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }} --dart-define=SENTRY_DSN=${{ vars.SENTRY_DSN }} --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
+        run: flutter build apk --release --obfuscate --split-debug-info=build/symbols --build-number=${{ steps.version.outputs.BUILD_NUMBER }} --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }} --dart-define=SENTRY_DSN=${{ vars.SENTRY_DSN }} --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }} --dart-define=FEATUREHUB_URL=${{ vars.FEATUREHUB_URL }} --dart-define=FEATUREHUB_API_KEY=${{ vars.FEATUREHUB_API_KEY }}
 
       - name: Build appBundle
-        run: flutter build appbundle --release --obfuscate --split-debug-info=build/symbols --build-number=${{ steps.version.outputs.BUILD_NUMBER }} --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }} --dart-define=SENTRY_DSN=${{ vars.SENTRY_DSN }} --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
+        run: flutter build appbundle --release --obfuscate --split-debug-info=build/symbols --build-number=${{ steps.version.outputs.BUILD_NUMBER }} --dart-define=GOOGLE_SERVER_CLIENT_ID=${{ vars.GOOGLE_SERVER_CLIENT_ID }} --dart-define=SENTRY_DSN=${{ vars.SENTRY_DSN }} --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }} --dart-define=FEATUREHUB_URL=${{ vars.FEATUREHUB_URL }} --dart-define=FEATUREHUB_API_KEY=${{ vars.FEATUREHUB_API_KEY }}
 
       # Without the symbols, the obfuscated crashes in Sentry can't be read.
       - name: Check for Sentry secrets
@@ -169,7 +169,6 @@ jobs:
         run: dart run sentry_dart_plugin
 
       # Once the KEYSTORE_* secrets exist, a release signed with the debug key means Gradle ignored key.properties
-      # (android/app/build.gradle.kts still signs release builds with the debug key: wire key.properties up first)
       - name: Check the APK is not signed with the debug key
         if: steps.signing.outputs.configured == 'true'
         run: |
@@ -184,21 +183,6 @@ jobs:
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk "dist/${{ steps.version.outputs.BASENAME }}.apk"
           cp build/app/outputs/bundle/release/app-release.aab "dist/${{ steps.version.outputs.BASENAME }}.aab"
-
-      - name: Check for Firebase App Distribution secrets
-        id: firebase
-        env:
-          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
-        run: echo "configured=$([ -n "$FIREBASE_APP_ID" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-
-      - name: Distribute to Firebase App Distribution testers
-        if: steps.firebase.outputs.configured == 'true'
-        uses: wzieba/Firebase-Distribution-Github-Action@bd494989dd4bec0343f78adee87fe66e48279ad6 # v1
-        with:
-          appId: ${{ secrets.FIREBASE_APP_ID }}
-          serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_CREDENTIALS }}
-          groups: testers
-          file: app/dist/${{ steps.version.outputs.BASENAME }}.apk
 
       - name: Look for a release matching the pubspec version
         id: release
