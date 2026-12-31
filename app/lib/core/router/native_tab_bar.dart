@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_palette.dart';
 
 /// A tab, or the action beside the tabs, in the navigation bar.
 class NativeTab {
@@ -91,7 +91,11 @@ class _NativeTabBarState extends State<NativeTabBar> {
             'tabs': [for (final tab in widget.tabs) tab.toMap()],
             'action': widget.action.toMap(),
             'selected': widget.selectedIndex,
-            'tint': AppColors.brandPrimary.toARGB32(),
+            'tint': context.palette.brandPrimary.toARGB32(),
+            // The icon on the Add button, and the capsule behind the tabs.
+            'onTint': context.palette.surface.toARGB32(),
+            'capsule': context.palette.surface.toARGB32(),
+            'dark': Theme.of(context).brightness == Brightness.dark,
             // The fonts Flutter draws the bar with elsewhere, so the icons
             // and labels look the same.
             'iconFont': 'packages/lucide_icons_flutter/assets/lucide.ttf',
