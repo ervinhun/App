@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/featureflags/feature_flags.dart';
 import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_palette.dart';
 import 'package:app/features/auth/presentation/auth_controller.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/core/utils/ids.dart';
@@ -321,7 +322,7 @@ class _BackButton extends StatelessWidget {
       onPressed: onTap,
       tooltip: context.l10n.commonBack,
       icon: const Icon(LucideIcons.arrowLeft, size: 24),
-      color: AppColors.brandPrimary,
+      color: context.palette.brandPrimary,
       // Lines the arrow up with the title below.
       style: IconButton.styleFrom(padding: EdgeInsets.zero),
       constraints: const BoxConstraints.tightFor(width: 40, height: 40),
