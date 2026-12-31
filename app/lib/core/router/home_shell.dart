@@ -60,9 +60,12 @@ class HomeShell extends ConsumerWidget {
     body: GuestFoodPrompt(child: shell),
     bottomNavigationBar: Theme.of(context).platform == TargetPlatform.iOS
         ? NativeTabBar(
-            // UIKit gets the labels once, when the view is made, so a new
-            // language makes a new view.
-            key: ValueKey(Localizations.localeOf(context)),
+            // UIKit gets the labels and colours once, when the view is made,
+            // so a new language or theme makes a new view.
+            key: ValueKey((
+              Localizations.localeOf(context),
+              Theme.of(context).brightness,
+            )),
             tabs: destinations(context.l10n),
             selectedIndex: shell.currentIndex,
             action: addAction(context.l10n),

@@ -84,10 +84,15 @@ final class NativeTabBarView: NSObject, FlutterPlatformView {
     let action = Item(args["action"] as? [String: Any], iconFont: iconFont)
     labelFont = (args["labelFont"] as? String).flatMap(Self.registerFont)
     let tint = (args["tint"] as? Int).map { UIColor(argb: $0) } ?? .tintColor
+    let onTint = (args["onTint"] as? Int).map { UIColor(argb: $0) } ?? .white
+    let capsuleColor = (args["capsule"] as? Int).map { UIColor(argb: $0) } ?? .white
+    let dark = args["dark"] as? Bool ?? false
     selected = args["selected"] as? Int ?? 0
 
     container = Container(frame: frame)
     container.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    // The app's theme, which can differ from the phone's: the glass and blur follow this.
+    container.overrideUserInterfaceStyle = dark ? .dark : .light
     tabButtons = tabs.map { tab in
       var button = UIButton.Configuration.plain()
       button.title = tab.label
@@ -105,9 +110,9 @@ final class NativeTabBarView: NSObject, FlutterPlatformView {
       capsule.cornerConfiguration = .capsule()
       add = .prominentGlass()
     } else {
-      capsule = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialLight))
-      capsule.contentView.backgroundColor = UIColor.white.withAlphaComponent(0.7)
-      capsule.layer.borderColor = UIColor.white.cgColor
+      capsule = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterial))
+      capsule.contentView.backgroundColor = capsuleColor.withAlphaComponent(0.7)
+      capsule.layer.borderColor = capsuleColor.cgColor
       capsule.layer.borderWidth = 1
       capsule.clipsToBounds = true
       add = .filled()
@@ -115,7 +120,7 @@ final class NativeTabBarView: NSObject, FlutterPlatformView {
     }
     add.image = action.image
     add.baseBackgroundColor = tint
-    add.baseForegroundColor = .white
+    add.baseForegroundColor = onTint
     actionButton = UIButton(configuration: add, primaryAction: tap)
     actionButton.accessibilityLabel = action.label
     super.init()
