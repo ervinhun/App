@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:app/core/api/api_client.dart';
 import 'package:app/core/featureflags/feature_flags.dart';
 import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_palette.dart';
 import 'package:app/core/widgets/logo_mark.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/auth/data/apple_auth.dart';
@@ -122,7 +123,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         style: AppText.nunito(
                           10,
                           FontWeight.w400,
-                          AppColors.brandPrimary,
+                          context.palette.brandPrimary,
                           height: 14 / 10,
                         ),
                       ),
@@ -172,10 +173,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 if (AppleAuth.available)
                   _OutlinedButton(
                     onPressed: _busy ? null : _apple,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.apple,
                       size: 20,
-                      color: AppColors.textPrimary,
+                      color: context.palette.textPrimary,
                     ),
                     label: l10n.loginContinueWithApple,
                   ),
@@ -316,7 +317,7 @@ class _Welcome extends StatelessWidget {
           style: AppText.nunito(
             22,
             FontWeight.w900,
-            AppColors.textPrimary,
+            context.palette.textPrimary,
             height: 30 / 22,
           ).copyWith(letterSpacing: -0.4),
         ),
@@ -383,14 +384,14 @@ class _OutlinedButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Button(
     onPressed: onPressed,
-    color: AppColors.surface,
-    border: const BorderSide(color: AppColors.textSecondary),
+    color: context.palette.surface,
+    border: BorderSide(color: context.palette.textSecondary),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: 10,
       children: [
         icon,
-        Text(label, style: _buttonText(AppColors.textPrimary)),
+        Text(label, style: _buttonText(context.palette.textPrimary)),
       ],
     ),
   );
@@ -405,12 +406,12 @@ class _FilledButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Button(
     onPressed: onPressed,
-    color: AppColors.brandPrimary,
+    color: context.palette.brandPrimary,
     child: Center(
       child: Text(
         label,
         textAlign: TextAlign.center,
-        style: _buttonText(AppColors.surface),
+        style: _buttonText(context.palette.surface),
       ),
     ),
   );
@@ -435,7 +436,7 @@ class _TextButton extends StatelessWidget {
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: _buttonText(AppColors.textPrimary),
+            style: _buttonText(context.palette.textPrimary),
           ),
         ),
       ),
@@ -462,17 +463,17 @@ class _BackLink extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 5,
           children: [
-            const Icon(
+            Icon(
               LucideIcons.arrowLeft,
               size: 14,
-              color: AppColors.brandPrimary,
+              color: context.palette.brandPrimary,
             ),
             Text(
               label,
               style: AppText.nunito(
                 12,
                 FontWeight.w800,
-                AppColors.brandPrimary,
+                context.palette.brandPrimary,
               ),
             ),
           ],
@@ -517,7 +518,11 @@ class _Input extends StatelessWidget {
       children: [
         Text(
           label,
-          style: AppText.nunito(11, FontWeight.w800, AppColors.textPrimary),
+          style: AppText.nunito(
+            11,
+            FontWeight.w800,
+            context.palette.textPrimary,
+          ),
         ),
         const SizedBox(height: 6),
         TextFormField(
@@ -529,8 +534,12 @@ class _Input extends StatelessWidget {
           textInputAction: textInputAction,
           onFieldSubmitted: onFieldSubmitted,
           textCapitalization: textCapitalization,
-          cursorColor: AppColors.brandAccent,
-          style: AppText.nunito(15, FontWeight.w700, AppColors.textPrimary),
+          cursorColor: context.palette.brandAccent,
+          style: AppText.nunito(
+            15,
+            FontWeight.w700,
+            context.palette.textPrimary,
+          ),
           decoration: InputDecoration(
             errorStyle: AppText.nunito(
               11,
@@ -539,14 +548,14 @@ class _Input extends StatelessWidget {
             ),
             isDense: true,
             filled: true,
-            fillColor: AppColors.surface,
+            fillColor: context.palette.surface,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
               vertical: 14,
             ),
-            border: border(AppColors.textSecondary),
-            enabledBorder: border(AppColors.textSecondary),
-            focusedBorder: border(AppColors.brandAccent),
+            border: border(context.palette.textSecondary),
+            enabledBorder: border(context.palette.textSecondary),
+            focusedBorder: border(context.palette.brandAccent),
             errorBorder: border(AppColors.statusSoon),
             focusedErrorBorder: border(AppColors.statusSoon),
           ),

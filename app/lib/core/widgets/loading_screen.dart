@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_palette.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/l10n/l10n.dart';
 
@@ -43,7 +44,7 @@ class _LoadingScreenState extends State<LoadingScreen>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.canvas,
+    backgroundColor: context.palette.canvas,
     body: Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -62,7 +63,7 @@ class _LoadingScreenState extends State<LoadingScreen>
                   style: AppText.nunito(
                     14,
                     FontWeight.w400,
-                    AppColors.textPrimary,
+                    context.palette.textPrimary,
                   ).copyWith(height: 20 / 14),
                 ),
               ],
@@ -144,18 +145,30 @@ class _BlinkingMark extends StatelessWidget {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                _part(0, 15.04, 47.616, 70.272, Colors.black, radius: 15.872),
+                _part(
+                  0,
+                  15.04,
+                  47.616,
+                  70.272,
+                  Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.darkLogoFridge
+                      : Colors.black,
+                  radius: 15.872,
+                ),
                 _part(
                   38.53,
                   1.45,
                   45.344,
                   83.872,
-                  AppColors.brandPrimary,
+                  context.palette.brandPrimary,
                   radius: 15.872,
-                  border: Border.all(color: AppColors.surface, width: 2.901),
+                  border: Border.all(
+                    color: context.palette.surface,
+                    width: 2.901,
+                  ),
                 ),
-                _part(39.46, 33.06, 44.8, 3.2, AppColors.surface),
-                _part(1.06, 33.06, 38.4, 3.2, AppColors.surfaceBlue),
+                _part(39.46, 33.06, 44.8, 3.2, context.palette.surface),
+                _part(1.06, 33.06, 38.4, 3.2, context.palette.surfaceBlue),
                 _eye(49.95),
                 _eye(65.92),
                 _part(
@@ -163,7 +176,7 @@ class _BlinkingMark extends StatelessWidget {
                   45.25,
                   5.088,
                   15.872,
-                  AppColors.surfaceBlue,
+                  context.palette.surfaceBlue,
                   radius: 2.539,
                 ),
                 _part(
@@ -171,7 +184,7 @@ class _BlinkingMark extends StatelessWidget {
                   45.25,
                   5.088,
                   15.872,
-                  AppColors.surface,
+                  context.palette.surface,
                   radius: 2.539,
                 ),
               ],
@@ -199,7 +212,7 @@ class _SlidingBar extends StatelessWidget {
     height: 4,
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
-      color: AppColors.surfaceBlue,
+      color: context.palette.surfaceBlue,
       borderRadius: BorderRadius.circular(2),
     ),
     child: AnimatedBuilder(
@@ -225,7 +238,7 @@ class _SlidingBar extends StatelessWidget {
           width: _barWidth,
           height: 4,
           decoration: BoxDecoration(
-            color: AppColors.brandPrimary,
+            color: context.palette.brandPrimary,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
