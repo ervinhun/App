@@ -14,6 +14,7 @@ import 'package:app/features/settings/data/settings_controller.dart';
 import 'package:app/features/food/data/food_items_controller.dart';
 import 'package:app/features/food/data/product_catalog_api.dart';
 import 'package:app/l10n/l10n.dart';
+import 'package:app/l10n/product_names.dart';
 
 Future<void> main() async {
   ApiConfig.validate();
@@ -68,6 +69,7 @@ class FridgeFriendApp extends ConsumerWidget {
       // look for their own, and fail with "No MaterialLocalizations found".
       localizationsDelegates: const [
         AppLocalizations.delegate,
+        ProductNames.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

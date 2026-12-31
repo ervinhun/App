@@ -13,6 +13,7 @@ import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
 import 'package:app/features/food/presentation/widgets/food_image.dart';
 import 'package:app/l10n/l10n.dart';
+import 'package:app/l10n/product_names.dart';
 
 /// Asks which product type something is, from the backend's catalogue: first
 /// the category, then a type in it. Only lists types that are kept in
@@ -63,7 +64,7 @@ class ProductTypeEmblem extends StatelessWidget {
     decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
     child: FoodImage(
       type.imagePath,
-      semanticLabel: type.name,
+      semanticLabel: context.typeName(type.category, type.name),
       fallback: _Emblem(icon: type.icon, group: type.group),
     ),
   );
@@ -141,9 +142,7 @@ class _ProductTypePickerState extends ConsumerState<_ProductTypePicker> {
                       ),
                 title: category == null
                     ? context.l10n.typePickerTitle
-                    : (category.isEmpty
-                          ? context.l10n.typePickerOtherCategory
-                          : category),
+                    : context.categoryName(category),
                 subtitle: context.l10n.typePickerKeepsIn(widget.storage.name),
               ),
               const SizedBox(height: 16),
@@ -152,7 +151,9 @@ class _ProductTypePickerState extends ConsumerState<_ProductTypePicker> {
                 hint: switch (category) {
                   null => context.l10n.typePickerSearchAll,
                   '' => context.l10n.typePickerSearchOther,
-                  _ => context.l10n.typePickerSearchCategory(category),
+                  _ => context.l10n.typePickerSearchCategory(
+                    context.categoryName(category),
+                  ),
                 },
                 onChanged: (value) => setState(() => _query = value),
               ),
@@ -178,10 +179,26 @@ class _ProductTypePickerState extends ConsumerState<_ProductTypePicker> {
     final category = _category;
     final query = _query.trim().toLowerCase();
     void select(ProductType type) => Navigator.pop(context, type);
+    // In the order of the names as shown, which are translated; "Other" first,
+    // as in English.
+    String sortKey(String category) =>
+        category.isEmpty ? '' : context.categoryName(category).toLowerCase();
     final fitting = [
       for (final type in all)
         if (type.keepsIn(widget.storage)) type,
     ];
+    final sortKeys = {
+      for (final type in fitting)
+        type: (
+          sortKey(type.category),
+          context.typeName(type.category, type.name).toLowerCase(),
+        ),
+    };
+    fitting.sort((a, b) {
+      final (ac, an) = sortKeys[a]!;
+      final (bc, bn) = sortKeys[b]!;
+      return ac != bc ? ac.compareTo(bc) : an.compareTo(bn);
+    });
 
     if (category == null && query.isEmpty) {
       return _CategoryList(types: fitting, onSelected: _openCategory);
@@ -191,10 +208,21 @@ class _ProductTypePickerState extends ConsumerState<_ProductTypePicker> {
       for (final type in fitting)
         if (category == null || type.category == category) type,
     ];
+    // The English names match too.
+    bool matchesQuery(String shown, String english) =>
+        shown.toLowerCase().contains(query) ||
+        english.toLowerCase().contains(query);
     final matches = [
       for (final type in inScope)
-        if (type.name.toLowerCase().contains(query) ||
-            (category == null && type.category.toLowerCase().contains(query)))
+        if (matchesQuery(
+              context.typeName(type.category, type.name),
+              type.name,
+            ) ||
+            (category == null &&
+                matchesQuery(
+                  context.categoryName(type.category),
+                  type.category,
+                )))
           type,
     ];
     return _TypeList(
@@ -238,9 +266,7 @@ class _CategoryList extends StatelessWidget {
                   ),
                   Expanded(
                     child: Text(
-                      category.isEmpty
-                          ? context.l10n.typePickerOtherCategory
-                          : category,
+                      context.categoryName(category),
                       style: AppText.nunito(
                         13,
                         FontWeight.w800,
@@ -364,9 +390,7 @@ class _TypeList extends StatelessWidget {
           Padding(
             padding: EdgeInsets.only(top: rows.isEmpty ? 0 : 16, bottom: 4),
             child: Text(
-              category.isEmpty
-                  ? context.l10n.typePickerOtherCategory
-                  : category,
+              context.categoryName(category),
               style: AppText.nunito(
                 11,
                 FontWeight.w800,
@@ -409,7 +433,7 @@ class _TypeRow extends StatelessWidget {
           ProductTypeEmblem(type),
           Expanded(
             child: Text(
-              type.name,
+              context.typeName(type.category, type.name),
               style: AppText.nunito(
                 13,
                 FontWeight.w800,

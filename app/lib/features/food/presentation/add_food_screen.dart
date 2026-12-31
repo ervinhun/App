@@ -19,6 +19,7 @@ import 'package:app/features/fridges/data/fridge_spaces_controller.dart';
 import 'package:app/features/scanning/domain/scanned_product.dart';
 import 'package:app/features/scanning/presentation/scan_flow.dart';
 import 'package:app/l10n/l10n.dart';
+import 'package:app/l10n/product_names.dart';
 
 /// "Add manual": type in something that wasn't scanned.
 ///
@@ -86,6 +87,10 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
     super.dispose();
   }
 
+  /// [type]'s name as shown, which is also what the name field is filled with.
+  String? _typeName(ProductType? type) =>
+      type == null ? null : context.typeName(type.category, type.name);
+
   Future<void> _pickType() async {
     final type = await showProductTypePicker(
       context,
@@ -95,8 +100,8 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
     if (type == null || !mounted) return;
     setState(() {
       // Keep a name the user typed; replace one we filled in.
-      if (_name.text.trim().isEmpty || _name.text == _type?.name) {
-        _name.text = type.name;
+      if (_name.text.trim().isEmpty || _name.text == _typeName(_type)) {
+        _name.text = _typeName(type)!;
       }
       _type = type;
       _showTypeError = false;
@@ -123,10 +128,13 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
         _suggestDate();
         return;
       }
-      if (_name.text == type.name) _name.clear();
+      if (_name.text == _typeName(type)) _name.clear();
       if (!_datePicked) _bestBefore = null;
       _type = null;
-      _typeNote = context.l10n.addFoodTypeNotKeptIn(storage.name, type.name);
+      _typeNote = context.l10n.addFoodTypeNotKeptIn(
+        storage.name,
+        _typeName(type)!,
+      );
     });
   }
 
@@ -169,7 +177,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
       if (!_datePicked) _bestBefore = null;
       _typeNote = type == null
           ? null
-          : context.l10n.addFoodTypeNotKeptIn(_storage.name, type.name);
+          : context.l10n.addFoodTypeNotKeptIn(_storage.name, _typeName(type)!);
     }
   }
 
@@ -181,7 +189,11 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
 
     final item = FoodItem(
       id: newId(),
-      name: _name.text.trim(),
+      // Kept in English while it's the type's name as filled in, so it shows
+      // in whichever language the app is in (see foodName).
+      name: _name.text.trim() == _typeName(type)
+          ? type.name
+          : _name.text.trim(),
       amount: _amount.text.trim(),
       category: type.group,
       productCategory: type.category,
@@ -453,7 +465,7 @@ class _TypeField extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        type.name,
+                        context.typeName(type.category, type.name),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.nunito(
@@ -464,7 +476,7 @@ class _TypeField extends StatelessWidget {
                       ),
                       if (type.category.isNotEmpty)
                         Text(
-                          type.category,
+                          context.categoryName(type.category),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppText.nunito(

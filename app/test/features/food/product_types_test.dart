@@ -125,7 +125,7 @@ void main() {
 
       final shown = await load(noDatabase: true);
 
-      expect(shown.first, hasLength(651));
+      expect(shown.first, hasLength(663));
       expect(shown.last, ['milk']);
     },
   );
@@ -133,7 +133,7 @@ void main() {
   test("the bundled catalogue is the backend's seed", () async {
     final types = await bundledProductTypes();
 
-    expect(types, hasLength(651));
+    expect(types, hasLength(663));
     expect({for (final type in types) type.category}, hasLength(16));
     expect(types.map((type) => type.id), everyElement(isNull));
     // Without a fridge time, it keeps its pantry time by default.
