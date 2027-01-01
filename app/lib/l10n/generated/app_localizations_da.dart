@@ -366,6 +366,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get foodDetailsType => 'Type';
 
   @override
+  String get foodDetailsSubcategory => 'Underkategori';
+
+  @override
   String get foodDetailsOpened => 'Åbnet';
 
   @override
@@ -504,6 +507,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get addFoodNameRequired => 'Giv det et navn.';
+
+  @override
+  String get addFoodSubcategory => 'Underkategori (valgfri)';
+
+  @override
+  String get addFoodSubcategoryHint => 'f.eks. Gouda';
 
   @override
   String get addFoodAmount => 'Mængde (valgfrit)';

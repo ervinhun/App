@@ -106,11 +106,28 @@ void main() {
       'name': 'Milk',
       'productTypeId': 'type-milk',
       'amount': '1 l',
+      'subcategory': '',
       'expiryDate': '2026-11-20',
       'bestBefore': null,
       'openedOn': null,
       'changedAt': '2026-11-15T10:00:00.000Z',
     });
+  });
+
+  test('sends the subcategory, and reads it back', () async {
+    backend.answers['PUT /api/fridges/f/items/a/sync'] = {
+      ...item,
+      'subcategory': 'Gouda',
+    };
+    await remote.open();
+
+    final back = await remote.save(
+      food('a', subcategory: 'Gouda'),
+      changedAt: DateTime.utc(2026, 11, 15),
+    );
+
+    expect(saved()['subcategory'], 'Gouda');
+    expect(back.subcategory, 'Gouda');
   });
 
   test('an opened item expires earlier and keeps its printed date', () async {

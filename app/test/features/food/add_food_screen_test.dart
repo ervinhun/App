@@ -235,6 +235,31 @@ void main() {
     expect(find.text('Oat milk'), findsNothing);
   });
 
+  testWidgets('a subcategory is kept, shown and searched', (tester) async {
+    await pumpApp(tester);
+    await openAddFood(tester);
+    await tester.tap(find.text('Choose a type'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dairy & Eggs'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Milk'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'e.g. Gouda'),
+      ' Lactose-free ',
+    );
+    await tester.tap(find.text('Add to fridge'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'lactose');
+    await tester.pumpAndSettle();
+    expect(find.text('Milk'), findsOneWidget);
+
+    await tester.tap(find.text('Milk'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Lactose-free'), findsOneWidget);
+  });
+
   group('type picker', () {
     testWidgets('shows categories first, then the types in one', (
       tester,

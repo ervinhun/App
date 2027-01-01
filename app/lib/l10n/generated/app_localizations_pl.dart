@@ -372,6 +372,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get foodDetailsType => 'Rodzaj';
 
   @override
+  String get foodDetailsSubcategory => 'Podkategoria';
+
+  @override
   String get foodDetailsOpened => 'Otwarto';
 
   @override
@@ -510,6 +513,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get addFoodNameRequired => 'Podaj nazwę.';
+
+  @override
+  String get addFoodSubcategory => 'Podkategoria (opcjonalnie)';
+
+  @override
+  String get addFoodSubcategoryHint => 'np. Gouda';
 
   @override
   String get addFoodAmount => 'Ilość (opcjonalnie)';

@@ -632,6 +632,12 @@ abstract class AppLocalizations {
   /// **'Type'**
   String get foodDetailsType;
 
+  /// No description provided for @foodDetailsSubcategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Subcategory'**
+  String get foodDetailsSubcategory;
+
   /// No description provided for @foodDetailsOpened.
   ///
   /// In en, this message translates to:
@@ -865,6 +871,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Give it a name.'**
   String get addFoodNameRequired;
+
+  /// No description provided for @addFoodSubcategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Subcategory (optional)'**
+  String get addFoodSubcategory;
+
+  /// No description provided for @addFoodSubcategoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Gouda'**
+  String get addFoodSubcategoryHint;
 
   /// No description provided for @addFoodAmount.
   ///

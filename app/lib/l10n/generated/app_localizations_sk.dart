@@ -372,6 +372,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get foodDetailsType => 'Druh';
 
   @override
+  String get foodDetailsSubcategory => 'Podkategória';
+
+  @override
   String get foodDetailsOpened => 'Otvorené';
 
   @override
@@ -510,6 +513,12 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get addFoodNameRequired => 'Zadajte názov.';
+
+  @override
+  String get addFoodSubcategory => 'Podkategória (nepovinné)';
+
+  @override
+  String get addFoodSubcategoryHint => 'napr. Gouda';
 
   @override
   String get addFoodAmount => 'Množstvo (voliteľné)';

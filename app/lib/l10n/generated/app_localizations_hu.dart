@@ -366,6 +366,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get foodDetailsType => 'Típus';
 
   @override
+  String get foodDetailsSubcategory => 'Alkategória';
+
+  @override
   String get foodDetailsOpened => 'Felbontva';
 
   @override
@@ -504,6 +507,12 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get addFoodNameRequired => 'Adj neki nevet.';
+
+  @override
+  String get addFoodSubcategory => 'Alkategória (nem kötelező)';
+
+  @override
+  String get addFoodSubcategoryHint => 'pl. Gouda';
 
   @override
   String get addFoodAmount => 'Mennyiség (nem kötelező)';
