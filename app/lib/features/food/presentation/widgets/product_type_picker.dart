@@ -234,6 +234,11 @@ class _ProductTypePickerState extends ConsumerState<_ProductTypePicker> {
   }
 }
 
+/// Under the last row, room for Android's navigation bar, which the sheet is
+/// drawn behind.
+EdgeInsets _listPadding(BuildContext context) =>
+    EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom);
+
 /// Each category once, with how many types it has.
 class _CategoryList extends StatelessWidget {
   const _CategoryList({required this.types, required this.onSelected});
@@ -248,7 +253,7 @@ class _CategoryList extends StatelessWidget {
       counts[type.category] = (counts[type.category] ?? 0) + 1;
     }
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: _listPadding(context),
       children: [
         for (final MapEntry(key: category, value: count) in counts.entries)
           InkWell(
@@ -408,7 +413,7 @@ class _TypeList extends StatelessWidget {
         ),
       );
     }
-    return ListView(padding: const EdgeInsets.only(bottom: 24), children: rows);
+    return ListView(padding: _listPadding(context), children: rows);
   }
 }
 
