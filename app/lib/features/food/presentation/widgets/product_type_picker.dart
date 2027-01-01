@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:app/core/api/api_client.dart';
-import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_palette.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/core/widgets/app_sheet.dart';
 import 'package:app/features/dashboard/presentation/widgets/food_card.dart';
@@ -43,10 +43,10 @@ class _Emblem extends StatelessWidget {
     width: 30,
     height: 34,
     decoration: BoxDecoration(
-      color: FoodCard.categoryColor(group),
+      color: FoodCard.categoryColor(context, group),
       borderRadius: BorderRadius.circular(10),
     ),
-    child: Icon(icon, size: 17, color: AppColors.textPrimary),
+    child: Icon(icon, size: 17, color: context.palette.textPrimary),
   );
 }
 
@@ -131,7 +131,7 @@ class _ProductTypePickerState extends ConsumerState<_ProductTypePicker> {
                         onPressed: () => _openCategory(null),
                         tooltip: context.l10n.typePickerAllCategories,
                         icon: const Icon(LucideIcons.arrowLeft, size: 24),
-                        color: AppColors.brandPrimary,
+                        color: context.palette.brandPrimary,
                         // Close to the title, the arrow's edge in line with
                         // the sheet's.
                         style: IconButton.styleFrom(padding: EdgeInsets.zero),
@@ -248,7 +248,7 @@ class _CategoryList extends StatelessWidget {
                 style: AppText.nunito(
                   11,
                   FontWeight.w800,
-                  AppColors.textSecondary,
+                  context.palette.textSecondary,
                 ).copyWith(letterSpacing: 0.8),
               ),
             ),
@@ -275,7 +275,7 @@ class _CategoryList extends StatelessWidget {
                           style: AppText.nunito(
                             13,
                             FontWeight.w800,
-                            AppColors.textPrimary,
+                            context.palette.textPrimary,
                           ),
                         ),
                       ),
@@ -284,13 +284,13 @@ class _CategoryList extends StatelessWidget {
                         style: AppText.nunito(
                           11,
                           FontWeight.w400,
-                          AppColors.textSecondary,
+                          context.palette.textSecondary,
                         ),
                       ),
-                      const Icon(
+                      Icon(
                         LucideIcons.chevronRight,
                         size: 16,
-                        color: AppColors.brandAccent,
+                        color: context.palette.brandAccent,
                       ),
                     ],
                   ),
@@ -315,9 +315,9 @@ class _SearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const border = OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(12)),
-      borderSide: BorderSide(color: AppColors.textSecondary),
+    final border = OutlineInputBorder(
+      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      borderSide: BorderSide(color: context.palette.textSecondary),
     );
     return SizedBox(
       height: 40,
@@ -325,31 +325,31 @@ class _SearchField extends StatelessWidget {
         controller: controller,
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
-        cursorColor: AppColors.brandAccent,
-        style: AppText.nunito(13, FontWeight.w600, AppColors.textPrimary),
+        cursorColor: context.palette.brandAccent,
+        style: AppText.nunito(13, FontWeight.w600, context.palette.textPrimary),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: AppText.nunito(
             12,
             FontWeight.w400,
-            AppColors.textSecondary,
+            context.palette.textSecondary,
           ),
-          prefixIcon: const Padding(
-            padding: EdgeInsets.only(left: 12, right: 8),
+          prefixIcon: Padding(
+            padding: const EdgeInsets.only(left: 12, right: 8),
             child: Icon(
               LucideIcons.search,
               size: 16,
-              color: AppColors.brandAccent,
+              color: context.palette.brandAccent,
             ),
           ),
           prefixIconConstraints: const BoxConstraints(),
           filled: true,
-          fillColor: AppColors.surface,
+          fillColor: context.palette.surface,
           contentPadding: const EdgeInsets.only(right: 12),
           border: border,
           enabledBorder: border,
           focusedBorder: border.copyWith(
-            borderSide: const BorderSide(color: AppColors.brandAccent),
+            borderSide: BorderSide(color: context.palette.brandAccent),
           ),
         ),
       ),
@@ -379,7 +379,11 @@ class _TypeList extends StatelessWidget {
         child: Text(
           context.l10n.typePickerNoMatches,
           textAlign: TextAlign.center,
-          style: AppText.nunito(14, FontWeight.w600, AppColors.textSecondary),
+          style: AppText.nunito(
+            14,
+            FontWeight.w600,
+            context.palette.textSecondary,
+          ),
         ),
       );
     }
@@ -395,7 +399,11 @@ class _TypeList extends StatelessWidget {
               category.isEmpty
                   ? context.l10n.typePickerOtherCategory
                   : category,
-              style: AppText.nunito(11, FontWeight.w800, AppColors.textPrimary),
+              style: AppText.nunito(
+                11,
+                FontWeight.w800,
+                context.palette.textPrimary,
+              ),
             ),
           ),
         );
@@ -434,12 +442,20 @@ class _TypeRow extends StatelessWidget {
           Expanded(
             child: Text(
               type.name,
-              style: AppText.nunito(13, FontWeight.w800, AppColors.textPrimary),
+              style: AppText.nunito(
+                13,
+                FontWeight.w800,
+                context.palette.textPrimary,
+              ),
             ),
           ),
           Text(
             context.l10n.typePickerDaysShort(days),
-            style: AppText.nunito(11, FontWeight.w400, AppColors.textSecondary),
+            style: AppText.nunito(
+              11,
+              FontWeight.w400,
+              context.palette.textSecondary,
+            ),
           ),
         ],
       ),
@@ -461,7 +477,7 @@ class _LoadError extends StatelessWidget {
       Text(
         message,
         textAlign: TextAlign.center,
-        style: AppText.nunito(14, FontWeight.w600, AppColors.textPrimary),
+        style: AppText.nunito(14, FontWeight.w600, context.palette.textPrimary),
       ),
       TextButton(onPressed: onRetry, child: Text(context.l10n.commonTryAgain)),
     ],

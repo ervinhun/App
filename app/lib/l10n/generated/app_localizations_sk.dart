@@ -840,4 +840,65 @@ class AppLocalizationsSk extends AppLocalizations {
   String settingsTestSent(String body) {
     return 'Odoslané: $body';
   }
+
+  @override
+  String get fridgesManage => 'Spravovať chladničky';
+
+  @override
+  String get fridgeRenameTitle => 'Premenovať chladničku';
+
+  @override
+  String get fridgeYourRole => 'Vaša rola';
+
+  @override
+  String get fridgeMembers => 'Členovia';
+
+  @override
+  String fridgeMemberYou(String name) {
+    return '$name (vy)';
+  }
+
+  @override
+  String get fridgeRemove => 'Odstrániť';
+
+  @override
+  String fridgeRemoveMemberConfirm(String name, String space) {
+    return 'Odstrániť $name z: $space? Stratí prístup k jedlu, kým sa znova nepripojí pomocou kódu pozvánky.';
+  }
+
+  @override
+  String get fridgeLeave => 'Opustiť chladničku';
+
+  @override
+  String fridgeLeaveConfirm(String space) {
+    return 'Opustiť $space? Ak sa chcete vrátiť, potrebujete nový kód pozvánky.';
+  }
+
+  @override
+  String get fridgeDelete => 'Odstrániť chladničku';
+
+  @override
+  String fridgeDeleteConfirm(String space) {
+    return 'Odstrániť $space pre všetkých? Jedlo aj členovia sa odstránia a nedá sa to vrátiť späť.';
+  }
+
+  @override
+  String get fridgeAccessLimited => 'Časovo obmedzený prístup';
+
+  @override
+  String get fridgeAccessNoLimit => 'Bez časového limitu';
+
+  @override
+  String fridgeAccessUntil(String date) {
+    return 'Do $date';
+  }
+
+  @override
+  String get fridgeAccessClear => 'Odstrániť časový limit';
+
+  @override
+  String get fridgeCanAdd => 'Môže pridávať jedlo';
+
+  @override
+  String get fridgeCanUse => 'Môže používať a odstraňovať jedlo';
 }

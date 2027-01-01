@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_palette.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/data/guest_food_question.dart';
 import 'package:app/core/widgets/logo_mark.dart';
@@ -61,7 +61,7 @@ class _GuestFoodDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.palette.surface,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
     // 382 wide, as in the design on a 412-wide phone.
     insetPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 24),
@@ -95,7 +95,7 @@ class _GuestFoodDialog extends StatelessWidget {
                   style: AppText.nunito(
                     25,
                     FontWeight.w900,
-                    AppColors.textPrimary,
+                    context.palette.textPrimary,
                     height: 30 / 25,
                   ),
                 ),
@@ -105,7 +105,7 @@ class _GuestFoodDialog extends StatelessWidget {
                   style: AppText.nunito(
                     15,
                     FontWeight.w400,
-                    AppColors.textPrimary,
+                    context.palette.textPrimary,
                     height: 22 / 15,
                   ),
                 ),
@@ -117,14 +117,14 @@ class _GuestFoodDialog extends StatelessWidget {
               children: [
                 _DialogButton(
                   label: context.l10n.guestFoodAddToAccount,
-                  color: AppColors.brandPrimary,
-                  textColor: AppColors.surface,
+                  color: context.palette.brandPrimary,
+                  textColor: context.palette.surface,
                   onPressed: () => Navigator.pop(context, true),
                 ),
                 _DialogButton(
                   label: context.l10n.guestFoodKeepOnPhone,
-                  color: AppColors.surfaceBlue,
-                  textColor: AppColors.textPrimary,
+                  color: context.palette.surfaceBlue,
+                  textColor: context.palette.textPrimary,
                   onPressed: () => Navigator.pop(context, false),
                 ),
               ],

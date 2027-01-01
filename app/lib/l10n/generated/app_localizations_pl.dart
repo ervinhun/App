@@ -841,4 +841,65 @@ class AppLocalizationsPl extends AppLocalizations {
   String settingsTestSent(String body) {
     return 'Wysłano: $body';
   }
+
+  @override
+  String get fridgesManage => 'Zarządzaj lodówkami';
+
+  @override
+  String get fridgeRenameTitle => 'Zmień nazwę lodówki';
+
+  @override
+  String get fridgeYourRole => 'Twoja rola';
+
+  @override
+  String get fridgeMembers => 'Członkowie';
+
+  @override
+  String fridgeMemberYou(String name) {
+    return '$name (Ty)';
+  }
+
+  @override
+  String get fridgeRemove => 'Usuń';
+
+  @override
+  String fridgeRemoveMemberConfirm(String name, String space) {
+    return 'Usunąć $name z: $space? Straci dostęp do jedzenia, dopóki nie dołączy ponownie za pomocą kodu zaproszenia.';
+  }
+
+  @override
+  String get fridgeLeave => 'Opuść lodówkę';
+
+  @override
+  String fridgeLeaveConfirm(String space) {
+    return 'Opuścić $space? Aby wrócić, potrzebujesz nowego kodu zaproszenia.';
+  }
+
+  @override
+  String get fridgeDelete => 'Usuń lodówkę';
+
+  @override
+  String fridgeDeleteConfirm(String space) {
+    return 'Usunąć $space dla wszystkich? Jedzenie i członkowie zostaną usunięci, a tego nie można cofnąć.';
+  }
+
+  @override
+  String get fridgeAccessLimited => 'Dostęp ograniczony czasowo';
+
+  @override
+  String get fridgeAccessNoLimit => 'Bez limitu czasu';
+
+  @override
+  String fridgeAccessUntil(String date) {
+    return 'Do $date';
+  }
+
+  @override
+  String get fridgeAccessClear => 'Usuń limit czasu';
+
+  @override
+  String get fridgeCanAdd => 'Może dodawać jedzenie';
+
+  @override
+  String get fridgeCanUse => 'Może używać i usuwać jedzenie';
 }

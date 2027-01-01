@@ -210,5 +210,22 @@
   "databaseDownload": "Stiahnuť",
   "databaseProducts": "Produkty: {count}",
   "databaseUpdated": "aktualizované {date}",
-  "databaseInvalid": "Stiahnutá databáza je neplatná."
+  "databaseInvalid": "Stiahnutá databáza je neplatná.",
+  "fridgesManage": "Spravovať chladničky",
+  "fridgeRenameTitle": "Premenovať chladničku",
+  "fridgeYourRole": "Vaša rola",
+  "fridgeMembers": "Členovia",
+  "fridgeMemberYou": "{name} (vy)",
+  "fridgeRemove": "Odstrániť",
+  "fridgeRemoveMemberConfirm": "Odstrániť {name} z: {space}? Stratí prístup k jedlu, kým sa znova nepripojí pomocou kódu pozvánky.",
+  "fridgeLeave": "Opustiť chladničku",
+  "fridgeLeaveConfirm": "Opustiť {space}? Ak sa chcete vrátiť, potrebujete nový kód pozvánky.",
+  "fridgeDelete": "Odstrániť chladničku",
+  "fridgeDeleteConfirm": "Odstrániť {space} pre všetkých? Jedlo aj členovia sa odstránia a nedá sa to vrátiť späť.",
+  "fridgeAccessLimited": "Časovo obmedzený prístup",
+  "fridgeAccessNoLimit": "Bez časového limitu",
+  "fridgeAccessUntil": "Do {date}",
+  "fridgeAccessClear": "Odstrániť časový limit",
+  "fridgeCanAdd": "Môže pridávať jedlo",
+  "fridgeCanUse": "Môže používať a odstraňovať jedlo"
 }

@@ -39,5 +39,11 @@ abstract final class AppColors {
   static const darkSurfaceBlue = Color(0xFF1E3A45);
   static const darkTextPrimary = Color(0xFFE6F2F7);
   static const darkTextSecondary = Color(0xFF8FB8C9);
+
+  /// Dark theme counterparts of the food card backgrounds.
+  static const darkCategoryMeat = Color(0xFF3A2A25);
+  static const darkCategoryDairy = Color(0xFF1E2F44);
+  static const darkCategoryProduce = Color(0xFF1F3629);
+  static const darkCategoryEggs = Color(0xFF1E3532);
   static const darkBrandPrimary = Color(0xFF5BB5D3);
 }

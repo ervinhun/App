@@ -210,5 +210,22 @@
   "databaseDownload": "Pobierz",
   "databaseProducts": "Produkty: {count}",
   "databaseUpdated": "zaktualizowano {date}",
-  "databaseInvalid": "Pobrana baza jest nieprawidłowa."
+  "databaseInvalid": "Pobrana baza jest nieprawidłowa.",
+  "fridgesManage": "Zarządzaj lodówkami",
+  "fridgeRenameTitle": "Zmień nazwę lodówki",
+  "fridgeYourRole": "Twoja rola",
+  "fridgeMembers": "Członkowie",
+  "fridgeMemberYou": "{name} (Ty)",
+  "fridgeRemove": "Usuń",
+  "fridgeRemoveMemberConfirm": "Usunąć {name} z: {space}? Straci dostęp do jedzenia, dopóki nie dołączy ponownie za pomocą kodu zaproszenia.",
+  "fridgeLeave": "Opuść lodówkę",
+  "fridgeLeaveConfirm": "Opuścić {space}? Aby wrócić, potrzebujesz nowego kodu zaproszenia.",
+  "fridgeDelete": "Usuń lodówkę",
+  "fridgeDeleteConfirm": "Usunąć {space} dla wszystkich? Jedzenie i członkowie zostaną usunięci, a tego nie można cofnąć.",
+  "fridgeAccessLimited": "Dostęp ograniczony czasowo",
+  "fridgeAccessNoLimit": "Bez limitu czasu",
+  "fridgeAccessUntil": "Do {date}",
+  "fridgeAccessClear": "Usuń limit czasu",
+  "fridgeCanAdd": "Może dodawać jedzenie",
+  "fridgeCanUse": "Może używać i usuwać jedzenie"
 }

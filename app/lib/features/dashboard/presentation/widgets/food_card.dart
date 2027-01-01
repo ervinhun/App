@@ -94,13 +94,20 @@ class FoodCard extends StatelessWidget {
   };
 
   // The design has no fish or "other" colour yet, so those use the plain blue.
-  static Color categoryColor(FoodCategory category) => switch (category) {
-    FoodCategory.meat => AppColors.categoryMeat,
-    FoodCategory.dairy => AppColors.categoryDairy,
-    FoodCategory.veg => AppColors.categoryProduce,
-    FoodCategory.eggs => AppColors.categoryEggs,
-    FoodCategory.fish || FoodCategory.other => AppColors.surfaceBlue,
-  };
+  static Color categoryColor(BuildContext context, FoodCategory category) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return switch (category) {
+      FoodCategory.meat =>
+        dark ? AppColors.darkCategoryMeat : AppColors.categoryMeat,
+      FoodCategory.dairy =>
+        dark ? AppColors.darkCategoryDairy : AppColors.categoryDairy,
+      FoodCategory.veg =>
+        dark ? AppColors.darkCategoryProduce : AppColors.categoryProduce,
+      FoodCategory.eggs =>
+        dark ? AppColors.darkCategoryEggs : AppColors.categoryEggs,
+      FoodCategory.fish || FoodCategory.other => context.palette.surfaceBlue,
+    };
+  }
 }
 
 /// The food's photo, or its icon when its type has no photo, with its
