@@ -88,6 +88,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               final ScannedProduct p => p,
               _ => null,
             },
+            editing: switch (state.extra) {
+              final FoodItem item => item,
+              _ => null,
+            },
             storage:
                 StorageLocation.values
                     .asNameMap()[state.uri.queryParameters['storage']] ??

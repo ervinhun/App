@@ -16,6 +16,7 @@ Future<void> showFoodDetails(
   required DateTime today,
   required List<StorageLocation> moveTo,
   required VoidCallback? onOpened,
+  required VoidCallback onEdited,
   required ValueChanged<StorageLocation> onMoved,
   required VoidCallback onRemoved,
 }) {
@@ -106,6 +107,11 @@ Future<void> showFoodDetails(
                     icon: const Icon(LucideIcons.lockOpen),
                     label: Text(l10n.foodMarkOpened),
                   ),
+                OutlinedButton.icon(
+                  onPressed: () => close(onEdited),
+                  icon: const Icon(LucideIcons.pencil),
+                  label: Text(l10n.foodEdit),
+                ),
                 for (final to in moveTo)
                   OutlinedButton.icon(
                     onPressed: () => close(() => onMoved(to)),

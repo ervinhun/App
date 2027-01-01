@@ -93,6 +93,14 @@
       }
     }
   },
+  "dashboardEditedUndo": "{name} changed",
+  "@dashboardEditedUndo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardRemovedUndo": "{name} removed",
   "@dashboardRemovedUndo": {
     "placeholders": {
@@ -218,6 +226,7 @@
   },
   "foodMarkOpened": "Mark opened",
   "foodRemove": "Remove",
+  "foodEdit": "Edit",
   "foodDetailsType": "Type",
   "foodDetailsOpened": "Opened",
   "foodDetailsEatBy": "Eat by",
@@ -277,6 +286,8 @@
   "fridgeSpaceJoinAction": "Join",
   "fridgeSpaceFillIn": "Please fill this in.",
   "addFoodTitle": "Add food by hand.",
+  "editFoodTitle": "Change food.",
+  "editFoodSave": "Save changes",
   "addFoodSubtitle": "Pick what it is and we'll suggest when it needs eating.",
   "addFoodWhereDoesItGo": "Where does it go?",
   "addFoodWhatIsIt": "What is it?",

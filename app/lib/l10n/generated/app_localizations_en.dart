@@ -192,6 +192,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dashboardEditedUndo(String name) {
+    return '$name changed';
+  }
+
+  @override
   String dashboardRemovedUndo(String name) {
     return '$name removed';
   }
@@ -363,6 +368,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foodRemove => 'Remove';
 
   @override
+  String get foodEdit => 'Edit';
+
+  @override
   String get foodDetailsType => 'Type';
 
   @override
@@ -465,6 +473,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addFoodTitle => 'Add food by hand.';
+
+  @override
+  String get editFoodTitle => 'Change food.';
+
+  @override
+  String get editFoodSave => 'Save changes';
 
   @override
   String get addFoodSubtitle =>
