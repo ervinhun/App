@@ -10,6 +10,7 @@ import 'package:app/features/food/domain/food_images.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/presentation/widgets/food_image.dart';
 import 'package:app/l10n/l10n.dart';
+import 'package:app/l10n/product_names.dart';
 
 DateFormat _shortDate(BuildContext context) =>
     DateFormat.MMMd(context.l10n.localeName);
@@ -119,6 +120,7 @@ class _FoodIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final type = context.typeName(item.productCategory, item.productType);
     final photo = Container(
       width: 60,
       height: 60,
@@ -129,12 +131,12 @@ class _FoodIcon extends StatelessWidget {
       ),
       child: FoodImage(
         item.imagePath,
-        semanticLabel: item.productType,
+        semanticLabel: type,
         fallback: Icon(
           item.icon,
           size: 30,
           color: context.palette.brandPrimary,
-          semanticLabel: item.productType,
+          semanticLabel: type,
         ),
       ),
     );
@@ -148,7 +150,10 @@ class _FoodIcon extends StatelessWidget {
         Positioned(
           right: -5,
           bottom: -5,
-          child: _CategoryBadge(art: art, label: item.productCategory),
+          child: _CategoryBadge(
+            art: art,
+            label: context.categoryName(item.productCategory),
+          ),
         ),
       ],
     );
@@ -195,7 +200,7 @@ class _Details extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          item.name,
+          context.foodName(item),
           style: AppText.nunito(
             15,
             FontWeight.w800,

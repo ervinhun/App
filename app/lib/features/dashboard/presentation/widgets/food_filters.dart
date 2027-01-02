@@ -9,6 +9,7 @@ import 'package:app/core/theme/app_text.dart';
 import 'package:app/features/food/domain/food_images.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/l10n/l10n.dart';
+import 'package:app/l10n/product_names.dart';
 
 /// What the list can be ordered by, each either way round. Labelled by
 /// `sortLabel`, `sortDetail` and `sortDetailReversed`.
@@ -88,10 +89,6 @@ List<String> topCategories(
   }
   return shown;
 }
-
-/// A product category's name as shown: the empty one is "Other".
-String categoryLabel(AppLocalizations l10n, String category) =>
-    category.isEmpty ? l10n.typePickerOtherCategory : category;
 
 enum FoodView { grid, list }
 
@@ -527,7 +524,7 @@ class _CategoryTile extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  categoryLabel(context.l10n, category),
+                  context.categoryName(category),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.nunito(

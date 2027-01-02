@@ -118,7 +118,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settingsGuestBody =>
-      'Vendégként használod a FridgeFriendet. Az ételeid csak ezen a telefonon vannak mentve. Jelentkezz be, hogy biztonságban legyenek, és megoszthasd a hűtődet: az ételeid veled jönnek.';
+      'Vendégként használod a FridgeFriendet. Az ételeid csak ezen a telefonon vannak mentve. Jelentkezz be, hogy biztonságban legyenek, és megoszthasd a helyedet másokkal: az ételeid veled jönnek.';
 
   @override
   String get settingsSignInOrCreate => 'Bejelentkezés vagy fiók létrehozása';
@@ -173,7 +173,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get dashboardFeatureSwitchingFridges => 'Hűtő váltása';
+  String get dashboardFeatureSwitchingFridges => 'Hely váltása';
 
   @override
   String get dashboardFeatureNotifications => 'Értesítések';
@@ -203,7 +203,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dashboardSyncRejected =>
-      'Néhány módosítást nem sikerült menteni: valaki más eltávolította az ételt, vagy már nem módosíthatod ezt a hűtőt.';
+      'Néhány módosítást nem sikerült menteni: valaki más eltávolította az ételt, vagy már nem módosíthatod ezt a helyet.';
 
   @override
   String get dashboardSyncFailed =>
@@ -251,11 +251,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dashboardSignInForSpaces =>
-      'Jelentkezz be, hogy az ételeid a másokkal közös hűtőidben legyenek.';
+      'Jelentkezz be, hogy az ételeid a másokkal közös helyeiden legyenek.';
 
   @override
   String get dashboardSpacesFailed =>
-      'Nem sikerült betölteni a hűtőidet. Újrapróbálkozás…';
+      'Nem sikerült betölteni a helyeidet. Újrapróbálkozás…';
 
   @override
   String dashboardSwitchedTo(String space) {
@@ -401,14 +401,14 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get fridgeSpaceNoneTitle => 'Még nincs hűtőd';
+  String get fridgeSpaceNoneTitle => 'Még nincs egy helyed sem';
 
   @override
   String get fridgeSpaceNoneBody =>
-      'A hűtő az, ahol az ételeid laknak: az otthonod, az irodád vagy egy közös albérlet. Hozz létre egy sajátot, vagy csatlakozz egyhez a tulajdonosától kapott meghívókóddal.';
+      'A hely az, ahol az ételeid laknak: az otthonod, az irodád vagy egy közös albérlet. Hozz létre egy sajátot, vagy csatlakozz egyhez a tulajdonosától kapott meghívókóddal.';
 
   @override
-  String get fridgeSpaceCreate => 'Hűtő létrehozása';
+  String get fridgeSpaceCreate => 'Hely létrehozása';
 
   @override
   String get fridgeSpaceJoinWithCode => 'Csatlakozás meghívókóddal';
@@ -451,7 +451,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get fridgeSpaceMakeNewCode => 'Új kód készítése';
 
   @override
-  String get fridgeSpaceNewTitle => 'Új hűtő';
+  String get fridgeSpaceNewTitle => 'Új hely';
 
   @override
   String get fridgeSpaceName => 'Név';
@@ -463,7 +463,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get fridgeSpacePickStorage => 'Válassz legalább egyet.';
 
   @override
-  String get fridgeSpaceJoinTitle => 'Csatlakozás egy hűtőhöz';
+  String get fridgeSpaceJoinTitle => 'Csatlakozás egy helyhez';
 
   @override
   String get fridgeSpaceInviteCode => 'Meghívókód';
@@ -665,7 +665,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'Ez véglegesen törli a fiókodat és azokat a hűtőket, amelyekben csak te vagy tag. Minden más hűtőből kilépsz. Ez nem vonható vissza.\n\nA megerősítéshez írd be: DELETE.';
+      'Ez véglegesen törli a fiókodat és azokat a helyeket, amelyekben csak te vagy tag. Minden más helyről kilépsz. Ez nem vonható vissza.\n\nA megerősítéshez írd be: DELETE.';
 
   @override
   String get deleteAccountTypeWord => 'Írd be: DELETE';
@@ -773,7 +773,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get scanConsentBody =>
-      'A vonalkódokat az Open Food Facts (openfoodfacts.org) adatbázisában keressük. Ha egy termék nincs a telefonodon lévő adatbázisban, a vonalkód az ő weboldalukra kerül. A fiókod és a hűtőd adatait nem osztjuk meg velük, de mint minden weboldal, ők is látják az internetcímedet.';
+      'A vonalkódokat az Open Food Facts (openfoodfacts.org) adatbázisában keressük. Ha egy termék nincs a telefonodon lévő adatbázisban, a vonalkód az ő weboldalukra kerül. A fiókod és a helyeid adatait nem osztjuk meg velük, de mint minden weboldal, ők is látják az internetcímedet.';
 
   @override
   String get scanConsentAccept => 'Értem';
@@ -856,10 +856,10 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get fridgesManage => 'Hűtők kezelése';
+  String get fridgesManage => 'Helyek kezelése';
 
   @override
-  String get fridgeRenameTitle => 'Hűtő átnevezése';
+  String get fridgeRenameTitle => 'Hely átnevezése';
 
   @override
   String get fridgeYourRole => 'Szereped';
@@ -877,23 +877,23 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String fridgeRemoveMemberConfirm(String name, String space) {
-    return 'Eltávolítod $name nevű tagot a(z) $space hűtőből? Elveszíti a hozzáférést az ételekhez, amíg meghívókóddal újra nem csatlakozik.';
+    return 'Eltávolítod $name nevű tagot innen: $space? Elveszíti a hozzáférést az ételekhez, amíg meghívókóddal újra nem csatlakozik.';
   }
 
   @override
-  String get fridgeLeave => 'Kilépés a hűtőből';
+  String get fridgeLeave => 'Kilépés a helyről';
 
   @override
   String fridgeLeaveConfirm(String space) {
-    return 'Kilépsz a(z) $space hűtőből? A visszatéréshez új meghívókód kell.';
+    return 'Kilépsz innen: $space? A visszatéréshez új meghívókód kell.';
   }
 
   @override
-  String get fridgeDelete => 'Hűtő törlése';
+  String get fridgeDelete => 'Hely törlése';
 
   @override
   String fridgeDeleteConfirm(String space) {
-    return 'Törlöd a(z) $space hűtőt mindenkinek? Az ételek és a tagok is törlődnek, és ez nem vonható vissza.';
+    return 'Mindenkinek törlöd ezt: $space? Az ételek és a tagok is törlődnek, és ez nem vonható vissza.';
   }
 
   @override

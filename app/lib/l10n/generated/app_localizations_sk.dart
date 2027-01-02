@@ -118,7 +118,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get settingsGuestBody =>
-      'FridgeFriend používate ako hosť. Vaše jedlo je uložené len v tomto telefóne. Prihláste sa, aby bolo v bezpečí a mohli ste zdieľať chladničku: vaše jedlo pôjde s vami.';
+      'FridgeFriend používate ako hosť. Vaše jedlo je uložené len v tomto telefóne. Prihláste sa, aby bolo v bezpečí a mohli ste zdieľať svoje miesto s ostatnými: vaše jedlo pôjde s vami.';
 
   @override
   String get settingsSignInOrCreate => 'Prihláste sa alebo vytvorte účet';
@@ -173,7 +173,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get dashboardFeatureSwitchingFridges => 'Prepínanie chladničiek';
+  String get dashboardFeatureSwitchingFridges => 'Prepínanie miest';
 
   @override
   String get dashboardFeatureNotifications => 'Upozornenia';
@@ -203,7 +203,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get dashboardSyncRejected =>
-      'Niektoré zmeny sa nepodarilo uložiť: niekto iný toto jedlo odstránil alebo už túto chladničku nemôžete meniť.';
+      'Niektoré zmeny sa nepodarilo uložiť: niekto iný toto jedlo odstránil alebo už toto miesto nemôžete meniť.';
 
   @override
   String get dashboardSyncFailed =>
@@ -253,11 +253,11 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get dashboardSignInForSpaces =>
-      'Prihláste sa, aby ste mali jedlo v chladničkách, ktoré zdieľate s ostatnými.';
+      'Prihláste sa, aby ste mali jedlo v miestach, ktoré zdieľate s ostatnými.';
 
   @override
   String get dashboardSpacesFailed =>
-      'Vaše chladničky sa nepodarilo načítať. Skúšam znova.';
+      'Vaše miesta sa nepodarilo načítať. Skúšam znova.';
 
   @override
   String dashboardSwitchedTo(String space) {
@@ -407,14 +407,14 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get fridgeSpaceNoneTitle => 'Zatiaľ nemáte chladničku';
+  String get fridgeSpaceNoneTitle => 'Zatiaľ nemáte žiadne miesto';
 
   @override
   String get fridgeSpaceNoneBody =>
-      'Chladnička je miesto, kde býva vaše jedlo: domov, kancelária alebo spoločný byt. Vytvorte si vlastnú alebo sa pripojte k existujúcej pomocou kódu pozvánky od jej vlastníka.';
+      'Miesto je priestor, kde býva vaše jedlo: domov, kancelária alebo spoločný byt. Vytvorte si vlastné alebo sa pripojte k existujúcemu pomocou kódu pozvánky od jeho vlastníka.';
 
   @override
-  String get fridgeSpaceCreate => 'Vytvoriť chladničku';
+  String get fridgeSpaceCreate => 'Vytvoriť miesto';
 
   @override
   String get fridgeSpaceJoinWithCode => 'Pripojiť sa pomocou kódu pozvánky';
@@ -457,7 +457,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get fridgeSpaceMakeNewCode => 'Vytvoriť nový kód';
 
   @override
-  String get fridgeSpaceNewTitle => 'Nová chladnička';
+  String get fridgeSpaceNewTitle => 'Nové miesto';
 
   @override
   String get fridgeSpaceName => 'Názov';
@@ -469,7 +469,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get fridgeSpacePickStorage => 'Vyberte aspoň jedno.';
 
   @override
-  String get fridgeSpaceJoinTitle => 'Pripojiť sa k chladničke';
+  String get fridgeSpaceJoinTitle => 'Pripojiť sa k miestu';
 
   @override
   String get fridgeSpaceInviteCode => 'Kód pozvánky';
@@ -673,7 +673,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'Týmto natrvalo odstránite svoj účet a chladničky, v ktorých ste iba vy. Opustíte všetky ostatné chladničky. Toto sa nedá vrátiť späť.\n\nNa potvrdenie napíšte DELETE.';
+      'Týmto natrvalo odstránite svoj účet a miesta, v ktorých ste iba vy. Opustíte všetky ostatné miesta. Toto sa nedá vrátiť späť.\n\nNa potvrdenie napíšte DELETE.';
 
   @override
   String get deleteAccountTypeWord => 'Napíšte DELETE';
@@ -782,7 +782,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get scanConsentBody =>
-      'Čiarové kódy sa vyhľadávajú v databáze Open Food Facts (openfoodfacts.org). Ak produkt nie je v databáze v telefóne, čiarový kód sa odošle na ich web. Údaje o vašom účte ani chladničke im neposkytujeme, ale ako každý web môžu vidieť vašu internetovú adresu.';
+      'Čiarové kódy sa vyhľadávajú v databáze Open Food Facts (openfoodfacts.org). Ak produkt nie je v databáze v telefóne, čiarový kód sa odošle na ich web. Údaje o vašom účte ani vašich miestach im neposkytujeme, ale ako každý web môžu vidieť vašu internetovú adresu.';
 
   @override
   String get scanConsentAccept => 'Rozumiem';
@@ -865,10 +865,10 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get fridgesManage => 'Spravovať chladničky';
+  String get fridgesManage => 'Spravovať miesta';
 
   @override
-  String get fridgeRenameTitle => 'Premenovať chladničku';
+  String get fridgeRenameTitle => 'Premenovať miesto';
 
   @override
   String get fridgeYourRole => 'Vaša rola';
@@ -890,7 +890,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get fridgeLeave => 'Opustiť chladničku';
+  String get fridgeLeave => 'Opustiť miesto';
 
   @override
   String fridgeLeaveConfirm(String space) {
@@ -898,7 +898,7 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get fridgeDelete => 'Odstrániť chladničku';
+  String get fridgeDelete => 'Odstrániť miesto';
 
   @override
   String fridgeDeleteConfirm(String space) {

@@ -28,6 +28,7 @@ import 'package:app/features/fridges/data/fridge_spaces_controller.dart';
 import 'package:app/features/fridges/domain/fridge_space.dart';
 import 'package:app/features/fridges/presentation/fridge_space_sheets.dart';
 import 'package:app/l10n/l10n.dart';
+import 'package:app/l10n/product_names.dart';
 
 /// The "My food" tab: what's in the current fridge, soonest to expire first.
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -116,7 +117,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         .firstWhere((i) => i.id == item.id)
         .expiresOn;
     _showUndo(
-      context.l10n.dashboardOpenedUndo(item.name, eatBy),
+      context.l10n.dashboardOpenedUndo(context.foodName(item), eatBy),
       () => _food.replace(before),
     );
   }
@@ -138,7 +139,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       _category = null;
     });
     _showUndo(
-      context.l10n.dashboardAddedUndo(item.name),
+      context.l10n.dashboardAddedUndo(context.foodName(item)),
       () => _food.remove(item.id),
     );
   }
@@ -185,7 +186,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   void _remove(FoodItem item) {
     final (removed, index) = _food.remove(item.id);
     _showUndo(
-      context.l10n.dashboardRemovedUndo(item.name),
+      context.l10n.dashboardRemovedUndo(context.foodName(item)),
       () => _food.restore(removed, index),
     );
   }
@@ -219,7 +220,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         );
         _showUndo(
           context.l10n.dashboardMovedUndo(
-            item.name,
+            context.foodName(item),
             context.l10n.storage(to.name),
           ),
           () => _food.replace(item),
@@ -326,7 +327,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final visible = [
       for (final item in inStorage)
         if ((_category == null || item.productCategory == _category) &&
-            '${item.name}\n${item.productType}\n${item.subcategory ?? ''}'
+            '${item.name}\n${context.foodName(item)}\n${item.productType}\n'
+                    '${context.typeName(item.productCategory, item.productType)}\n'
+                    '${item.subcategory ?? ''}'
                 .toLowerCase()
                 .contains(query))
           item,

@@ -118,7 +118,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsGuestBody =>
-      'Korzystasz z FridgeFriend jako gość. Twoje jedzenie jest zapisane tylko na tym telefonie. Zaloguj się, aby je zabezpieczyć i udostępniać lodówkę: Twoje jedzenie przejdzie z Tobą.';
+      'Korzystasz z FridgeFriend jako gość. Twoje jedzenie jest zapisane tylko na tym telefonie. Zaloguj się, aby je zabezpieczyć i dzielić swoje miejsce z innymi: Twoje jedzenie przejdzie z Tobą.';
 
   @override
   String get settingsSignInOrCreate => 'Zaloguj się lub utwórz konto';
@@ -173,7 +173,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get dashboardFeatureSwitchingFridges => 'Przełączanie lodówek';
+  String get dashboardFeatureSwitchingFridges => 'Przełączanie miejsc';
 
   @override
   String get dashboardFeatureNotifications => 'Powiadomienia';
@@ -203,7 +203,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get dashboardSyncRejected =>
-      'Nie udało się zapisać niektórych zmian: ktoś inny usunął to jedzenie albo nie możesz już zmieniać tej lodówki.';
+      'Nie udało się zapisać niektórych zmian: ktoś inny usunął to jedzenie albo nie możesz już zmieniać tego miejsca.';
 
   @override
   String get dashboardSyncFailed =>
@@ -253,11 +253,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get dashboardSignInForSpaces =>
-      'Zaloguj się, aby trzymać jedzenie w lodówkach, które dzielisz z innymi.';
+      'Zaloguj się, aby trzymać jedzenie w miejscach, które dzielisz z innymi.';
 
   @override
   String get dashboardSpacesFailed =>
-      'Nie udało się wczytać Twoich lodówek. Próbuję ponownie.';
+      'Nie udało się wczytać Twoich miejsc. Próbuję ponownie.';
 
   @override
   String dashboardSwitchedTo(String space) {
@@ -407,14 +407,14 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get fridgeSpaceNoneTitle => 'Nie masz jeszcze lodówki';
+  String get fridgeSpaceNoneTitle => 'Nie masz jeszcze żadnego miejsca';
 
   @override
   String get fridgeSpaceNoneBody =>
-      'Lodówka to miejsce, w którym trzymasz jedzenie: dom, biuro albo wspólne mieszkanie. Utwórz własną lub dołącz do istniejącej za pomocą kodu zaproszenia od jej właściciela.';
+      'Miejsce to przestrzeń, w której trzymasz jedzenie: dom, biuro albo wspólne mieszkanie. Utwórz własne lub dołącz do istniejącego za pomocą kodu zaproszenia od jego właściciela.';
 
   @override
-  String get fridgeSpaceCreate => 'Utwórz lodówkę';
+  String get fridgeSpaceCreate => 'Utwórz miejsce';
 
   @override
   String get fridgeSpaceJoinWithCode => 'Dołącz za pomocą kodu zaproszenia';
@@ -457,7 +457,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get fridgeSpaceMakeNewCode => 'Utwórz nowy kod';
 
   @override
-  String get fridgeSpaceNewTitle => 'Nowa lodówka';
+  String get fridgeSpaceNewTitle => 'Nowe miejsce';
 
   @override
   String get fridgeSpaceName => 'Nazwa';
@@ -469,7 +469,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get fridgeSpacePickStorage => 'Wybierz co najmniej jedno.';
 
   @override
-  String get fridgeSpaceJoinTitle => 'Dołącz do lodówki';
+  String get fridgeSpaceJoinTitle => 'Dołącz do miejsca';
 
   @override
   String get fridgeSpaceInviteCode => 'Kod zaproszenia';
@@ -673,7 +673,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'To trwale usunie Twoje konto oraz pokoje, w których jesteś tylko Ty. Tego nie można cofnąć.\n\nWpisz DELETE, aby potwierdzić.';
+      'To trwale usunie Twoje konto oraz miejsca, w których jesteś tylko Ty. Wszystkie pozostałe miejsca opuścisz. Tego nie można cofnąć.\n\nWpisz DELETE, aby potwierdzić.';
 
   @override
   String get deleteAccountTypeWord => 'Wpisz DELETE';
@@ -783,7 +783,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get scanConsentBody =>
-      'Kody kreskowe są wyszukiwane w bazie Open Food Facts (openfoodfacts.org). Gdy produktu nie ma w bazie na telefonie, kod kreskowy jest wysyłany na ich stronę. Nie udostępniamy im danych Twojego konta ani lodówki, ale jak każda strona internetowa mogą zobaczyć Twój adres IP.';
+      'Kody kreskowe są wyszukiwane w bazie Open Food Facts (openfoodfacts.org). Gdy produktu nie ma w bazie na telefonie, kod kreskowy jest wysyłany na ich stronę. Nie udostępniamy im danych Twojego konta ani Twoich miejsc, ale jak każda strona internetowa mogą zobaczyć Twój adres IP.';
 
   @override
   String get scanConsentAccept => 'Rozumiem';
@@ -866,10 +866,10 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get fridgesManage => 'Zarządzaj lodówkami';
+  String get fridgesManage => 'Zarządzaj miejscami';
 
   @override
-  String get fridgeRenameTitle => 'Zmień nazwę lodówki';
+  String get fridgeRenameTitle => 'Zmień nazwę miejsca';
 
   @override
   String get fridgeYourRole => 'Twoja rola';
@@ -891,7 +891,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get fridgeLeave => 'Opuść lodówkę';
+  String get fridgeLeave => 'Opuść miejsce';
 
   @override
   String fridgeLeaveConfirm(String space) {
@@ -899,7 +899,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get fridgeDelete => 'Usuń lodówkę';
+  String get fridgeDelete => 'Usuń miejsce';
 
   @override
   String fridgeDeleteConfirm(String space) {

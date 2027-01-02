@@ -7,6 +7,7 @@ import 'package:app/core/widgets/app_sheet.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/presentation/widgets/food_image.dart';
 import 'package:app/l10n/l10n.dart';
+import 'package:app/l10n/product_names.dart';
 
 /// A tapped food card: its details, and what can be done with it. The sheet
 /// closes before an action runs, so the Dashboard can offer Undo.
@@ -22,6 +23,7 @@ Future<void> showFoodDetails(
 }) {
   final l10n = context.l10n;
   final date = DateFormat('EEE, d MMM y', l10n.localeName);
+  final type = context.typeName(item.productCategory, item.productType);
   final days = item.daysLeft(today);
   void close(VoidCallback action) {
     // The sheet is on the root navigator (showAppSheet), above the Dashboard's.
@@ -87,12 +89,12 @@ Future<void> showFoodDetails(
                 dimension: 48,
                 child: FoodImage(
                   item.imagePath,
-                  semanticLabel: item.productType,
+                  semanticLabel: type,
                   fallback: Icon(item.icon, size: 32, color: scheme.primary),
                 ),
               ),
               title: Text(
-                item.name,
+                context.foodName(item),
                 style: AppText.nunito(20, FontWeight.w800, scheme.onSurface),
               ),
               subtitle: Text(
@@ -103,7 +105,7 @@ Future<void> showFoodDetails(
               ),
             ),
             for (final (label, value) in [
-              (l10n.foodDetailsType, item.productType),
+              (l10n.foodDetailsType, type),
               if (item.subcategory case final subcategory?)
                 (l10n.foodDetailsSubcategory, subcategory),
               (l10n.addFoodBestBefore, date.format(item.bestBefore)),
