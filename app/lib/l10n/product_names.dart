@@ -60,8 +60,10 @@ class _ProductNamesDelegate extends LocalizationsDelegate<ProductNames> {
         jsonDecode(utf8.decode(bytes.buffer.asUint8List()))
             as Map<String, dynamic>,
       );
-    } on FlutterError {
-      // No translation for this language yet.
+    } on Object {
+      // No translation for this language yet, or an unreadable file: a
+      // FlutterError, FormatException or TypeError, which would otherwise
+      // break every screen under Localizations.
       return ProductNames._english;
     }
   }

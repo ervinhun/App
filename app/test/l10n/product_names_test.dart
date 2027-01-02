@@ -3,9 +3,13 @@ import 'dart:io';
 
 import 'package:app/l10n/generated/app_localizations.dart';
 import 'package:app/l10n/product_names.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   final catalogue = {
     for (final category in (jsonDecode(
       File('assets/data/foodkeeper.json').readAsStringSync(),
@@ -65,5 +69,28 @@ void main() {
     expect(names.type('Dairy & Eggs', 'My own cheese'), 'My own cheese');
     expect(names.type('Bakery', 'Butter'), 'Butter');
     expect(names.category('Snacks'), 'Snacks');
+  });
+
+  group('loading', () {
+    const assets = 'flutter/assets';
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    tearDown(() => messenger.setMockMessageHandler(assets, null));
+
+    test('reads the language\'s file', () async {
+      final names = await ProductNames.delegate.load(const Locale('da'));
+      expect(names.category('Bakery'), 'Bageri');
+    });
+
+    test('an unreadable file shows the names in English', () async {
+      for (final content in ['not json', '[]', '{"types": {"Bakery": 1}}']) {
+        messenger.setMockMessageHandler(
+          assets,
+          (_) async => ByteData.sublistView(utf8.encode(content)),
+        );
+        final names = await ProductNames.delegate.load(const Locale('da'));
+        expect(names.category('Bakery'), 'Bakery', reason: content);
+      }
+    });
   });
 }

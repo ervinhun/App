@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:diacritic/diacritic.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -182,9 +183,16 @@ class _ProductTypePickerState extends ConsumerState<_ProductTypePicker> {
     final query = _query.trim().toLowerCase();
     void select(ProductType type) => Navigator.pop(context, type);
     // In the order of the names as shown, which are translated; "Other" first,
-    // as in English.
-    String sortKey(String category) =>
-        category.isEmpty ? '' : context.categoryName(category).toLowerCase();
+    // as in English. Accents are ignored, so Polish "łosoś" comes among the
+    // l's, not after z; except in Danish, where æ, ø and å do come after z.
+    final foldAccents = Localizations.localeOf(context).languageCode != 'da';
+    String sortKey(String name) {
+      final lower = name.toLowerCase();
+      return foldAccents ? removeDiacritics(lower) : lower;
+    }
+
+    String categoryKey(String category) =>
+        category.isEmpty ? '' : sortKey(context.categoryName(category));
     final fitting = [
       for (final type in all)
         if (type.keepsIn(widget.storage)) type,
@@ -192,8 +200,8 @@ class _ProductTypePickerState extends ConsumerState<_ProductTypePicker> {
     final sortKeys = {
       for (final type in fitting)
         type: (
-          sortKey(type.category),
-          context.typeName(type.category, type.name).toLowerCase(),
+          categoryKey(type.category),
+          sortKey(context.typeName(type.category, type.name)),
         ),
     };
     fitting.sort((a, b) {
