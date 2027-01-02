@@ -261,6 +261,19 @@ void main() {
   });
 
   group('type picker', () {
+    testWidgets('keeps its last rows clear of the navigation bar', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      tester.view.padding = const FakeViewPadding(bottom: 48);
+      await openAddFood(tester);
+      await tester.tap(find.text('Choose a type'));
+      await tester.pumpAndSettle();
+
+      final list = tester.widget<ListView>(find.byType(ListView).last);
+      expect(list.padding, const EdgeInsets.only(bottom: 24 + 48));
+    });
+
     testWidgets('shows categories first, then the types in one', (
       tester,
     ) async {

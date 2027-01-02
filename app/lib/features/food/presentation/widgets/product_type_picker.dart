@@ -232,7 +232,10 @@ class _CategoryList extends StatelessWidget {
           category,
     ];
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      // Clear of Android's navigation bar too.
+      padding: EdgeInsets.only(
+        bottom: 24 + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         for (final group in FoodGroup.values)
           if (categoriesIn(group) case final categories
@@ -416,7 +419,13 @@ class _TypeList extends StatelessWidget {
         ),
       );
     }
-    return ListView(padding: const EdgeInsets.only(bottom: 24), children: rows);
+    return ListView(
+      // Clear of Android's navigation bar too.
+      padding: EdgeInsets.only(
+        bottom: 24 + MediaQuery.paddingOf(context).bottom,
+      ),
+      children: rows,
+    );
   }
 }
 
