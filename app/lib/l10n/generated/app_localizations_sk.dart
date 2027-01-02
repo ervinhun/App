@@ -380,6 +380,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get foodDetailsType => 'Druh';
 
   @override
+  String get foodDetailsSubcategory => 'Podkategória';
+
+  @override
   String get foodDetailsOpened => 'Otvorené';
 
   @override
@@ -526,6 +529,12 @@ class AppLocalizationsSk extends AppLocalizations {
   String get addFoodNameRequired => 'Zadajte názov.';
 
   @override
+  String get addFoodSubcategory => 'Podkategória (nepovinné)';
+
+  @override
+  String get addFoodSubcategoryHint => 'napr. Gouda';
+
+  @override
   String get addFoodAmount => 'Množstvo (voliteľné)';
 
   @override
@@ -581,6 +590,20 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get typePickerOtherCategory => 'Iné';
+
+  @override
+  String typePickerGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(group, {
+      'meatFish': 'Mäso a ryby',
+      'dairyEggs': 'Mliečne výrobky a vajcia',
+      'fruitVeg': 'Ovocie a zelenina',
+      'breadGrains': 'Pečivo a obilniny',
+      'cupboard': 'Trvanlivé potraviny',
+      'drinks': 'Nápoje',
+      'other': 'Ostatné',
+    });
+    return '$_temp0';
+  }
 
   @override
   String typePickerTypeCount(int count) {

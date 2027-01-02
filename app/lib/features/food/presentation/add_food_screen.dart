@@ -49,6 +49,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _amount = TextEditingController();
+  final _subcategory = TextEditingController();
   // The fridge space's storage only, if there is one: a guest, or offline
   // before the spaces loaded, has all three.
   late final _storages =
@@ -89,6 +90,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
     if (widget.editing case final item?) {
       _name.text = item.name;
       _amount.text = item.amount;
+      _subcategory.text = item.subcategory ?? '';
       _bestBefore = item.bestBefore;
       _datePicked = true;
       // Food of a type the catalogue no longer has needs a type again.
@@ -106,6 +108,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
   void dispose() {
     _name.dispose();
     _amount.dispose();
+    _subcategory.dispose();
     super.dispose();
   }
 
@@ -200,6 +203,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
     _name.text = product.name;
     // Replaces the amount too: it belonged to the product before.
     _amount.text = product.quantity;
+    _subcategory.clear();
     final type = product.type;
     _clearedType = null;
     if (type != null && type.keepsIn(_storage)) {
@@ -235,6 +239,9 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
       category: type.group,
       productCategory: type.category,
       productType: type.name,
+      subcategory: _subcategory.text.trim().isEmpty
+          ? null
+          : _subcategory.text.trim(),
       storage: _storage,
       bestBefore: bestBefore,
       // The backend dates additions in UTC, so this does too.
@@ -333,6 +340,14 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                             value == null || value.trim().isEmpty
                             ? l10n.addFoodNameRequired
                             : null,
+                      ),
+                    ),
+                    _Field(
+                      label: l10n.addFoodSubcategory,
+                      child: _TextInput(
+                        controller: _subcategory,
+                        hint: l10n.addFoodSubcategoryHint,
+                        textCapitalization: TextCapitalization.sentences,
                       ),
                     ),
                     _Field(

@@ -31,6 +31,7 @@ abstract final class FoodImages {
     'baby-food',
     'bakery',
     'baking-cooking',
+    'canned-jarred',
     'dairy-eggs',
     'deli-leftovers',
     'drinks',
@@ -38,11 +39,13 @@ abstract final class FoodImages {
     'frozen',
     'fruit',
     'grains-beans-pasta',
+    'herbs-spices',
     'meat',
-    'pantry',
+    'nuts-seeds',
     'plant-proteins',
     'poultry',
     'sauces-condiments',
+    'snacks-sweets',
     'vegetables',
   };
 

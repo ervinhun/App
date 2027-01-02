@@ -52,13 +52,13 @@ void main() {
   test('long names are cut at 80 characters, without a trailing dash', () {
     expect(
       FoodImages.path(
-        category: 'Pantry',
+        category: 'Canned & Jarred',
         type:
             'Canned goods (high acid (such as juices, fruit, pickles, '
             'sauerkraut, tomato soup, and foods in vinegar-based sauce))',
       ),
-      'assets/images/food/pantry_canned-goods-high-acid-such-as-juices-fruit-'
-      'pickles-sauerkraut-tomato-sou.webp',
+      'assets/images/food/canned-jarred_canned-goods-high-acid-such-as-juices-'
+      'fruit-pickles-sauerkraut-tom.webp',
     );
   });
 

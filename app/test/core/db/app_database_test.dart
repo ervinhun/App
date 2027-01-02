@@ -38,7 +38,7 @@ void main() {
             AppMetaCompanion.insert(key: key, value: value),
           );
     }
-    for (final column in ['added_on', 'fridge_id', 'owner_id']) {
+    for (final column in ['added_on', 'fridge_id', 'owner_id', 'subcategory']) {
       await before.customStatement('ALTER TABLE food_items DROP $column');
     }
     for (final column in ['owner_id', 'fridge_id']) {

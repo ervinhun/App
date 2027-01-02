@@ -18,6 +18,7 @@ class FoodItems extends Table {
   TextColumn get category => textEnum<FoodCategory>()();
   TextColumn get productCategory => text()();
   TextColumn get productType => text()();
+  TextColumn get subcategory => text().nullable()();
   TextColumn get storage => textEnum<StorageLocation>()();
   DateTimeColumn get bestBefore => dateTime()();
   DateTimeColumn get openedOn => dateTime().nullable()();
@@ -91,7 +92,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'fridgefriend'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -106,6 +107,7 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) await _giveSampleFoodUuids();
       if (from < 3) await _giveFoodOwners();
       if (from < 4) await m.createTable(productTypes);
+      if (from < 5) await m.addColumn(foodItems, foodItems.subcategory);
     }),
   );
 

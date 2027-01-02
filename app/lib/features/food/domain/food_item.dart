@@ -59,6 +59,7 @@ class FoodItem {
     required this.productType,
     required this.storage,
     required this.bestBefore,
+    this.subcategory,
     this.addedOn,
     this.openedOn,
     this.openedExpiresOn,
@@ -77,6 +78,9 @@ class FoodItem {
   /// "Dairy & Eggs" / "Milk (plain or flavored)".
   final String productCategory;
   final String productType;
+
+  /// What the user calls it within its type, such as "Gouda", if anything.
+  final String? subcategory;
   final StorageLocation storage;
 
   /// The date printed on the pack.
@@ -97,6 +101,7 @@ class FoodItem {
     category: category,
     productCategory: productCategory,
     productType: productType,
+    subcategory: subcategory,
     storage: storage,
     bestBefore: bestBefore,
     openedOn: openedOn,
@@ -144,6 +149,7 @@ class FoodItem {
       category: category,
       productCategory: productCategory,
       productType: productType,
+      subcategory: subcategory,
       storage: storage,
       bestBefore: bestBefore,
       addedOn: addedOn,
@@ -183,6 +189,7 @@ class FoodItem {
     category: category,
     productCategory: productCategory,
     productType: productType,
+    subcategory: subcategory,
     storage: to,
     bestBefore: keepsUntil ?? bestBefore,
     addedOn: addedOn,

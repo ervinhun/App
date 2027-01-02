@@ -374,6 +374,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get foodDetailsType => 'Type';
 
   @override
+  String get foodDetailsSubcategory => 'Underkategori';
+
+  @override
   String get foodDetailsOpened => 'Åbnet';
 
   @override
@@ -520,6 +523,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get addFoodNameRequired => 'Giv det et navn.';
 
   @override
+  String get addFoodSubcategory => 'Underkategori (valgfri)';
+
+  @override
+  String get addFoodSubcategoryHint => 'f.eks. Gouda';
+
+  @override
   String get addFoodAmount => 'Mængde (valgfrit)';
 
   @override
@@ -575,6 +584,20 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get typePickerOtherCategory => 'Andet';
+
+  @override
+  String typePickerGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(group, {
+      'meatFish': 'Kød & fisk',
+      'dairyEggs': 'Mejeri & æg',
+      'fruitVeg': 'Frugt & grønt',
+      'breadGrains': 'Brød & korn',
+      'cupboard': 'Kolonial',
+      'drinks': 'Drikkevarer',
+      'other': 'Andet',
+    });
+    return '$_temp0';
+  }
 
   @override
   String typePickerTypeCount(int count) {

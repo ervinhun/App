@@ -374,6 +374,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get foodDetailsType => 'Típus';
 
   @override
+  String get foodDetailsSubcategory => 'Alkategória';
+
+  @override
   String get foodDetailsOpened => 'Felbontva';
 
   @override
@@ -520,6 +523,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get addFoodNameRequired => 'Adj neki nevet.';
 
   @override
+  String get addFoodSubcategory => 'Alkategória (nem kötelező)';
+
+  @override
+  String get addFoodSubcategoryHint => 'pl. Gouda';
+
+  @override
   String get addFoodAmount => 'Mennyiség (nem kötelező)';
 
   @override
@@ -575,6 +584,20 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get typePickerOtherCategory => 'Egyéb';
+
+  @override
+  String typePickerGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(group, {
+      'meatFish': 'Hús és hal',
+      'dairyEggs': 'Tejtermék és tojás',
+      'fruitVeg': 'Gyümölcs és zöldség',
+      'breadGrains': 'Pékáru és gabona',
+      'cupboard': 'Szárazáru',
+      'drinks': 'Italok',
+      'other': 'Egyéb',
+    });
+    return '$_temp0';
+  }
 
   @override
   String typePickerTypeCount(int count) {

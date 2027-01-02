@@ -67,6 +67,17 @@ class $FoodItemsTable extends FoodItems
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _subcategoryMeta = const VerificationMeta(
+    'subcategory',
+  );
+  @override
+  late final GeneratedColumn<String> subcategory = GeneratedColumn<String>(
+    'subcategory',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<StorageLocation, String> storage =
       GeneratedColumn<String>(
@@ -166,6 +177,7 @@ class $FoodItemsTable extends FoodItems
     category,
     productCategory,
     productType,
+    subcategory,
     storage,
     bestBefore,
     openedOn,
@@ -229,6 +241,15 @@ class $FoodItemsTable extends FoodItems
       );
     } else if (isInserting) {
       context.missing(_productTypeMeta);
+    }
+    if (data.containsKey('subcategory')) {
+      context.handle(
+        _subcategoryMeta,
+        subcategory.isAcceptableOrUnknown(
+          data['subcategory']!,
+          _subcategoryMeta,
+        ),
+      );
     }
     if (data.containsKey('best_before')) {
       context.handle(
@@ -312,6 +333,10 @@ class $FoodItemsTable extends FoodItems
         DriftSqlType.string,
         data['${effectivePrefix}product_type'],
       )!,
+      subcategory: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subcategory'],
+      ),
       storage: $FoodItemsTable.$converterstorage.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -367,6 +392,7 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
   final FoodCategory category;
   final String productCategory;
   final String productType;
+  final String? subcategory;
   final StorageLocation storage;
   final DateTime bestBefore;
   final DateTime? openedOn;
@@ -390,6 +416,7 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
     required this.category,
     required this.productCategory,
     required this.productType,
+    this.subcategory,
     required this.storage,
     required this.bestBefore,
     this.openedOn,
@@ -412,6 +439,9 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
     }
     map['product_category'] = Variable<String>(productCategory);
     map['product_type'] = Variable<String>(productType);
+    if (!nullToAbsent || subcategory != null) {
+      map['subcategory'] = Variable<String>(subcategory);
+    }
     {
       map['storage'] = Variable<String>(
         $FoodItemsTable.$converterstorage.toSql(storage),
@@ -445,6 +475,9 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
       category: Value(category),
       productCategory: Value(productCategory),
       productType: Value(productType),
+      subcategory: subcategory == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subcategory),
       storage: Value(storage),
       bestBefore: Value(bestBefore),
       openedOn: openedOn == null && nullToAbsent
@@ -480,6 +513,7 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
       ),
       productCategory: serializer.fromJson<String>(json['productCategory']),
       productType: serializer.fromJson<String>(json['productType']),
+      subcategory: serializer.fromJson<String?>(json['subcategory']),
       storage: $FoodItemsTable.$converterstorage.fromJson(
         serializer.fromJson<String>(json['storage']),
       ),
@@ -504,6 +538,7 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
       ),
       'productCategory': serializer.toJson<String>(productCategory),
       'productType': serializer.toJson<String>(productType),
+      'subcategory': serializer.toJson<String?>(subcategory),
       'storage': serializer.toJson<String>(
         $FoodItemsTable.$converterstorage.toJson(storage),
       ),
@@ -524,6 +559,7 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
     FoodCategory? category,
     String? productCategory,
     String? productType,
+    Value<String?> subcategory = const Value.absent(),
     StorageLocation? storage,
     DateTime? bestBefore,
     Value<DateTime?> openedOn = const Value.absent(),
@@ -539,6 +575,7 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
     category: category ?? this.category,
     productCategory: productCategory ?? this.productCategory,
     productType: productType ?? this.productType,
+    subcategory: subcategory.present ? subcategory.value : this.subcategory,
     storage: storage ?? this.storage,
     bestBefore: bestBefore ?? this.bestBefore,
     openedOn: openedOn.present ? openedOn.value : this.openedOn,
@@ -562,6 +599,9 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
       productType: data.productType.present
           ? data.productType.value
           : this.productType,
+      subcategory: data.subcategory.present
+          ? data.subcategory.value
+          : this.subcategory,
       storage: data.storage.present ? data.storage.value : this.storage,
       bestBefore: data.bestBefore.present
           ? data.bestBefore.value
@@ -586,6 +626,7 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
           ..write('category: $category, ')
           ..write('productCategory: $productCategory, ')
           ..write('productType: $productType, ')
+          ..write('subcategory: $subcategory, ')
           ..write('storage: $storage, ')
           ..write('bestBefore: $bestBefore, ')
           ..write('openedOn: $openedOn, ')
@@ -606,6 +647,7 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
     category,
     productCategory,
     productType,
+    subcategory,
     storage,
     bestBefore,
     openedOn,
@@ -625,6 +667,7 @@ class FoodItemRow extends DataClass implements Insertable<FoodItemRow> {
           other.category == this.category &&
           other.productCategory == this.productCategory &&
           other.productType == this.productType &&
+          other.subcategory == this.subcategory &&
           other.storage == this.storage &&
           other.bestBefore == this.bestBefore &&
           other.openedOn == this.openedOn &&
@@ -642,6 +685,7 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
   final Value<FoodCategory> category;
   final Value<String> productCategory;
   final Value<String> productType;
+  final Value<String?> subcategory;
   final Value<StorageLocation> storage;
   final Value<DateTime> bestBefore;
   final Value<DateTime?> openedOn;
@@ -658,6 +702,7 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
     this.category = const Value.absent(),
     this.productCategory = const Value.absent(),
     this.productType = const Value.absent(),
+    this.subcategory = const Value.absent(),
     this.storage = const Value.absent(),
     this.bestBefore = const Value.absent(),
     this.openedOn = const Value.absent(),
@@ -675,6 +720,7 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
     required FoodCategory category,
     required String productCategory,
     required String productType,
+    this.subcategory = const Value.absent(),
     required StorageLocation storage,
     required DateTime bestBefore,
     this.openedOn = const Value.absent(),
@@ -699,6 +745,7 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
     Expression<String>? category,
     Expression<String>? productCategory,
     Expression<String>? productType,
+    Expression<String>? subcategory,
     Expression<String>? storage,
     Expression<DateTime>? bestBefore,
     Expression<DateTime>? openedOn,
@@ -716,6 +763,7 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
       if (category != null) 'category': category,
       if (productCategory != null) 'product_category': productCategory,
       if (productType != null) 'product_type': productType,
+      if (subcategory != null) 'subcategory': subcategory,
       if (storage != null) 'storage': storage,
       if (bestBefore != null) 'best_before': bestBefore,
       if (openedOn != null) 'opened_on': openedOn,
@@ -735,6 +783,7 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
     Value<FoodCategory>? category,
     Value<String>? productCategory,
     Value<String>? productType,
+    Value<String?>? subcategory,
     Value<StorageLocation>? storage,
     Value<DateTime>? bestBefore,
     Value<DateTime?>? openedOn,
@@ -752,6 +801,7 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
       category: category ?? this.category,
       productCategory: productCategory ?? this.productCategory,
       productType: productType ?? this.productType,
+      subcategory: subcategory ?? this.subcategory,
       storage: storage ?? this.storage,
       bestBefore: bestBefore ?? this.bestBefore,
       openedOn: openedOn ?? this.openedOn,
@@ -786,6 +836,9 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
     }
     if (productType.present) {
       map['product_type'] = Variable<String>(productType.value);
+    }
+    if (subcategory.present) {
+      map['subcategory'] = Variable<String>(subcategory.value);
     }
     if (storage.present) {
       map['storage'] = Variable<String>(
@@ -828,6 +881,7 @@ class FoodItemsCompanion extends UpdateCompanion<FoodItemRow> {
           ..write('category: $category, ')
           ..write('productCategory: $productCategory, ')
           ..write('productType: $productType, ')
+          ..write('subcategory: $subcategory, ')
           ..write('storage: $storage, ')
           ..write('bestBefore: $bestBefore, ')
           ..write('openedOn: $openedOn, ')
@@ -1984,6 +2038,7 @@ typedef $$FoodItemsTableCreateCompanionBuilder = FoodItemsCompanion Function({
   required FoodCategory category,
   required String productCategory,
   required String productType,
+  Value<String?> subcategory,
   required StorageLocation storage,
   required DateTime bestBefore,
   Value<DateTime?> openedOn,
@@ -2001,6 +2056,7 @@ typedef $$FoodItemsTableUpdateCompanionBuilder = FoodItemsCompanion Function({
   Value<FoodCategory> category,
   Value<String> productCategory,
   Value<String> productType,
+  Value<String?> subcategory,
   Value<StorageLocation> storage,
   Value<DateTime> bestBefore,
   Value<DateTime?> openedOn,
@@ -2049,6 +2105,11 @@ class $$FoodItemsTableFilterComposer
 
   ColumnFilters<String> get productType => $composableBuilder(
     column: $table.productType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subcategory => $composableBuilder(
+    column: $table.subcategory,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2133,6 +2194,11 @@ class $$FoodItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get subcategory => $composableBuilder(
+    column: $table.subcategory,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get storage => $composableBuilder(
     column: $table.storage,
     builder: (column) => ColumnOrderings(column),
@@ -2205,6 +2271,11 @@ class $$FoodItemsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get subcategory => $composableBuilder(
+    column: $table.subcategory,
+    builder: (column) => column,
+  );
+
   GeneratedColumnWithTypeConverter<StorageLocation, String> get storage =>
       $composableBuilder(column: $table.storage, builder: (column) => column);
 
@@ -2271,6 +2342,7 @@ class $$FoodItemsTableTableManager
                 Value<FoodCategory> category = const Value.absent(),
                 Value<String> productCategory = const Value.absent(),
                 Value<String> productType = const Value.absent(),
+                Value<String?> subcategory = const Value.absent(),
                 Value<StorageLocation> storage = const Value.absent(),
                 Value<DateTime> bestBefore = const Value.absent(),
                 Value<DateTime?> openedOn = const Value.absent(),
@@ -2287,6 +2359,7 @@ class $$FoodItemsTableTableManager
                 category: category,
                 productCategory: productCategory,
                 productType: productType,
+                subcategory: subcategory,
                 storage: storage,
                 bestBefore: bestBefore,
                 openedOn: openedOn,
@@ -2305,6 +2378,7 @@ class $$FoodItemsTableTableManager
                 required FoodCategory category,
                 required String productCategory,
                 required String productType,
+                Value<String?> subcategory = const Value.absent(),
                 required StorageLocation storage,
                 required DateTime bestBefore,
                 Value<DateTime?> openedOn = const Value.absent(),
@@ -2321,6 +2395,7 @@ class $$FoodItemsTableTableManager
                 category: category,
                 productCategory: productCategory,
                 productType: productType,
+                subcategory: subcategory,
                 storage: storage,
                 bestBefore: bestBefore,
                 openedOn: openedOn,

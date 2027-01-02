@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Picks an icon for a food from its product category and type, as seeded by
-/// the backend (USDA FoodKeeper types in 16 categories: DataAccess/Seed/foodkeeper.json).
+/// the backend (USDA FoodKeeper types in 19 categories: DataAccess/Seed/foodkeeper.json).
 ///
 /// Keyword rules on the type name come first, so common foods get their own
 /// icon ("Strawberries" → cherry); otherwise the category decides.
@@ -19,12 +19,14 @@ abstract final class FoodIcons {
   static IconData _categoryIcon(String category) =>
       categoryIcons[category] ?? fallback;
 
-  /// One per seeded category (db/migrations/V15, DataAccess/Seed/foodkeeper.json);
-  /// [fallback] for any other, e.g. user-made, one.
+  /// One per seeded category (DataAccess/Seed/foodkeeper.json), and Pantry for
+  /// food saved before it was split (db/migrations/V8); [fallback] for any
+  /// other, e.g. user-made, one.
   static const categoryIcons = {
     'Baby Food': LucideIcons.baby,
     'Bakery': LucideIcons.croissant,
     'Baking & Cooking': LucideIcons.chefHat,
+    'Canned & Jarred': LucideIcons.cylinder,
     // Lucide has no cheese, so cheese and butter get the milk carton too.
     'Dairy & Eggs': LucideIcons.milk,
     'Deli & Leftovers': LucideIcons.sandwich,
@@ -33,11 +35,14 @@ abstract final class FoodIcons {
     'Frozen': LucideIcons.snowflake,
     'Fruit': LucideIcons.apple,
     'Grains, Beans & Pasta': LucideIcons.wheat,
+    'Herbs & Spices': LucideIcons.leaf,
     'Meat': LucideIcons.beef,
+    'Nuts & Seeds': LucideIcons.nut,
     'Pantry': LucideIcons.package,
     'Plant Proteins': LucideIcons.bean,
     'Poultry': LucideIcons.drumstick,
     'Sauces & Condiments': LucideIcons.cookingPot,
+    'Snacks & Sweets': LucideIcons.candy,
     'Vegetables': LucideIcons.carrot,
   };
 

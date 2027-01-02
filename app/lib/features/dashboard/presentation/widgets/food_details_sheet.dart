@@ -104,6 +104,8 @@ Future<void> showFoodDetails(
             ),
             for (final (label, value) in [
               (l10n.foodDetailsType, item.productType),
+              if (item.subcategory case final subcategory?)
+                (l10n.foodDetailsSubcategory, subcategory),
               (l10n.addFoodBestBefore, date.format(item.bestBefore)),
               if (item.openedOn case final opened?)
                 (l10n.foodDetailsOpened, date.format(opened)),

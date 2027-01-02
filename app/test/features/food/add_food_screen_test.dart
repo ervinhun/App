@@ -8,6 +8,7 @@ import 'package:app/features/auth/data/google_auth.dart';
 import 'package:app/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:app/features/food/data/product_catalog_api.dart';
 import 'package:app/features/food/data/sample_food.dart';
+import 'package:app/features/food/domain/food_groups.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
 import 'package:app/features/food/presentation/add_food_screen.dart';
@@ -247,6 +248,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Milk'));
     await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'e.g. Gouda'),
+      'Lactose-free',
+    );
     await tester.tap(find.text('Add to fridge'));
     await tester.pumpAndSettle();
 
@@ -259,6 +264,7 @@ void main() {
     expect(find.text('Change food.'), findsOneWidget);
     final name = tester.widget<TextFormField>(find.byType(TextFormField).first);
     expect(name.controller!.text, 'Milk');
+    expect(find.text('Lactose-free'), findsOneWidget, reason: 'subcategory');
     expect(find.text('suggested'), findsNothing, reason: 'its own date');
 
     await tester.enterText(find.byType(TextFormField).first, 'Oat milk');
@@ -277,7 +283,45 @@ void main() {
     expect(find.text('Milk'), findsOneWidget);
   });
 
+  testWidgets('a subcategory is kept, shown and searched', (tester) async {
+    await pumpApp(tester);
+    await openAddFood(tester);
+    await tester.tap(find.text('Choose a type'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dairy & Eggs'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Milk'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'e.g. Gouda'),
+      ' Lactose-free ',
+    );
+    await tester.tap(find.text('Add to fridge'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'lactose');
+    await tester.pumpAndSettle();
+    expect(find.text('Milk'), findsOneWidget);
+
+    await tester.tap(find.text('Milk'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Lactose-free'), findsOneWidget);
+  });
+
   group('type picker', () {
+    testWidgets('keeps its last rows clear of the navigation bar', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      tester.view.padding = const FakeViewPadding(bottom: 48);
+      await openAddFood(tester);
+      await tester.tap(find.text('Choose a type'));
+      await tester.pumpAndSettle();
+
+      final list = tester.widget<ListView>(find.byType(ListView).last);
+      expect(list.padding, const EdgeInsets.only(bottom: 24 + 48));
+    });
+
     testWidgets('shows categories first, then the types in one', (
       tester,
     ) async {
@@ -309,6 +353,26 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Add food by hand.'), findsOneWidget);
       expect(find.text('Fresh fish'), findsNWidgets(2), reason: 'type, name');
+    });
+
+    testWidgets('lists the categories under their main groups', (tester) async {
+      await pumpApp(tester);
+      await openAddFood(tester);
+      await tester.tap(find.text('Choose a type'));
+      await tester.pumpAndSettle();
+
+      final top = [
+        'MEAT & FISH',
+        'Fish & Seafood',
+        'DAIRY & EGGS',
+        'Dairy & Eggs',
+        'FRUIT & VEG',
+        'Fruit',
+      ].map((text) => tester.getTopLeft(find.text(text)).dy).toList();
+      expect(top, orderedEquals([...top]..sort()));
+      expect(find.text('CUPBOARD'), findsNothing, reason: 'no types in it');
+      expect(FoodGroup.of('Nuts & Seeds'), FoodGroup.cupboard);
+      expect(FoodGroup.of('My own category'), FoodGroup.other);
     });
 
     testWidgets('back steps out of a category before closing', (tester) async {
@@ -548,8 +612,8 @@ void main() {
       ('Dairy & Eggs', 'Milk (plain or flavored)', FoodCategory.dairy),
       ('Fruit', 'Strawberries', FoodCategory.veg),
       ('Vegetables', 'Eggplant', FoodCategory.veg),
-      ('Pantry', 'Tuna (canned)', FoodCategory.fish),
-      ('Pantry', 'Peanut butter (commercial)', FoodCategory.other),
+      ('Canned & Jarred', 'Tuna (canned)', FoodCategory.fish),
+      ('Nuts & Seeds', 'Peanut butter (commercial)', FoodCategory.other),
     ]) {
       test('$category / $type', () {
         expect(FoodCategory.fromProduct(category, type), group);

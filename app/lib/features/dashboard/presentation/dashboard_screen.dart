@@ -326,7 +326,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final visible = [
       for (final item in inStorage)
         if ((_category == null || item.productCategory == _category) &&
-            '${item.name}\n${item.productType}'.toLowerCase().contains(query))
+            '${item.name}\n${item.productType}\n${item.subcategory ?? ''}'
+                .toLowerCase()
+                .contains(query))
           item,
     ]..sort(_order.compare);
     // In sections only when sorted soonest first; otherwise one list. "First
