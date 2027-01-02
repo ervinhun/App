@@ -192,6 +192,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String dashboardEditedUndo(String name) {
+    return '$name módosítva';
+  }
+
+  @override
   String dashboardRemovedUndo(String name) {
     return '$name eltávolítva';
   }
@@ -363,6 +368,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get foodRemove => 'Eltávolítás';
 
   @override
+  String get foodEdit => 'Szerkesztés';
+
+  @override
   String get foodDetailsType => 'Típus';
 
   @override
@@ -468,6 +476,12 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get addFoodTitle => 'Étel hozzáadása kézzel.';
+
+  @override
+  String get editFoodTitle => 'Étel módosítása.';
+
+  @override
+  String get editFoodSave => 'Módosítások mentése';
 
   @override
   String get addFoodSubtitle =>

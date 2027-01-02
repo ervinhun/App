@@ -12,6 +12,7 @@ import 'package:app/features/auth/presentation/auth_controller.dart';
 import 'package:app/core/theme/app_text.dart';
 import 'package:app/core/utils/ids.dart';
 import 'package:app/features/food/data/food_items_controller.dart';
+import 'package:app/features/food/data/product_catalog_api.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
 import 'package:app/features/food/presentation/widgets/product_type_picker.dart';
@@ -20,15 +21,19 @@ import 'package:app/features/scanning/domain/scanned_product.dart';
 import 'package:app/features/scanning/presentation/scan_flow.dart';
 import 'package:app/l10n/l10n.dart';
 
-/// "Add manual": type in something that wasn't scanned.
+/// "Add manual": type in something that wasn't scanned, or change [editing].
 ///
-/// Pops with the new [FoodItem] once it's been added.
+/// Pops with the new or changed [FoodItem] once it's been saved.
 class AddFoodScreen extends ConsumerStatefulWidget {
   const AddFoodScreen({
     super.key,
     this.storage = StorageLocation.fridge,
     this.initialProduct,
+    this.editing,
   });
+
+  /// The food being changed, if this edits rather than adds.
+  final FoodItem? editing;
 
   /// A product the user scanned before coming here.
   final ScannedProduct? initialProduct;
@@ -50,9 +55,9 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
   late final _storages =
       ref.read(fridgeSpacesProvider).value?.current?.storages ??
       StorageLocation.values;
-  late StorageLocation _storage = _storages.contains(widget.storage)
-      ? widget.storage
-      : _storages.first;
+  late StorageLocation _storage =
+      widget.editing?.storage ??
+      (_storages.contains(widget.storage) ? widget.storage : _storages.first);
   ProductType? _type;
   DateTime? _bestBefore;
 
@@ -63,6 +68,10 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
   /// Why the type was cleared, after the user moved it somewhere it isn't
   /// kept.
   String? _typeNote;
+
+  /// The type moving it cleared, which comes back if it's moved somewhere the
+  /// type is kept.
+  ProductType? _clearedType;
 
   DateTime get _today => _daysFromToday(0);
 
@@ -78,6 +87,21 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
     super.initState();
     final scanned = widget.initialProduct;
     if (scanned != null) _fill(scanned);
+    if (widget.editing case final item?) {
+      _name.text = item.name;
+      _amount.text = item.amount;
+      _subcategory.text = item.subcategory ?? '';
+      _bestBefore = item.bestBefore;
+      _datePicked = true;
+      // Food of a type the catalogue no longer has needs a type again.
+      _type = (ref.read(productTypesProvider).value ?? const [])
+          .where(
+            (t) =>
+                t.name == item.productType &&
+                t.category == item.productCategory,
+          )
+          .firstOrNull;
+    }
   }
 
   @override
@@ -101,6 +125,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
         _name.text = type.name;
       }
       _type = type;
+      _clearedType = null;
       _showTypeError = false;
       _typeNote = null;
       _suggestDate();
@@ -116,10 +141,24 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
   }
 
   /// The picker only offers what's kept in [storage], so a type that isn't is
-  /// cleared, along with what was filled in from it.
+  /// cleared, along with what was filled in from it. It comes back when the
+  /// food goes back somewhere the type is kept.
   void _changeStorage(StorageLocation storage) {
     setState(() {
       _storage = storage;
+      if (_clearedType case final cleared? when _type == null) {
+        if (cleared.keepsIn(storage)) {
+          if (_name.text.trim().isEmpty) _name.text = cleared.name;
+          _type = cleared;
+          _clearedType = null;
+          _typeNote = null;
+        } else {
+          _typeNote = context.l10n.addFoodTypeNotKeptIn(
+            storage.name,
+            cleared.name,
+          );
+        }
+      }
       final type = _type;
       if (type == null || type.keepsIn(storage)) {
         _suggestDate();
@@ -128,6 +167,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
       if (_name.text == type.name) _name.clear();
       if (!_datePicked) _bestBefore = null;
       _type = null;
+      _clearedType = type;
       _typeNote = context.l10n.addFoodTypeNotKeptIn(storage.name, type.name);
     });
   }
@@ -137,7 +177,11 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
     final date = await showDatePicker(
       context: context,
       initialDate: _bestBefore ?? today,
-      firstDate: _daysFromToday(-30),
+      // Food being changed may be older than that.
+      firstDate: [
+        _daysFromToday(-30),
+        ?_bestBefore,
+      ].reduce((a, b) => a.isBefore(b) ? a : b),
       lastDate: _daysFromToday(365 * 5),
       helpText: context.l10n.addFoodBestBefore,
     );
@@ -161,6 +205,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
     _amount.text = product.quantity;
     _subcategory.clear();
     final type = product.type;
+    _clearedType = null;
     if (type != null && type.keepsIn(_storage)) {
       _type = type;
       _showTypeError = false;
@@ -182,8 +227,13 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
     setState(() => _showTypeError = type == null);
     if (!valid || type == null) return;
 
+    final editing = widget.editing;
+    final bestBefore =
+        _bestBefore ??
+        _daysFromToday(type.expiryDaysIn(_storage) ?? type.defaultExpiryDays);
+    final openedExpiresOn = editing?.openedExpiresOn;
     final item = FoodItem(
-      id: newId(),
+      id: editing?.id ?? newId(),
       name: _name.text.trim(),
       amount: _amount.text.trim(),
       category: type.group,
@@ -193,13 +243,18 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
           ? null
           : _subcategory.text.trim(),
       storage: _storage,
-      bestBefore:
-          _bestBefore ??
-          _daysFromToday(type.expiryDaysIn(_storage) ?? type.defaultExpiryDays),
+      bestBefore: bestBefore,
       // The backend dates additions in UTC, so this does too.
-      addedOn: DateTime.now().toUtc(),
+      addedOn: editing == null ? DateTime.now().toUtc() : editing.addedOn,
+      openedOn: editing?.openedOn,
+      // Opened food still has to be eaten by its printed date.
+      openedExpiresOn:
+          openedExpiresOn != null && bestBefore.isBefore(openedExpiresOn)
+          ? bestBefore
+          : openedExpiresOn,
     );
-    ref.read(foodItemsProvider.notifier).add(item);
+    final food = ref.read(foodItemsProvider.notifier);
+    editing == null ? food.add(item) : food.replace(item);
     context.pop(item);
   }
 
@@ -238,7 +293,9 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                 ),
                 const SizedBox(height: 7),
                 Text(
-                  l10n.addFoodTitle,
+                  widget.editing == null
+                      ? l10n.addFoodTitle
+                      : l10n.editFoodTitle,
                   style: AppText.nunito(
                     32,
                     FontWeight.w900,
@@ -309,7 +366,9 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                       ),
                     ),
                     _PrimaryButton(
-                      label: l10n.addFoodAddTo(_storage.name),
+                      label: widget.editing == null
+                          ? l10n.addFoodAddTo(_storage.name)
+                          : l10n.editFoodSave,
                       onPressed: _save,
                     ),
                   ],

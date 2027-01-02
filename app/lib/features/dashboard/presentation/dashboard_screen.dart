@@ -208,6 +208,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           if (s != item.storage && type?.expiryDaysIn(s) != null) s,
       ],
       onOpened: item.canBeOpened ? () => _markOpened(item, today) : null,
+      onEdited: () => _edit(item),
       onMoved: (to) {
         final days = type!.expiryDaysIn(to)!;
         _food.replace(
@@ -225,6 +226,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         );
       },
       onRemoved: () => _remove(item),
+    );
+  }
+
+  Future<void> _edit(FoodItem item) async {
+    final changed = await context.push<FoodItem>(Routes.addFood, extra: item);
+    if (changed == null || !mounted) return;
+    setState(() => _storage = changed.storage);
+    _showUndo(
+      context.l10n.dashboardEditedUndo(changed.name),
+      () => _food.replace(item),
     );
   }
 

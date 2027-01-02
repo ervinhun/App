@@ -76,6 +76,10 @@ void main() {
               final ScannedProduct p => p,
               _ => null,
             },
+            editing: switch (state.extra) {
+              final FoodItem item => item,
+              _ => null,
+            },
             storage:
                 StorageLocation.values
                     .asNameMap()[state.uri.queryParameters['storage']] ??
@@ -233,6 +237,50 @@ void main() {
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(find.text('Oat milk'), findsNothing);
+  });
+
+  testWidgets('edits food from its details, with Undo', (tester) async {
+    await pumpApp(tester);
+    await openAddFood(tester);
+    await tester.tap(find.text('Choose a type'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dairy & Eggs'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Milk'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'e.g. Gouda'),
+      'Lactose-free',
+    );
+    await tester.tap(find.text('Add to fridge'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Milk'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+
+    // The form starts from the food as it is.
+    expect(find.text('Change food.'), findsOneWidget);
+    final name = tester.widget<TextFormField>(find.byType(TextFormField).first);
+    expect(name.controller!.text, 'Milk');
+    expect(find.text('Lactose-free'), findsOneWidget, reason: 'subcategory');
+    expect(find.text('suggested'), findsNothing, reason: 'its own date');
+
+    await tester.enterText(find.byType(TextFormField).first, 'Oat milk');
+    await tester.enterText(find.byType(TextFormField).last, '1 litre');
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DashboardScreen), findsOneWidget);
+    expect(find.text('Oat milk'), findsOneWidget);
+    expect(find.text('1 litre · Unopened'), findsOneWidget);
+    expect(find.text('Oat milk changed'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Oat milk'), findsNothing);
+    expect(find.text('Milk'), findsOneWidget);
   });
 
   testWidgets('a subcategory is kept, shown and searched', (tester) async {
@@ -476,6 +524,37 @@ void main() {
     final name = tester.widget<TextFormField>(find.byType(TextFormField).first);
     expect(name.controller!.text, isEmpty, reason: 'it was filled in');
     expect(find.text('Choose a type first, or pick a date'), findsOneWidget);
+  });
+
+  testWidgets('moving it back where its type is kept brings the type back', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openAddFood(tester);
+    await tester.tap(find.text('Choose a type'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dairy & Eggs'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Eggs (in shell)'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Freezer'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("isn't usually kept in the freezer"), findsOne);
+    await tester.tap(find.text('Pantry'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("isn't usually kept in the pantry"), findsOne);
+
+    await tester.tap(find.text('Fridge'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("isn't usually kept"), findsNothing);
+    expect(
+      find.text('Eggs (in shell)'),
+      findsNWidgets(2),
+      reason: 'type, name',
+    );
+    final name = tester.widget<TextFormField>(find.byType(TextFormField).first);
+    expect(name.controller!.text, 'Eggs (in shell)');
   });
 
   testWidgets('a date or name the user chose stays put', (tester) async {

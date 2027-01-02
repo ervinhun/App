@@ -16,6 +16,7 @@ Future<void> showFoodDetails(
   required DateTime today,
   required List<StorageLocation> moveTo,
   required VoidCallback? onOpened,
+  required VoidCallback onEdited,
   required ValueChanged<StorageLocation> onMoved,
   required VoidCallback onRemoved,
 }) {
@@ -29,6 +30,47 @@ Future<void> showFoodDetails(
   }
 
   final scheme = Theme.of(context).colorScheme;
+  // In pairs of the same size: Mark opened beside Remove, then Edit beside
+  // the first move.
+  // The same padding for all, and small enough for "Move to Pantry" to fit.
+  const padding = EdgeInsets.symmetric(horizontal: 12);
+  final outlined = OutlinedButton.styleFrom(padding: padding);
+  final buttons = [
+    if (onOpened != null)
+      FilledButton.icon(
+        onPressed: () => close(onOpened),
+        style: FilledButton.styleFrom(padding: padding),
+        icon: const Icon(LucideIcons.lockOpen),
+        label: Text(l10n.foodMarkOpened),
+      ),
+    FilledButton.icon(
+      onPressed: () => close(onRemoved),
+      style: FilledButton.styleFrom(
+        padding: padding,
+        backgroundColor: scheme.error,
+        foregroundColor: scheme.onError,
+      ),
+      icon: const Icon(LucideIcons.trash),
+      label: Text(l10n.foodRemove),
+    ),
+    OutlinedButton.icon(
+      onPressed: () => close(onEdited),
+      style: outlined,
+      icon: const Icon(LucideIcons.pencil),
+      label: Text(l10n.foodEdit),
+    ),
+    for (final to in moveTo)
+      OutlinedButton.icon(
+        onPressed: () => close(() => onMoved(to)),
+        style: outlined,
+        icon: Icon(switch (to) {
+          StorageLocation.fridge => LucideIcons.refrigerator,
+          StorageLocation.freezer => LucideIcons.snowflake,
+          StorageLocation.pantry => LucideIcons.archive,
+        }),
+        label: Text(l10n.foodDetailsMoveTo(l10n.storage(to.name))),
+      ),
+  ];
   return showAppSheet(
     context,
     builder: (context) => SafeArea(
@@ -97,35 +139,18 @@ Future<void> showFoodDetails(
                 ),
               ),
             const SizedBox(height: 10),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (onOpened != null)
-                  FilledButton.icon(
-                    onPressed: () => close(onOpened),
-                    icon: const Icon(LucideIcons.lockOpen),
-                    label: Text(l10n.foodMarkOpened),
-                  ),
-                for (final to in moveTo)
-                  OutlinedButton.icon(
-                    onPressed: () => close(() => onMoved(to)),
-                    icon: Icon(switch (to) {
-                      StorageLocation.fridge => LucideIcons.refrigerator,
-                      StorageLocation.freezer => LucideIcons.snowflake,
-                      StorageLocation.pantry => LucideIcons.archive,
-                    }),
-                    label: Text(l10n.foodDetailsMoveTo(l10n.storage(to.name))),
-                  ),
-                TextButton.icon(
-                  onPressed: () => close(onRemoved),
-                  style: TextButton.styleFrom(foregroundColor: scheme.error),
-                  icon: const Icon(LucideIcons.trash),
-                  label: Text(l10n.foodRemove),
+            for (var i = 0; i < buttons.length; i += 2)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  // As the Column's, so the gaps are even.
+                  spacing: 6,
+                  children: [
+                    for (final button in buttons.skip(i).take(2))
+                      Expanded(child: button),
+                  ],
                 ),
-              ],
-            ),
+              ),
           ],
         ),
       ),
