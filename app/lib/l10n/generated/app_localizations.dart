@@ -422,6 +422,12 @@ abstract class AppLocalizations {
   /// **'{name} added'**
   String dashboardAddedUndo(String name);
 
+  /// No description provided for @dashboardEditedUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} changed'**
+  String dashboardEditedUndo(String name);
+
   /// No description provided for @dashboardRemovedUndo.
   ///
   /// In en, this message translates to:
@@ -626,6 +632,12 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get foodRemove;
 
+  /// No description provided for @foodEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get foodEdit;
+
   /// No description provided for @foodDetailsType.
   ///
   /// In en, this message translates to:
@@ -811,6 +823,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add food by hand.'**
   String get addFoodTitle;
+
+  /// No description provided for @editFoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change food.'**
+  String get editFoodTitle;
+
+  /// No description provided for @editFoodSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get editFoodSave;
 
   /// No description provided for @addFoodSubtitle.
   ///

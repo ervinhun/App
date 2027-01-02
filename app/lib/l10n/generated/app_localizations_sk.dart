@@ -192,6 +192,11 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
+  String dashboardEditedUndo(String name) {
+    return 'Upravené: $name';
+  }
+
+  @override
   String dashboardRemovedUndo(String name) {
     return 'Odstránené: $name';
   }
@@ -369,6 +374,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get foodRemove => 'Odstrániť';
 
   @override
+  String get foodEdit => 'Upraviť';
+
+  @override
   String get foodDetailsType => 'Druh';
 
   @override
@@ -471,6 +479,12 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get addFoodTitle => 'Pridajte jedlo ručne.';
+
+  @override
+  String get editFoodTitle => 'Upravte jedlo.';
+
+  @override
+  String get editFoodSave => 'Uložiť zmeny';
 
   @override
   String get addFoodSubtitle =>
