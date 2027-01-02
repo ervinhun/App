@@ -68,6 +68,10 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
   /// kept.
   String? _typeNote;
 
+  /// The type moving it cleared, which comes back if it's moved somewhere the
+  /// type is kept.
+  ProductType? _clearedType;
+
   DateTime get _today => _daysFromToday(0);
 
   /// Calendar days, not 24-hour periods, so it stays on midnight across a
@@ -118,6 +122,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
         _name.text = type.name;
       }
       _type = type;
+      _clearedType = null;
       _showTypeError = false;
       _typeNote = null;
       _suggestDate();
@@ -133,10 +138,24 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
   }
 
   /// The picker only offers what's kept in [storage], so a type that isn't is
-  /// cleared, along with what was filled in from it.
+  /// cleared, along with what was filled in from it. It comes back when the
+  /// food goes back somewhere the type is kept.
   void _changeStorage(StorageLocation storage) {
     setState(() {
       _storage = storage;
+      if (_clearedType case final cleared? when _type == null) {
+        if (cleared.keepsIn(storage)) {
+          if (_name.text.trim().isEmpty) _name.text = cleared.name;
+          _type = cleared;
+          _clearedType = null;
+          _typeNote = null;
+        } else {
+          _typeNote = context.l10n.addFoodTypeNotKeptIn(
+            storage.name,
+            cleared.name,
+          );
+        }
+      }
       final type = _type;
       if (type == null || type.keepsIn(storage)) {
         _suggestDate();
@@ -145,6 +164,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
       if (_name.text == type.name) _name.clear();
       if (!_datePicked) _bestBefore = null;
       _type = null;
+      _clearedType = type;
       _typeNote = context.l10n.addFoodTypeNotKeptIn(storage.name, type.name);
     });
   }
@@ -181,6 +201,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
     // Replaces the amount too: it belonged to the product before.
     _amount.text = product.quantity;
     final type = product.type;
+    _clearedType = null;
     if (type != null && type.keepsIn(_storage)) {
       _type = type;
       _showTypeError = false;

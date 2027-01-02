@@ -462,6 +462,37 @@ void main() {
     expect(find.text('Choose a type first, or pick a date'), findsOneWidget);
   });
 
+  testWidgets('moving it back where its type is kept brings the type back', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openAddFood(tester);
+    await tester.tap(find.text('Choose a type'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dairy & Eggs'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Eggs (in shell)'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Freezer'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("isn't usually kept in the freezer"), findsOne);
+    await tester.tap(find.text('Pantry'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("isn't usually kept in the pantry"), findsOne);
+
+    await tester.tap(find.text('Fridge'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining("isn't usually kept"), findsNothing);
+    expect(
+      find.text('Eggs (in shell)'),
+      findsNWidgets(2),
+      reason: 'type, name',
+    );
+    final name = tester.widget<TextFormField>(find.byType(TextFormField).first);
+    expect(name.controller!.text, 'Eggs (in shell)');
+  });
+
   testWidgets('a date or name the user chose stays put', (tester) async {
     await pumpApp(tester);
     await openAddFood(tester);
