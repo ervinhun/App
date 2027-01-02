@@ -8,6 +8,7 @@ import 'package:app/core/theme/app_text.dart';
 import 'package:app/core/widgets/app_sheet.dart';
 import 'package:app/features/dashboard/presentation/widgets/food_card.dart';
 import 'package:app/features/food/data/product_catalog_api.dart';
+import 'package:app/features/food/domain/food_groups.dart';
 import 'package:app/features/food/domain/food_icons.dart';
 import 'package:app/features/food/domain/food_item.dart';
 import 'package:app/features/food/domain/product_type.dart';
@@ -18,7 +19,8 @@ import 'package:app/l10n/product_names.dart';
 /// Asks which product type something is, from the backend's catalogue: first
 /// the category, then a type in it. Only lists types that are kept in
 /// [storage], with how long they keep there. Starts in [category] when given,
-/// e.g. the category of the type picked before.
+/// e.g. the category of the type picked before. The categories are listed
+/// under their [FoodGroup].
 Future<ProductType?> showProductTypePicker(
   BuildContext context, {
   required StorageLocation storage,
@@ -234,12 +236,8 @@ class _ProductTypePickerState extends ConsumerState<_ProductTypePicker> {
   }
 }
 
-/// Under the last row, room for Android's navigation bar, which the sheet is
-/// drawn behind.
-EdgeInsets _listPadding(BuildContext context) =>
-    EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom);
-
-/// Each category once, with how many types it has.
+/// Each category once, with how many types it has, under its [FoodGroup]'s
+/// name.
 class _CategoryList extends StatelessWidget {
   const _CategoryList({required this.types, required this.onSelected});
 
@@ -252,50 +250,82 @@ class _CategoryList extends StatelessWidget {
     for (final type in types) {
       counts[type.category] = (counts[type.category] ?? 0) + 1;
     }
+    // In the group's order, then any categories it doesn't list.
+    List<String> categoriesIn(FoodGroup group) => [
+      for (final category in group.categories)
+        if (counts.containsKey(category)) category,
+      for (final category in counts.keys)
+        if (FoodGroup.of(category) == group &&
+            !group.categories.contains(category))
+          category,
+    ];
     return ListView(
-      padding: _listPadding(context),
+      // Clear of Android's navigation bar too.
+      padding: EdgeInsets.only(
+        bottom: 24 + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
-        for (final MapEntry(key: category, value: count) in counts.entries)
-          InkWell(
-            onTap: () => onSelected(category),
-            borderRadius: BorderRadius.circular(12),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                spacing: 8,
-                children: [
-                  _Emblem(
-                    icon:
-                        FoodIcons.categoryIcons[category] ?? FoodIcons.fallback,
-                    group: FoodCategory.fromProduct(category, ''),
-                  ),
-                  Expanded(
-                    child: Text(
-                      context.categoryName(category),
-                      style: AppText.nunito(
-                        13,
-                        FontWeight.w800,
-                        context.palette.textPrimary,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    context.l10n.typePickerTypeCount(count),
-                    style: AppText.nunito(
-                      11,
-                      FontWeight.w400,
-                      context.palette.textSecondary,
-                    ),
-                  ),
-                  Icon(
-                    LucideIcons.chevronRight,
-                    size: 16,
-                    color: context.palette.brandAccent,
-                  ),
-                ],
+        for (final group in FoodGroup.values)
+          if (categoriesIn(group) case final categories
+              when categories.isNotEmpty) ...[
+            Padding(
+              padding: EdgeInsets.only(
+                top: group == FoodGroup.values.first ? 0 : 16,
+                bottom: 4,
+              ),
+              // As the filter sheet's section labels.
+              child: Text(
+                context.l10n.typePickerGroup(group.name).toUpperCase(),
+                style: AppText.nunito(
+                  11,
+                  FontWeight.w800,
+                  context.palette.textSecondary,
+                ).copyWith(letterSpacing: 0.8),
               ),
             ),
-          ),
+            for (final category in categories)
+              InkWell(
+                onTap: () => onSelected(category),
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      _Emblem(
+                        icon:
+                            FoodIcons.categoryIcons[category] ??
+                            FoodIcons.fallback,
+                        group: FoodCategory.fromProduct(category, ''),
+                      ),
+                      Expanded(
+                        child: Text(
+                          context.categoryName(category),
+                          style: AppText.nunito(
+                            13,
+                            FontWeight.w800,
+                            context.palette.textPrimary,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        context.l10n.typePickerTypeCount(counts[category]!),
+                        style: AppText.nunito(
+                          11,
+                          FontWeight.w400,
+                          context.palette.textSecondary,
+                        ),
+                      ),
+                      Icon(
+                        LucideIcons.chevronRight,
+                        size: 16,
+                        color: context.palette.brandAccent,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
       ],
     );
   }
@@ -413,7 +443,13 @@ class _TypeList extends StatelessWidget {
         ),
       );
     }
-    return ListView(padding: _listPadding(context), children: rows);
+    return ListView(
+      // Clear of Android's navigation bar too.
+      padding: EdgeInsets.only(
+        bottom: 24 + MediaQuery.paddingOf(context).bottom,
+      ),
+      children: rows,
+    );
   }
 }
 

@@ -422,6 +422,12 @@ abstract class AppLocalizations {
   /// **'{name} added'**
   String dashboardAddedUndo(String name);
 
+  /// No description provided for @dashboardEditedUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} changed'**
+  String dashboardEditedUndo(String name);
+
   /// No description provided for @dashboardRemovedUndo.
   ///
   /// In en, this message translates to:
@@ -626,11 +632,23 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get foodRemove;
 
+  /// No description provided for @foodEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get foodEdit;
+
   /// No description provided for @foodDetailsType.
   ///
   /// In en, this message translates to:
   /// **'Type'**
   String get foodDetailsType;
+
+  /// No description provided for @foodDetailsSubcategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Subcategory'**
+  String get foodDetailsSubcategory;
 
   /// No description provided for @foodDetailsOpened.
   ///
@@ -812,6 +830,18 @@ abstract class AppLocalizations {
   /// **'Add food by hand.'**
   String get addFoodTitle;
 
+  /// No description provided for @editFoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change food.'**
+  String get editFoodTitle;
+
+  /// No description provided for @editFoodSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get editFoodSave;
+
   /// No description provided for @addFoodSubtitle.
   ///
   /// In en, this message translates to:
@@ -865,6 +895,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Give it a name.'**
   String get addFoodNameRequired;
+
+  /// No description provided for @addFoodSubcategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Subcategory (optional)'**
+  String get addFoodSubcategory;
+
+  /// No description provided for @addFoodSubcategoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Gouda'**
+  String get addFoodSubcategoryHint;
 
   /// No description provided for @addFoodAmount.
   ///
@@ -943,6 +985,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get typePickerOtherCategory;
+
+  /// A main group of food categories in the type picker, by FoodGroup name.
+  ///
+  /// In en, this message translates to:
+  /// **'{group, select, meatFish{Meat & Fish} dairyEggs{Dairy & Eggs} fruitVeg{Fruit & Veg} breadGrains{Bread & Grains} cupboard{Cupboard} drinks{Drinks} other{Other}}'**
+  String typePickerGroup(String group);
 
   /// No description provided for @typePickerTypeCount.
   ///

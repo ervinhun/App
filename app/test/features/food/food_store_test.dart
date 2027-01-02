@@ -10,6 +10,7 @@ FoodItem food(
   String name = 'Milk',
   DateTime? openedOn,
   DateTime? addedOn,
+  String? subcategory,
 }) => FoodItem(
   id: id,
   name: name,
@@ -21,6 +22,7 @@ FoodItem food(
   bestBefore: DateTime(2026, 11, 20),
   openedOn: openedOn,
   addedOn: addedOn,
+  subcategory: subcategory,
 );
 
 void main() {

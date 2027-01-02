@@ -134,7 +134,7 @@ void main() {
     final types = await bundledProductTypes();
 
     expect(types, hasLength(663));
-    expect({for (final type in types) type.category}, hasLength(16));
+    expect({for (final type in types) type.category}, hasLength(19));
     expect(types.map((type) => type.id), everyElement(isNull));
     // Without a fridge time, it keeps its pantry time by default.
     final bagel = types.singleWhere(

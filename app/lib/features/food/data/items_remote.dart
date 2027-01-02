@@ -58,6 +58,7 @@ class BackendItemsRemote implements ItemsRemote {
   // The backend's limits.
   static const _maxName = 200;
   static const _maxAmount = 50;
+  static const _maxSubcategory = 50;
 
   String get _items => '/api/fridges/$_fridge/items';
 
@@ -129,6 +130,7 @@ class BackendItemsRemote implements ItemsRemote {
           'name': _clip(item.name, _maxName),
           'productTypeId': _typeOf(item)?.id,
           'amount': _clip(item.amount, _maxAmount),
+          'subcategory': _clip(item.subcategory ?? '', _maxSubcategory),
           'expiryDate': _day(item.expiresOn),
           'bestBefore': item.isOpened ? _day(item.bestBefore) : null,
           'openedOn': switch (item.openedOn) {
@@ -185,6 +187,7 @@ class BackendItemsRemote implements ItemsRemote {
       category: type?.group ?? sent?.category ?? FoodCategory.other,
       productCategory: type?.category ?? sent?.productCategory ?? '',
       productType: type?.name ?? sent?.productType ?? '',
+      subcategory: json['subcategory'] as String?,
       storage:
           _storages[json['containerId']] ??
           sent?.storage ??

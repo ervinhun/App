@@ -192,6 +192,11 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String dashboardEditedUndo(String name) {
+    return '$name ændret';
+  }
+
+  @override
   String dashboardRemovedUndo(String name) {
     return '$name fjernet';
   }
@@ -363,7 +368,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get foodRemove => 'Fjern';
 
   @override
+  String get foodEdit => 'Redigér';
+
+  @override
   String get foodDetailsType => 'Type';
+
+  @override
+  String get foodDetailsSubcategory => 'Underkategori';
 
   @override
   String get foodDetailsOpened => 'Åbnet';
@@ -467,6 +478,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get addFoodTitle => 'Tilføj mad manuelt.';
 
   @override
+  String get editFoodTitle => 'Ret mad.';
+
+  @override
+  String get editFoodSave => 'Gem ændringer';
+
+  @override
   String get addFoodSubtitle =>
       'Vælg, hvad det er, så foreslår vi, hvornår det skal spises.';
 
@@ -504,6 +521,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get addFoodNameRequired => 'Giv det et navn.';
+
+  @override
+  String get addFoodSubcategory => 'Underkategori (valgfri)';
+
+  @override
+  String get addFoodSubcategoryHint => 'f.eks. Gouda';
 
   @override
   String get addFoodAmount => 'Mængde (valgfrit)';
@@ -561,6 +584,20 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get typePickerOtherCategory => 'Andet';
+
+  @override
+  String typePickerGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(group, {
+      'meatFish': 'Kød & fisk',
+      'dairyEggs': 'Mejeri & æg',
+      'fruitVeg': 'Frugt & grønt',
+      'breadGrains': 'Brød & korn',
+      'cupboard': 'Kolonial',
+      'drinks': 'Drikkevarer',
+      'other': 'Andet',
+    });
+    return '$_temp0';
+  }
 
   @override
   String typePickerTypeCount(int count) {

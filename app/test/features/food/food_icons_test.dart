@@ -18,7 +18,7 @@ final Map<String, List<String>> seeded =
 
 void main() {
   test('every seeded category has its own icon', () {
-    expect(seeded, hasLength(16));
+    expect(seeded, hasLength(19));
     for (final category in seeded.keys) {
       expect(
         FoodIcons.categoryIcons,
@@ -52,8 +52,8 @@ void main() {
         'Bagged greens (leaf, spinach, lettuce, etc.)',
         LucideIcons.leafyGreen,
       ),
-      ('Pantry', 'Tuna (canned)', LucideIcons.fish),
-      ('Pantry', 'Peanut butter (commercial)', LucideIcons.nut),
+      ('Canned & Jarred', 'Tuna (canned)', LucideIcons.fish),
+      ('Nuts & Seeds', 'Peanut butter (commercial)', LucideIcons.nut),
       ('Frozen', 'Ice cream', LucideIcons.iceCreamCone),
       // Rules that must not fire on a word inside another word, or on foods
       // a name only mentions.
@@ -62,7 +62,7 @@ void main() {
       ('Meat', 'Goat (ground)', LucideIcons.beef),
       ('Meat', 'Beef (stew, cubes)', LucideIcons.beef),
       ('Grains, Beans & Pasta', 'Pasta (dry, without eggs)', LucideIcons.wheat),
-      ('Pantry', 'Grapeseed oil', LucideIcons.droplet),
+      ('Baking & Cooking', 'Grapeseed oil', LucideIcons.droplet),
       (
         'Sauces & Condiments',
         'Chicken broth/stock/consommé (commercially produced)',

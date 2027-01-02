@@ -192,6 +192,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String dashboardEditedUndo(String name) {
+    return '$name módosítva';
+  }
+
+  @override
   String dashboardRemovedUndo(String name) {
     return '$name eltávolítva';
   }
@@ -363,7 +368,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get foodRemove => 'Eltávolítás';
 
   @override
+  String get foodEdit => 'Szerkesztés';
+
+  @override
   String get foodDetailsType => 'Típus';
+
+  @override
+  String get foodDetailsSubcategory => 'Alkategória';
 
   @override
   String get foodDetailsOpened => 'Felbontva';
@@ -467,6 +478,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get addFoodTitle => 'Étel hozzáadása kézzel.';
 
   @override
+  String get editFoodTitle => 'Étel módosítása.';
+
+  @override
+  String get editFoodSave => 'Módosítások mentése';
+
+  @override
   String get addFoodSubtitle =>
       'Válaszd ki, mi az, és javasoljuk, mikor érdemes megenni.';
 
@@ -504,6 +521,12 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get addFoodNameRequired => 'Adj neki nevet.';
+
+  @override
+  String get addFoodSubcategory => 'Alkategória (nem kötelező)';
+
+  @override
+  String get addFoodSubcategoryHint => 'pl. Gouda';
 
   @override
   String get addFoodAmount => 'Mennyiség (nem kötelező)';
@@ -561,6 +584,20 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get typePickerOtherCategory => 'Egyéb';
+
+  @override
+  String typePickerGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(group, {
+      'meatFish': 'Hús és hal',
+      'dairyEggs': 'Tejtermék és tojás',
+      'fruitVeg': 'Gyümölcs és zöldség',
+      'breadGrains': 'Pékáru és gabona',
+      'cupboard': 'Szárazáru',
+      'drinks': 'Italok',
+      'other': 'Egyéb',
+    });
+    return '$_temp0';
+  }
 
   @override
   String typePickerTypeCount(int count) {

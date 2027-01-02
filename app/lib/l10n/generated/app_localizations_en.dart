@@ -192,6 +192,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dashboardEditedUndo(String name) {
+    return '$name changed';
+  }
+
+  @override
   String dashboardRemovedUndo(String name) {
     return '$name removed';
   }
@@ -363,7 +368,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get foodRemove => 'Remove';
 
   @override
+  String get foodEdit => 'Edit';
+
+  @override
   String get foodDetailsType => 'Type';
+
+  @override
+  String get foodDetailsSubcategory => 'Subcategory';
 
   @override
   String get foodDetailsOpened => 'Opened';
@@ -467,6 +478,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addFoodTitle => 'Add food by hand.';
 
   @override
+  String get editFoodTitle => 'Change food.';
+
+  @override
+  String get editFoodSave => 'Save changes';
+
+  @override
   String get addFoodSubtitle =>
       'Pick what it is and we\'ll suggest when it needs eating.';
 
@@ -504,6 +521,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addFoodNameRequired => 'Give it a name.';
+
+  @override
+  String get addFoodSubcategory => 'Subcategory (optional)';
+
+  @override
+  String get addFoodSubcategoryHint => 'e.g. Gouda';
 
   @override
   String get addFoodAmount => 'Amount (optional)';
@@ -561,6 +584,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get typePickerOtherCategory => 'Other';
+
+  @override
+  String typePickerGroup(String group) {
+    String _temp0 = intl.Intl.selectLogic(group, {
+      'meatFish': 'Meat & Fish',
+      'dairyEggs': 'Dairy & Eggs',
+      'fruitVeg': 'Fruit & Veg',
+      'breadGrains': 'Bread & Grains',
+      'cupboard': 'Cupboard',
+      'drinks': 'Drinks',
+      'other': 'Other',
+    });
+    return '$_temp0';
+  }
 
   @override
   String typePickerTypeCount(int count) {

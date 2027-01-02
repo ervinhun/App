@@ -93,6 +93,14 @@
       }
     }
   },
+  "dashboardEditedUndo": "{name} changed",
+  "@dashboardEditedUndo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardRemovedUndo": "{name} removed",
   "@dashboardRemovedUndo": {
     "placeholders": {
@@ -218,7 +226,9 @@
   },
   "foodMarkOpened": "Mark opened",
   "foodRemove": "Remove",
+  "foodEdit": "Edit",
   "foodDetailsType": "Type",
+  "foodDetailsSubcategory": "Subcategory",
   "foodDetailsOpened": "Opened",
   "foodDetailsEatBy": "Eat by",
   "foodDetailsExpiredDaysAgo": "expired {days} d ago",
@@ -277,6 +287,8 @@
   "fridgeSpaceJoinAction": "Join",
   "fridgeSpaceFillIn": "Please fill this in.",
   "addFoodTitle": "Add food by hand.",
+  "editFoodTitle": "Change food.",
+  "editFoodSave": "Save changes",
   "addFoodSubtitle": "Pick what it is and we'll suggest when it needs eating.",
   "addFoodWhereDoesItGo": "Where does it go?",
   "addFoodWhatIsIt": "What is it?",
@@ -297,6 +309,8 @@
   "addFoodName": "Name",
   "addFoodNameHint": "e.g. Greek yoghurt",
   "addFoodNameRequired": "Give it a name.",
+  "addFoodSubcategory": "Subcategory (optional)",
+  "addFoodSubcategoryHint": "e.g. Gouda",
   "addFoodAmount": "Amount (optional)",
   "addFoodAmountHint": "e.g. 500 g",
   "addFoodBestBefore": "Best before",
@@ -331,6 +345,15 @@
   },
   "typePickerAllCategories": "All categories",
   "typePickerOtherCategory": "Other",
+  "typePickerGroup": "{group, select, meatFish{Meat & Fish} dairyEggs{Dairy & Eggs} fruitVeg{Fruit & Veg} breadGrains{Bread & Grains} cupboard{Cupboard} drinks{Drinks} other{Other}}",
+  "@typePickerGroup": {
+    "description": "A main group of food categories in the type picker, by FoodGroup name.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
   "typePickerTypeCount": "{count, plural, one{{count} type} other{{count} types}}",
   "@typePickerTypeCount": {
     "placeholders": {
