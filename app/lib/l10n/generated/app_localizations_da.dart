@@ -118,7 +118,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGuestBody =>
-      'Du bruger FridgeFriend som gæst. Din mad gemmes kun på denne telefon. Log ind for at holde den sikker og dele dit køleskab: din mad følger med dig.';
+      'Du bruger FridgeFriend som gæst. Din mad gemmes kun på denne telefon. Log ind for at holde den sikker og dele dit sted med andre: din mad følger med dig.';
 
   @override
   String get settingsSignInOrCreate => 'Log ind eller opret en konto';
@@ -173,7 +173,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get dashboardFeatureSwitchingFridges => 'Skift køleskab';
+  String get dashboardFeatureSwitchingFridges => 'Skift sted';
 
   @override
   String get dashboardFeatureNotifications => 'Notifikationer';
@@ -203,7 +203,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dashboardSyncRejected =>
-      'Nogle ændringer kunne ikke gemmes: en anden har fjernet den mad, eller du kan ikke længere ændre dette køleskab.';
+      'Nogle ændringer kunne ikke gemmes: en anden har fjernet den mad, eller du kan ikke længere ændre dette sted.';
 
   @override
   String get dashboardSyncFailed =>
@@ -251,11 +251,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dashboardSignInForSpaces =>
-      'Log ind for at have din mad i køleskabe, du deler med andre.';
+      'Log ind for at have din mad på steder, du deler med andre.';
 
   @override
   String get dashboardSpacesFailed =>
-      'Dine køleskabe kunne ikke indlæses. Prøver igen.';
+      'Dine steder kunne ikke indlæses. Prøver igen.';
 
   @override
   String dashboardSwitchedTo(String space) {
@@ -401,14 +401,14 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get fridgeSpaceNoneTitle => 'Du har ikke et køleskab endnu';
+  String get fridgeSpaceNoneTitle => 'Du har ikke noget sted endnu';
 
   @override
   String get fridgeSpaceNoneBody =>
-      'Et køleskab er der, hvor din mad bor: dit hjem, dit kontor eller en lejlighed, du deler. Opret dit eget, eller bliv medlem af et med invitationskoden fra ejeren.';
+      'Et sted er der, hvor din mad bor: dit hjem, dit kontor eller en lejlighed, du deler. Opret dit eget, eller bliv medlem af et med invitationskoden fra ejeren.';
 
   @override
-  String get fridgeSpaceCreate => 'Opret et køleskab';
+  String get fridgeSpaceCreate => 'Opret et sted';
 
   @override
   String get fridgeSpaceJoinWithCode => 'Bliv medlem med en invitationskode';
@@ -451,7 +451,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get fridgeSpaceMakeNewCode => 'Lav en ny kode';
 
   @override
-  String get fridgeSpaceNewTitle => 'Nyt køleskab';
+  String get fridgeSpaceNewTitle => 'Nyt sted';
 
   @override
   String get fridgeSpaceName => 'Navn';
@@ -463,7 +463,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get fridgeSpacePickStorage => 'Vælg mindst én.';
 
   @override
-  String get fridgeSpaceJoinTitle => 'Bliv medlem af et køleskab';
+  String get fridgeSpaceJoinTitle => 'Bliv medlem af et sted';
 
   @override
   String get fridgeSpaceInviteCode => 'Invitationskode';
@@ -665,7 +665,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get deleteAccountWarning =>
-      'Dette sletter permanent din konto og de køleskabe, som kun du er med i. Du forlader alle andre køleskabe. Det kan ikke fortrydes.\n\nSkriv DELETE for at bekræfte.';
+      'Dette sletter permanent din konto og de steder, som kun du er med i. Du forlader alle andre steder. Det kan ikke fortrydes.\n\nSkriv DELETE for at bekræfte.';
 
   @override
   String get deleteAccountTypeWord => 'Skriv DELETE';
@@ -773,7 +773,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get scanConsentBody =>
-      'Stregkoder slås op i en database fra Open Food Facts (openfoodfacts.org). Hvis et produkt ikke findes i en database på din telefon, sendes stregkoden til deres hjemmeside. Vi deler ikke din konto eller dine køleskabsdata med dem, men som alle hjemmesider kan de se din internetadresse.';
+      'Stregkoder slås op i en database fra Open Food Facts (openfoodfacts.org). Hvis et produkt ikke findes i en database på din telefon, sendes stregkoden til deres hjemmeside. Vi deler ikke din konto eller data om dine steder med dem, men som alle hjemmesider kan de se din internetadresse.';
 
   @override
   String get scanConsentAccept => 'Jeg forstår';
@@ -856,10 +856,10 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get fridgesManage => 'Administrer køleskabe';
+  String get fridgesManage => 'Administrer steder';
 
   @override
-  String get fridgeRenameTitle => 'Omdøb køleskab';
+  String get fridgeRenameTitle => 'Omdøb sted';
 
   @override
   String get fridgeYourRole => 'Din rolle';
@@ -881,7 +881,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get fridgeLeave => 'Forlad køleskabet';
+  String get fridgeLeave => 'Forlad stedet';
 
   @override
   String fridgeLeaveConfirm(String space) {
@@ -889,7 +889,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get fridgeDelete => 'Slet køleskabet';
+  String get fridgeDelete => 'Slet stedet';
 
   @override
   String fridgeDeleteConfirm(String space) {
